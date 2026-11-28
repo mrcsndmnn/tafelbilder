@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Blitzlesen – Vertretungsbaukasten</title>
 <link rel="stylesheet" href="../../../gemeinsam/silben.css">
-<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112301">
+<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112803">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .wahlzeile{position:absolute;left:24px;right:24px;top:92px;height:64px;display:flex;align-items:center;gap:22px}
@@ -30,6 +30,7 @@
 .rekord{font-size:30px;font-weight:700;display:flex;align-items:center;gap:10px}
 .rekord svg{width:56px;height:56px}
 </style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
 </head>
 <body>
 <div id="fit"><div id="stage"></div></div>
@@ -58,7 +59,8 @@ window.HINWEISE = {
 <script src="../../gemeinsam/bilder.js?v=2026112301"></script>
 <script src="../../gemeinsam/lesen.js?v=2026112301"></script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
-<script src="../../gemeinsam/spiele.js?v=2026112801"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script src="../../gemeinsam/spiele.js?v=2026112803"></script>
 <script>
 const V = Spiele, S = V.buehne(), L = LESEN;
 const RUNDE = 10;
@@ -81,7 +83,7 @@ const nochKn = V.knopf("Hast du's?", () => blitz());
 const aufKn = V.knopf("Auflösen", () => aufloesen());
 const richtigKn = V.knopf("✓ Richtig", () => werte(true));
 const r = V.rahmen({ id: "blitzlesen", titel: "Blitzlesen", satz: "Ich le-se: …", onWeiter: () => werte(false), onNeu: () => neu(), onHilfe: () => { if (offen) zeige(); },
-  extra: [blitzKn, nochKn, aufKn, richtigKn] });
+  extra: [V.kind(blitzKn), nochKn, aufKn, richtigKn] });
 
 const schluessel = () => `blitz-rekord-${art}-${niveau}`;
 function pool() {

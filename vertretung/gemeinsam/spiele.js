@@ -300,7 +300,10 @@
 
   // ---------------- Kopf- und Fußleiste ----------------
   // id, titel, onWeiter, onNeu, onHilfe(an), extra: Elemente für die Fußleiste, satz: Satzmuster
-  V.rahmen = ({ id, titel, onWeiter, onNeu, onHilfe, extra = [], satz = "", ohneSatz = false, ohneHilfe = false, wurzel = "../../" }) => {
+  V.kind = el => { el.dataset.kind = "1"; return el; };   // bleibt bei Lehrkraftmenü als Kinderknopf auf der Bühne
+  V.rahmen = (opt) => {
+    if (window.Lehrkraftmenue && opt.menue !== false) return V.menueRahmen(opt);
+    const { id, titel, onWeiter, onNeu, onHilfe, extra = [], satz = "", ohneSatz = false, ohneHilfe = false, wurzel = "../../" } = opt;
     const sp = V.SPIELE[id] || {};
     const k = V.el("div", "kopf");
     const start = V.el("a", "knopf", '<span aria-hidden="true">←</span> Start'); start.href = wurzel; k.appendChild(start);
@@ -365,10 +368,58 @@
     return obj;
   };
 
+  // ---------------- Lehrkraftmenü (GESTALTUNG.md) ----------------
+  // Kein Kopf und keine Fußleiste: Ablauf, Ruhesignal, Ton, Vollbild, Satzmuster, Hilfe, Neu starten und die
+  // Einstellungen der Seite (Wahlzeile, Panel-Auswahl) liegen im Menü. Punktestand bleibt oben rechts neben dem Zahnrad.
+  // Kinderknöpfe (mit V.kind markiert) und „Weiter“ stehen unten rechts. Satzmuster und Hilfe starten aus.
+  V.menueRahmen = ({ id, titel, onWeiter, onNeu, onHilfe, extra = [], satz = "", ohneSatz = false, ohneHilfe = false, wurzel = "../../" }) => {
+    const H = window.HINWEISE, L = window.Lehrkraftmenue;
+    S.classList.add("lkm-ruhig");
+    const m = L.baue({ buehne: S, titel: (H && H.titel) || titel, start: wurzel, startText: "Zum Vertretungsbaukasten",
+      steuerung: { neu: onNeu ? () => { V.stop(); onNeu(); } : null }, hinweise: H ? { teile: H.teile } : null });
+    V.menue = m;
+    const pk = punkteAnzeige(); pk.classList.add("lkm-punkte"); pk.dataset.runde = "aus"; S.appendChild(pk);
+    const ruhe = V.knopf(V.bild("hand") + " Ruhesignal", () => { m.schliessen(); V.ruhe(); });
+    const ton = V.schalter("Ton", V.klangAn(), v => { V.setzeTon(v); if (v) V.klang("richtig"); else { try { speechSynthesis.cancel(); } catch (e) {} } });
+    const voll = V.knopf("Vollbild", () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} });
+    const ab = ablaufLeiste(id, wurzel); ab.classList.add("lkm-ablauf");
+    // Satzstreifen
+    const streifen = V.el("div", "satzstreifen"), text = V.el("div", "text"); text.setAttribute("aria-live", "polite");
+    streifen.append(text, V.sprichKnopf(() => streifen.dataset.text || ""));
+    if (!ohneSatz) S.appendChild(streifen);
+    streifen.classList.add("aus");
+    const hilfe = V.schalter("Hilfe", false, v => { obj.hilfe = v; if (onHilfe) onHilfe(v); });
+    m.hilfe(ohneSatz ? null : V.schalter("Satzmuster", false, v => streifen.classList.toggle("aus", !v)), ohneHilfe ? null : hilfe);
+    const kinder = extra.filter(x => x.dataset && x.dataset.kind);
+    extra.filter(x => !(x.dataset && x.dataset.kind)).forEach(x => m.aufgabe(x));
+    if (onWeiter) { const w = V.knopf("Weiter", () => { V.stop(); onWeiter(); }, "haupt"); w.dataset.runde = "aus";
+      if (kinder.length < 2) kinder.push(w); else m.aufgabe(w); }   // höchstens zwei Kinderknöpfe (R1)
+    if (kinder.length) L.kinder(S, ...kinder);
+    m.aufgabe(ab); m.hilfe(ruhe, ton, voll);
+    // Einstellungen, die die Seite selbst baut (Niveau, Modus, Thema …), nach dem Aufbau ins Menü holen
+    setTimeout(() => {
+      S.querySelectorAll(".wahlzeile, .einst, .panel .sz, .panel .mo, .themen, .kats, .panel > .zeile, .panel .reihe").forEach(e => {
+        const lbl = e.previousElementSibling && e.previousElementSibling.classList.contains("lbl") ? e.previousElementSibling : null;
+        const box = V.el("div", "lkm-einst"); if (lbl) box.appendChild(lbl); box.appendChild(e); m.aufgabe(box);
+      });
+    }, 0);
+    const obj = {
+      hilfe: false,
+      setzeHilfe(v) { hilfe.setze(v); obj.hilfe = v; },
+      satzHTML(html, vorlese) { streifen.dataset.text = vorlese || ""; text.innerHTML = html; },
+      satz(t, bildId) {
+        streifen.dataset.text = t ? t.replace(/…/g, bildId ? V.wort(bildId).ganz : "") : "";
+        text.innerHTML = t ? t.split("…").map(teil => teil.trim() ? V.w(teil.trim()) : "").join(`<span class="luecke">${bildId ? V.bild(bildId) : ""}</span>`) : "";
+      },
+    };
+    obj.satz(satz);
+    return obj;
+  };
+
   // ---------------- Übungsrunde ----------------
   // Im Rundenmodus (iframe mit ?modus=runde) sind Kopf- und Fußleiste ausgeblendet. Knöpfe, die das Kind braucht
   // (z. B. Prüfen), kommen in eine eigene Leiste unten. hilfe(an) schaltet die Hilfe des Spiels.
-  V.runde = ({ id, oben = 90, neu, hilfe, knoepfe = [] }) => {
+  V.runde = ({ id, oben = V.menue ? 0 : 90, neu, hilfe, knoepfe = [] }) => {
     if (!window.Runde || !Runde.aktiv) return false;
     // Einstellungen (Niveau, Modus, Anzahl …) gibt die Übungsrunde vor
     const st = document.createElement("style");

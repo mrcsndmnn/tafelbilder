@@ -117,3 +117,13 @@ body{margin:0;background:var(--room);color:var(--ink);font-family:var(--font);ov
   *,*::before,*::after{transition:none!important;animation:none!important}
   .meldung{opacity:1}
 }
+
+/* ---------- Lehrkraftmenü (GESTALTUNG.md) ---------- */
+.lkm-punkte{position:absolute;right:100px;top:18px;z-index:45}
+.lkm-schublade .wahlzeile,.lkm-schublade .einst,.lkm-schublade .sz,.lkm-schublade .mo{position:static!important;display:flex!important;flex-wrap:wrap;gap:8px;width:auto!important;height:auto!important;left:auto;top:auto}
+.lkm-schublade .lkm-einst{display:flex;flex-direction:column;gap:6px}
+.lkm-schublade .lkm-ablauf{display:flex;flex-wrap:wrap;gap:6px}
+.lkm-ruhig .satzstreifen{right:420px}
+.lkm-schublade .themen,.lkm-schublade .kats,.lkm-schublade .zeile,.lkm-schublade .reihe{display:flex;flex-wrap:wrap;gap:8px;position:static}
+/* Artikelfarben nur am Artikel, nicht am Kartenrahmen (R4, Prüfbericht) */
+.lkm-ruhig .bk.der,.lkm-ruhig .bk.die,.lkm-ruhig .bk.das{border-color:var(--ink)}

@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Was versteckt sich da? – Vertretungsbaukasten</title>
 <link rel="stylesheet" href="../../../gemeinsam/silben.css">
-<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112301">
+<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112803">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .bildfeld{position:absolute;left:110px;top:104px;width:620px;height:620px;border:4px solid var(--ink);border-radius:22px;overflow:hidden;background:#fff}
@@ -28,6 +28,7 @@
 .ablage .gross .wort{font-size:42px}
 .ablage .tipp{font-size:24px;color:var(--soft);text-align:center}
 </style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
 </head>
 <body>
 <div id="fit"><div id="stage"></div></div>
@@ -51,10 +52,11 @@ window.HINWEISE = {
 <script src="../../gemeinsam/inhalte.js?v=2026112301"></script>
 <script src="../../gemeinsam/bilder.js?v=2026112301"></script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
-<script src="../../gemeinsam/spiele.js?v=2026112801"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script src="../../gemeinsam/spiele.js?v=2026112803"></script>
 <script>
 const V = Spiele, S = V.buehne(), I = INHALTE;
-const PASTELL = ["#f7d8e3", "#d8ecf7", "#e2f3e0", "#fdf0c9", "#ead9f5", "#fde2cf"];
+const PASTELL = ["#eef1ef"];   // einfarbig hell (R4)
 let thema = V.laden("versteckt-thema", "tiere"), raster = V.laden("versteckt-raster", "4x3"), jetzt = null, geloest = false;
 
 const feld = V.el("div", "bildfeld", '<div class="bild"></div><div class="kacheln"></div>'); S.appendChild(feld);

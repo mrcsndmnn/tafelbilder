@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Wer wohnt wo? – Vertretungsbaukasten</title>
 <link rel="stylesheet" href="../../../gemeinsam/silben.css">
-<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112301">
+<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112803">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .wahlzeile{position:absolute;left:24px;right:24px;top:92px;height:64px;display:flex;align-items:center;gap:20px}
@@ -16,7 +16,7 @@
 .raum .kz{display:flex;align-items:center;gap:10px;padding:6px 12px;font-size:28px;font-weight:700;background:rgba(255,255,255,.9);border-bottom:3px solid var(--ink)}
 .raum .kz svg{width:58px;height:58px}
 .raum .tiere{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:10px}
-.raum.wald{background:#e6f3e2} .raum.wasser{background:#e0f1fb} .raum.wiese{background:#f1f8e2} .raum.bauernhof{background:#fbebe6} .raum.haus{background:#fdf6e3}
+.raum.wald,.raum.wasser,.raum.wiese,.raum.bauernhof,.raum.haus{background:#fff}
 .raum.ziel{box-shadow:0 0 0 6px #d9c8ef;border-color:var(--wahl)}
 .raum:focus-visible{outline:5px solid var(--wahl);outline-offset:3px}
 .tier{width:110px;height:110px;border:4px solid var(--ink);border-radius:18px;background:#fff;padding:4px;cursor:grab;touch-action:none;display:grid;place-items:center;font-family:var(--font);position:relative}
@@ -29,10 +29,12 @@
 .tier.zieht{position:fixed;z-index:200;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.25)}
 .ablage{position:absolute;left:30px;right:30px;top:550px;height:170px;border:3px dashed var(--line);border-radius:22px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;padding:10px}
 .ablage .leer{font-size:26px;color:var(--soft)}
+.ablage .tier ~ .tier{display:none}   /* immer nur eine Karte anbieten (R2) */
 .weil{position:absolute;left:30px;right:30px;top:550px;height:170px;border:4px solid var(--wahl);border-radius:22px;background:#f8f3fd;display:flex;align-items:center;gap:24px;padding:10px 24px}
 .weil svg{width:130px;height:130px;flex:none}
 .weil .t{font-size:34px;font-weight:700;line-height:1.35}
 </style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
 </head>
 <body>
 <div id="fit"><div id="stage"></div></div>
@@ -56,7 +58,8 @@ window.HINWEISE = {
 <script src="../../gemeinsam/inhalte.js?v=2026112301"></script>
 <script src="../../gemeinsam/bilder.js?v=2026112301"></script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
-<script src="../../gemeinsam/spiele.js?v=2026112801"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script src="../../gemeinsam/spiele.js?v=2026112803"></script>
 <script>
 const V = Spiele, S = V.buehne();
 const RAEUME = {
@@ -86,7 +89,7 @@ const rBox = V.el("div", "raeume"); S.appendChild(rBox);
 const ablage = V.el("div", "ablage"); S.appendChild(ablage);
 const weilBox = V.el("div", "weil"); weilBox.hidden = true; weilBox.setAttribute("aria-live", "polite"); S.appendChild(weilBox);
 const pruefKn = V.knopf("Prüfen", () => pruefen(), "haupt");
-const r = V.rahmen({ id: "wer-wohnt-wo", titel: "Wer wohnt wo?", satz: "Der … lebt …", onWeiter: () => neu(), onNeu: () => neu(), onHilfe: () => muster(), extra: [pruefKn] });
+const r = V.rahmen({ id: "wer-wohnt-wo", titel: "Wer wohnt wo?", satz: "Der … lebt …", onWeiter: () => neu(), onNeu: () => neu(), onHilfe: () => muster(), extra: [V.kind(pruefKn)] });
 
 function muster() { r.satz(r.hilfe || niveau === 3 ? "Der … lebt im Wald, weil …" : "Der … lebt im Wald."); }
 function neu() {

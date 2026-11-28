@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Uhr-Werkstatt – Vertretungsbaukasten</title>
 <link rel="stylesheet" href="../../../gemeinsam/silben.css">
-<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112301">
+<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112803">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .wahlzeile{position:absolute;left:24px;right:24px;top:92px;height:64px;display:flex;align-items:center;gap:20px}
@@ -39,6 +39,7 @@
 .tb.gewaehlt{border-color:var(--wahl);box-shadow:0 0 0 6px #d9c8ef}
 .tb.weg{visibility:hidden}
 </style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
 </head>
 <body>
 <div id="fit"><div id="stage"></div></div>
@@ -63,7 +64,8 @@ window.HINWEISE = {
 <script src="../../gemeinsam/bilder.js?v=2026112301"></script>
 <script src="../../gemeinsam/uhr.js?v=2026112301"></script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
-<script src="../../gemeinsam/spiele.js?v=2026112801"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script src="../../gemeinsam/spiele.js?v=2026112803"></script>
 <script>
 const V = Spiele, S = V.buehne(), U = Uhr;
 let niveau = V.niveau(), modus = V.laden("uhr-modus", "ablesen"), genau = V.laden("uhr-genau", false);
@@ -81,7 +83,7 @@ const panel = V.el("div", "panel"); panel.setAttribute("aria-live", "polite"); S
 const tagU = V.el("div", "tag-uhren"), tagB = V.el("div", "tag-bilder"); S.append(tagU, tagB);
 const pruefKn = V.knopf("Prüfen", () => pruefen(), "haupt");
 const aufKn = V.knopf("Auflösen", () => aufloesen());
-const r = V.rahmen({ id: "uhr-werkstatt", titel: "Uhr-Werkstatt", satz: "Es ist …", onWeiter: () => neu(), onNeu: () => neu(), onHilfe: () => zeigePanel(), extra: [pruefKn, aufKn] });
+const r = V.rahmen({ id: "uhr-werkstatt", titel: "Uhr-Werkstatt", satz: "Es ist …", onWeiter: () => neu(), onNeu: () => neu(), onHilfe: () => zeigePanel(), extra: [V.kind(pruefKn), aufKn] });
 
 function zeichneUhr(z, aktiv) {
   uhrBox.innerHTML = `<svg viewBox="0 0 200 200" role="img" aria-label="Uhr${aktiv ? " zum Einstellen" : ""}">${U.svg(z.h, z.m)}${aktiv ? '<circle class="griff" cx="100" cy="100" r="96"/>' : ""}</svg>`;

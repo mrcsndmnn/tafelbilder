@@ -274,7 +274,7 @@ function zeigeRunde(fortsetzen) {
   $("einrichtung").hidden = true; $("ende").hidden = true; $("runde").hidden = false;
   baueKopf();
   $("rHilfe").setAttribute("aria-pressed", !!stand.hilfe);
-  $("rJoker").hidden = !cfg.joker;
+  $("rJoker").hidden = true;   // Joker und „Neue Aufgabe“ liegen im ☰-Menü (GESTALTUNG.md, R1)
   if (fortsetzen && stand.tbAkt) {
     // gleiche Aufgabe kann nicht wiederhergestellt werden: neue Aufgabe im selben Tafelbild, Kind bleibt
     ladeTafelbild(stand.tbAkt, true).then(() => { neueAufgabeSenden(); if (stand.runde.aktuell === null && !stand.gezaehlt) waehleKind(); else zeigeBand(); });
@@ -499,6 +499,8 @@ $("rMenue").addEventListener("click", () => {
   const m = el("div", "menue"); m.setAttribute("role", "menu");
   const zu = () => { m.remove(); menueOffen = null; $("rMenue").setAttribute("aria-expanded", false); };
   const eintrag = (text, fn) => { const b = knopf(text, () => { zu(); fn(); }); b.setAttribute("role", "menuitem"); m.appendChild(b); };
+  if (!stand.gezaehlt) eintrag("Neue Aufgabe", () => $("rNeu").click());
+  if (cfg.joker) eintrag("Joker: Freund fragen", () => $("rJoker").click());
   eintrag("⏸ Pause", pause);
   eintrag(cfg.modus === "zufall" ? "Auswahl: Fenster statt Zufall" : "Auswahl: Zufall statt Fenster", () => { cfg.modus = cfg.modus === "zufall" ? "fenster" : "zufall"; speichereEinst(); speichere(); zeigeBand(); });
   eintrag("↶ Rückgängig", rueckgaengig);

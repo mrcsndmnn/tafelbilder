@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Klasse gegen Lehrkraft – Vertretungsbaukasten</title>
 <link rel="stylesheet" href="../../../gemeinsam/silben.css">
-<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112301">
+<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112803">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .regeln{position:absolute;left:60px;right:60px;top:104px;display:flex;gap:30px;justify-content:center}
@@ -23,6 +23,7 @@
 .seite .reihe{display:flex;gap:16px}
 .seite .reihe .knopf{min-width:150px;font-size:30px}
 </style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
 </head>
 <body>
 <div id="fit"><div id="stage"></div></div>
@@ -43,7 +44,8 @@ window.HINWEISE = {
 <script src="../../../gemeinsam/silben.js"></script>
 <script src="../../gemeinsam/inhalte.js?v=2026112301"></script>
 <script src="../../gemeinsam/bilder.js?v=2026112301"></script>
-<script src="../../gemeinsam/spiele.js?v=2026112801"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script src="../../gemeinsam/spiele.js?v=2026112803"></script>
 <script>
 const V = Spiele, S = V.buehne(), I = INHALTE;
 const regeln = V.el("div", "regeln", I.REGELN.map(([b, t]) => `<div class="regel">${V.bild(b)}<div class="t">${V.w(t)}</div></div>`).join("")); S.appendChild(regeln);
@@ -64,7 +66,7 @@ const zurueck = V.knopf("Zurücksetzen", () => {
 });
 const stundenende = () => V.feier();
 V.rahmen({ id: "klasse-gegen-lehrkraft", titel: "Klasse gegen Lehrkraft", ohneSatz: true, ohneHilfe: true,
-  extra: [V.knopf("Stundenende", stundenende, "haupt"), zurueck] });
+  extra: [V.kind(V.knopf("Stundenende", stundenende, "haupt")), zurueck] });
 </script>
 </body>
 </html>

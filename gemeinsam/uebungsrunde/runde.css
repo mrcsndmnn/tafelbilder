@@ -105,7 +105,7 @@ footer a{color:inherit}
 .punkte{display:flex;gap:6px;align-items:center}
 .punkte .kn{min-height:52px;font-size:20px;padding:4px 12px}
 .r-kopf .kn{min-height:52px}
-.band{flex:none;display:flex;align-items:center;gap:18px;padding:6px 16px;min-height:76px;background:var(--hellgelb);border-bottom:2px solid #e8d98a}
+.band{flex:none;display:flex;align-items:center;gap:18px;padding:4px 16px;min-height:60px;background:#f3f5f4;border-bottom:2px solid #d5ddd7}
 .band .wer{font-size:34px;font-weight:700;display:flex;align-items:center;gap:12px;min-width:0}
 .band .wer .sym{font-size:44px;line-height:1}
 .band .wer .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
