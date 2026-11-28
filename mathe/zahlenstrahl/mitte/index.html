@@ -58,7 +58,7 @@ window.HINWEISE = {
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
 <script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026112802"></script>
 <script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
-<script src="../gemeinsam/strahl.js?v=2026112101"></script>
+<script src="../gemeinsam/strahl.js?v=2026112902"></script>
 <script>
 const T = Tafel, Z = Strahl, S = T.buehne();
 const NS = "http://www.w3.org/2000/svg";
@@ -127,9 +127,7 @@ function bauen(alleStriche) {
   gSchaetz.addEventListener("keydown", e => { if (gefaltet) return; const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); setzeSchaetz(schaetzW + d * (bis - von) / 100); } });
 }
 function wertAus(e) {
-  const p = ueber.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
-  const q = p.matrixTransform(ueber.getScreenCTM().inverse());
-  return strahlL.w(q.x);
+  return strahlL.w(Strahl.punktIn(ueber, e).x);   // ohne getScreenCTM (Safari)
 }
 function setzeSchaetz(w) {
   schaetzW = Math.max(von, Math.min(bis, w));

@@ -105,17 +105,9 @@
     api.w = x => o.von + (x - o.links) / innen() * (o.bis - o.von);
     api.abstand = () => api.x(o.von + o.schritt) - api.x(o.von);   // Abstand zweier Striche
 
-    // Wert unter dem Finger/der Maus (berücksichtigt die Skalierung der Bühne)
-    api.wertAus = e => {
-      const m = (root.getScreenCTM && root.getScreenCTM()); if (!m) return o.von;
-      const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
-      const q = p.matrixTransform(m.inverse());
-      return api.w(q.x);
-    };
-    api.punktAus = e => {
-      const m = root.getScreenCTM(); const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
-      return p.matrixTransform(m.inverse());
-    };
+    // Wert unter dem Finger/der Maus (berücksichtigt die Skalierung der Bühne, auch in Safari)
+    api.wertAus = e => api.w(S.punktIn(root, e).x);
+    api.punktAus = e => S.punktIn(root, e);
     api.einrasten = (w, s = o.schritt) => Math.max(o.von, Math.min(o.bis, Math.round((w - o.von) / s) * s + o.von));
 
     const beschriftet = v => {
@@ -232,6 +224,24 @@
      opt: wert, raster (Standard: Schritt des Strahls), frei (kein Einrasten),
           zahlZeigen (Wert am Zeiger anzeigen), onBewegt(w), onAbgelegt(w)
      Antippen des Strahls setzt den Zeiger dorthin (Alternative zum Ziehen). */
+  S.punktIn = (el, e) => svgPunkt(el, e);
+  function svgPunkt(el, e) {
+    // Punkt unter Finger/Maus in den Koordinaten von el. Bewusst ohne getScreenCTM():
+    // Safari (iPad) berücksichtigt dort die CSS-Skalierung der Bühne nicht richtig.
+    const svg = el.ownerSVGElement || el, r = svg.getBoundingClientRect();
+    const w = svg.clientWidth || (svg.width && svg.width.baseVal.value) || r.width;
+    const h = svg.clientHeight || (svg.height && svg.height.baseVal.value) || r.height;
+    let x = (e.clientX - r.left) * w / r.width, y = (e.clientY - r.top) * h / r.height;   // Pixel im SVG ohne Skalierung
+    if (el === svg) {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if (vb && vb.width && vb.height) { const s = Math.min(w / vb.width, h / vb.height); x = vb.x + (x - (w - vb.width * s) / 2) / s; y = vb.y + (y - (h - vb.height * s) / 2) / s; }
+      return { x, y };
+    }
+    const m = el.getCTM(); if (!m) return { x, y };
+    const q = new DOMPoint(x, y).matrixTransform(m.inverse());
+    return { x: q.x, y: q.y };
+  }
+
   S.zeiger = (strahl, opt = {}) => {
     const o = strahl.o, raster = opt.raster || o.schritt;
     const g = el("g", { class: "zeiger", tabindex: "0", role: "slider", "aria-label": opt.label || "Zeiger" }, strahl.root);
@@ -252,14 +262,19 @@
     z.zahlZeigen = an => { opt.zahlZeigen = an; z.setze(z.wert, true); };
     z.zeige = an => { g.style.display = an ? "" : "none"; };
     let zieht = false;
+    // Bewegung zusätzlich am Fenster verfolgen: Safari hält den Finger bei SVG-Elementen nicht immer fest (Pointer Capture)
+    const bewege = e => { if (zieht) { e.preventDefault(); z.setze(strahl.wertAus(e)); } };
+    const ende = () => {
+      if (!zieht) return; zieht = false; g.classList.remove("zieht");
+      removeEventListener("pointermove", bewege); removeEventListener("pointerup", ende); removeEventListener("pointercancel", ende);
+      if (opt.onAbgelegt) opt.onAbgelegt(z.wert);
+    };
     g.addEventListener("pointerdown", e => {
       if (!z.aktiv || e.button > 0) return;
       e.preventDefault(); e.stopPropagation(); zieht = true; g.classList.add("zieht");
       try { g.setPointerCapture(e.pointerId); } catch (x) {}
+      addEventListener("pointermove", bewege, { passive: false }); addEventListener("pointerup", ende); addEventListener("pointercancel", ende);
     });
-    g.addEventListener("pointermove", e => { if (zieht) z.setze(strahl.wertAus(e)); });
-    const ende = () => { if (!zieht) return; zieht = false; g.classList.remove("zieht"); if (opt.onAbgelegt) opt.onAbgelegt(z.wert); };
-    g.addEventListener("pointerup", ende); g.addEventListener("pointercancel", ende);
     g.addEventListener("keydown", e => {
       if (!z.aktiv) return;
       const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;

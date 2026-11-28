@@ -172,7 +172,8 @@ function live() { gl.innerHTML = R.gleichung(n, R.runde(n, st)); T.melde(rueck, 
 // Selbst schieben: überall auf dem Zahlenstrahl tippen oder ziehen (nicht nur am Punkt), dazu Pfeiltasten
 let zieht = false, bewegt = false;
 const setzeAuf = v => { v = Math.max(win.u, Math.min(win.o, v)); if (v < 1) v = 1; if (v === n && bewegt) return; n = v; bewegt = true; zeichne(); live(); };
-const ausX = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const x = pt.matrixTransform(svg.getScreenCTM().inverse()).x;
+// ohne getScreenCTM(): Safari (iPad) berücksichtigt dort die CSS-Skalierung der Bühne nicht richtig
+const ausX = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * 1600 / r.width;
   return Math.round(win.u + (x - XL) * (win.o - win.u) / (XR - XL)); };
 svg.addEventListener("pointerdown", e => {
   if (!schieben || e.target.closest(".nb")) return;

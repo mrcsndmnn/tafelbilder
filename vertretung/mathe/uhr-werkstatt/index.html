@@ -100,7 +100,23 @@ uhrBox.addEventListener("pointerdown", e => {
 });
 uhrBox.addEventListener("pointermove", e => { if (zieht) bewege(e); });
 uhrBox.addEventListener("pointerup", () => { zieht = null; });
-function punkt(e) { const svg = uhrBox.querySelector("svg"), q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; return q.matrixTransform(svg.getScreenCTM().inverse()); }
+function punkt(e) { return svgPunkt(uhrBox.querySelector("svg"), e); }
+function svgPunkt(el, e) {
+  // Punkt unter Finger/Maus in den Koordinaten von el. Bewusst ohne getScreenCTM():
+  // Safari (iPad) berücksichtigt dort die CSS-Skalierung der Bühne nicht richtig.
+  const svg = el.ownerSVGElement || el, r = svg.getBoundingClientRect();
+  const w = svg.clientWidth || (svg.width && svg.width.baseVal.value) || r.width;
+  const h = svg.clientHeight || (svg.height && svg.height.baseVal.value) || r.height;
+  let x = (e.clientX - r.left) * w / r.width, y = (e.clientY - r.top) * h / r.height;   // Pixel im SVG ohne Skalierung
+  if (el === svg) {
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    if (vb && vb.width && vb.height) { const s = Math.min(w / vb.width, h / vb.height); x = vb.x + (x - (w - vb.width * s) / 2) / s; y = vb.y + (y - (h - vb.height * s) / 2) / s; }
+    return { x, y };
+  }
+  const m = el.getCTM(); if (!m) return { x, y };
+  const q = new DOMPoint(x, y).matrixTransform(m.inverse());
+  return { x: q.x, y: q.y };
+}
 function bewege(e) {
   const p = punkt(e); let a = Math.atan2(p.x - 100, -(p.y - 100)); if (a < 0) a += 2 * Math.PI;
   if (zieht === "min") {
