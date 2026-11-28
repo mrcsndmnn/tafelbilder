@@ -46,6 +46,8 @@
     return b;
   }
   function einbauen(inhalt, ziel) {
+    const L = window.Lehrkraftmenue;
+    if (L && L.aktiv) { L.aktiv.hinweise(inhalt.teile || []); return null; }
     const b = knopf(inhalt);
     if (ziel) ziel.appendChild(b);
     else { const z = document.querySelector("a.zurueck"); z ? z.after(b) : document.body.prepend(b); }

@@ -6,7 +6,7 @@
 <!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
 <meta name="robots" content="noindex, nofollow">
 <title>Aufbau eines Briefes – Briefe</title>
-<link rel="stylesheet" href="../gemeinsam/buehne.css?v=2026112701">
+<link rel="stylesheet" href="../gemeinsam/buehne.css?v=2026112803">
 <link rel="stylesheet" href="../../../gemeinsam/silben.css">
 <link rel="stylesheet" href="../../../gemeinsam/zurueck.css">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
@@ -52,6 +52,7 @@
 .silben .part.c-text{font-size:20px}
 @media (prefers-reduced-motion: reduce){.card{transition:none}}
 </style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
 </head>
 <body class="tafel">
 <a class="zurueck" href="../" data-runde="aus"><span class="pfeil" aria-hidden="true">←</span> Briefe</a>
@@ -63,7 +64,8 @@
 </div></div>
 <script src="../../../gemeinsam/silben.js"></script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
-<script src="../gemeinsam/buehne.js?v=2026112701"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script src="../gemeinsam/buehne.js?v=2026112803"></script>
 <script>
 const B = Brief, S = B.buehne();
 // Texte mit Silbentrennung: "-" trennt Silben (nur sichtbar, wenn "Silben" an ist)
@@ -128,7 +130,7 @@ function pruefen(){
 }
 // Silben-Schalter (wie bisher), danach die gemeinsame Knopfleiste: Wörter · Hilfe · Prüfen · Neu
 const silbenKn=B.el('label','knopf','<input type="checkbox" id="silben"> Silben');
-const farbenAn=B.laden('briefe-farben',false);
+const farbenAn=false;   // Hilfen aus beim Start (GESTALTUNG.md, R6)
 const woerter=B.wortspeicher(48,84,880,60,['Ort und Datum','die Anrede','die Einleitung','der Brieftext','der Gruß','die Unterschrift'],['Das ist …']);
 S.insertBefore(woerter,document.getElementById('auftrag'));
 const kn=B.knoepfe({vorne:[silbenKn],woerter:an=>woerter.classList.toggle('an',an),
@@ -141,7 +143,7 @@ shuffle();
 if(Runde.aktiv) Runde.verbinde({id:'aufbau',neueAufgabe(){shuffle();Runde.gestartet('aufbau-'+Date.now())},
   hilfe(an){kn.hilfe.setze(an);S.classList.toggle('farben',an)}});
 </script>
-<script src="../../../gemeinsam/hinweise.js"></script>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
 <script>
 Hinweise.einbauen({
  "titel": "Aufbau eines Briefes",

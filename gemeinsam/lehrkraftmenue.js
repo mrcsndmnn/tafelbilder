@@ -41,19 +41,28 @@
     if (steuerung.neu) obj.steuer("Neue Aufgabe", steuerung.neu);
     if (steuerung.loesung) obj.steuer("Lösung zeigen", steuerung.loesung);
     if (steuerung.zuruecksetzen) obj.steuer("Zurücksetzen", steuerung.zuruecksetzen);
-    if (hinweise && hinweise.teile) {
+    // Hinweise für die Lehrkraft (auch nachträglich über obj.hinweise(teile))
+    obj.hinweise = teile => {
+      const alt = fuss.querySelector(".lkm-hinweise"); if (alt) alt.remove();
       const d = el("details", "lkm-hinweise lkm-bereich", "<summary>Hinweise für die Lehrkraft</summary>");
-      d.insertAdjacentHTML("beforeend", hinweise.teile.map(t => `<h4>${esc(t.h)}</h4>` + (t.text ? `<p>${fmt(t.text)}</p>` : "") +
+      d.insertAdjacentHTML("beforeend", teile.map(t => `<h4>${esc(t.h)}</h4>` + (t.text ? `<p>${fmt(t.text)}</p>` : "") +
         (t.punkte ? "<ul>" + t.punkte.map(p => `<li>${fmt(p)}</li>`).join("") + "</ul>" : "")).join(""));
-      fuss.appendChild(d);
-    }
+      fuss.prepend(d); return obj;
+    };
+    if (hinweise && hinweise.teile) obj.hinweise(hinweise.teile);
     if (start) { const a = el("a", "lkm-start", `<span aria-hidden="true">←</span> ${esc(startText)}`); a.href = start; fuss.appendChild(a); }
     sichtbar();
     rad.addEventListener("click", () => obj.offen() ? obj.schliessen() : obj.oeffnen());
     zu.addEventListener("click", () => obj.schliessen());
     document.addEventListener("keydown", e => { if (e.key === "Escape" && obj.offen()) { e.preventDefault(); obj.schliessen(); } });
     S.append(sch, rad);
+    window.Lehrkraftmenue.aktiv = obj;
     return obj;
   }
-  window.Lehrkraftmenue = { baue };
+  // Kinderknöpfe: höchstens zwei, unten rechts auf der Bühne (R1, R7)
+  function kinder(buehne, ...kn) {
+    const d = el("div", "lkm-kinder"); kn.filter(Boolean).forEach(k => { k.classList.add("lkm-kind"); d.appendChild(k); });
+    (buehne || document.getElementById("stage")).appendChild(d); return d;
+  }
+  window.Lehrkraftmenue = { baue, kinder, aktiv: null };
 })();

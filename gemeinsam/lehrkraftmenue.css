@@ -34,3 +34,9 @@
 .lkm-bereich .eingabe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lkm-bereich .eingabe label{width:100%;font-size:17px;font-weight:700}
 .lkm-bereich .eingabe input{font:inherit;font-size:22px;width:120px;min-height:48px;padding:4px 10px;border:2px solid #1d2320;border-radius:10px}
+
+/* Kinderknöpfe unten rechts (für Bereiche ohne tafel.js) */
+.lkm-kinder{position:absolute;right:40px;bottom:30px;display:flex;gap:16px;z-index:20}
+.lkm-kinder .lkm-kind{min-height:68px;font-size:28px;padding:0 30px}
+/* Seiten mit Lehrkraftmenü: Titel, Zurück-Link und „?“ liegen im Menü */
+body.lkm-an a.zurueck,body.lkm-an .hw-knopf{display:none!important}

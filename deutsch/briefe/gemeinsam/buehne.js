@@ -55,7 +55,7 @@
     b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", v); fn(v); }); b.setze = v => b.setAttribute("aria-pressed", !!v); return b; };
 
   // Knopfleiste oben rechts. woerter/hilfe: fn(an) oder null; hilfeKlick: eigener Ablauf (z. B. Hilfe in Stufen)
-  B.knoepfe = ({ vorne = [], woerter, hilfe, hilfeKlick, pruefen, neu, neuText = "Neu" }) => {
+  B.knoepfe = ({ vorne = [], woerter, hilfe, hilfeKlick, pruefen, neu, neuText = "Neu", pruefenImMenue = false }) => {
     const c = B.el("div", "ctrl"), k = {};
     vorne.forEach(x => c.appendChild(x));
     if (woerter) c.appendChild(k.woerter = B.schalter("Wörter", woerter));
@@ -63,7 +63,21 @@
     if (hilfeKlick) c.appendChild(k.hilfe = B.knopf("Hilfe", hilfeKlick));
     if (pruefen) c.appendChild(k.pruefen = B.knopf("Prüfen", pruefen, "haupt"));
     if (neu) { c.appendChild(k.neu = B.knopf(neuText, neu)); k.neu.dataset.runde = "aus"; }
-    S.appendChild(c); k.leiste = c; return k;
+    S.appendChild(c); k.leiste = c;
+    // Lehrkraftmenü (GESTALTUNG.md): Einstellungen ins Menü, „Prüfen“ als Kinderknopf unten rechts
+    if (window.Lehrkraftmenue) {
+      const h1 = S.querySelector("h1"), L = window.Lehrkraftmenue;
+      const m = L.baue({ buehne: S, titel: h1 ? h1.textContent : document.title, start: "../", startText: "Zu den Briefen" });
+      document.body.classList.add("lkm-an"); S.classList.add("lkm-ruhig");
+      const modes = S.querySelector(".modes"); if (modes) { modes.removeAttribute("data-runde"); m.aufgabe(modes); }
+      vorne.forEach(x => m.hilfe(x));
+      if (k.woerter) m.hilfe(k.woerter);
+      if (k.hilfe) m.hilfe(k.hilfe);
+      if (k.neu) m.aufgabe(k.neu);
+      if (k.pruefen) { if (pruefenImMenue) m.aufgabe(k.pruefen); else L.kinder(S, k.pruefen); }
+      c.remove(); k.menue = m;
+    }
+    return k;
   };
 
   // Satzstreifen
