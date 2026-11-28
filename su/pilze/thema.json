@@ -105,7 +105,8 @@
     1
    ],
    "dauerSek": 60,
-   "pruefung": "lehrkraft"
+   "pruefung": "lehrkraft",
+   "paket": false
   },
   {
    "id": "gluecksrad",
@@ -117,7 +118,8 @@
     1
    ],
    "dauerSek": 45,
-   "pruefung": "lehrkraft"
+   "pruefung": "lehrkraft",
+   "paket": false
   },
   {
    "id": "zeitraffer",

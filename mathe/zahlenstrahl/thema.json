@@ -84,7 +84,8 @@
    ],
    "dauerSek": 60,
    "pruefung": "lehrkraft",
-   "svg": "<rect x=\"3\" y=\"16\" width=\"11\" height=\"12\" rx=\"2\"/><rect x=\"16.5\" y=\"14\" width=\"11\" height=\"16\" rx=\"2\"/><rect x=\"30\" y=\"16\" width=\"11\" height=\"12\" rx=\"2\"/>"
+   "svg": "<rect x=\"3\" y=\"16\" width=\"11\" height=\"12\" rx=\"2\"/><rect x=\"16.5\" y=\"14\" width=\"11\" height=\"16\" rx=\"2\"/><rect x=\"30\" y=\"16\" width=\"11\" height=\"12\" rx=\"2\"/>",
+   "paket": false
   }
  ]
 }

@@ -1,0 +1,29 @@
+{
+ "hinweis": "Alle Themen mit thema.json. Bei neuen Themen hier ergänzen.",
+ "themen": [
+  {
+   "pfad": "deutsch/briefe",
+   "titel": "Briefe schreiben"
+  },
+  {
+   "pfad": "mathe/runden",
+   "titel": "Runden"
+  },
+  {
+   "pfad": "mathe/zahlenraum-1000",
+   "titel": "Zahlenraum bis 1000"
+  },
+  {
+   "pfad": "mathe/zahlenstrahl",
+   "titel": "Zahlenstrahl bis 1000"
+  },
+  {
+   "pfad": "su/pilze",
+   "titel": "Pilze"
+  },
+  {
+   "pfad": "vertretung",
+   "titel": "Vertretungsbaukasten"
+  }
+ ]
+}

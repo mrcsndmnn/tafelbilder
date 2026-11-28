@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Aufgaben</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Aufgaben">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="symbol-180.png">
+<link rel="icon" href="symbol-180.png">
+<style>
+@font-face{font-family:"Andika";src:url("../fonts/Andika-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url("../fonts/Andika-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+</style>
+<link rel="stylesheet" href="../gemeinsam/paket/paket.css?v=2026112901">
+</head>
+<!--
+  Paket-Seite für das Kind (auftraege/aufgaben-pakete.md).
+  Das Paket steht im Fragment des Links (#…) und wird nie an einen Server gesendet.
+  Das Kürzel bleibt auf diesem Gerät (localStorage, höchstens 24 Stunden) und im Ergebnis-QR-Code.
+  Wird nirgends verlinkt; Links entstehen im Paket-Bauer (gemeinsam/paket/bauen/).
+-->
+<body class="kind">
+<main id="app" aria-live="polite"></main>
+<div class="drehen" role="alert"><svg viewBox="0 0 64 64" width="90" height="90" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="18" width="48" height="32" rx="5"/><path d="M20 10 A22 22 0 0 1 48 12"/><path d="M48 4 V12 H40"/></svg>Bitte das iPad drehen.</div>
+<script src="../gemeinsam/lib/qrcode-generator.js"></script>
+<script src="../gemeinsam/paket/paket.js?v=2026112901"></script>
+<script>
+(function () {
+  "use strict";
+  const P = window.Paket, app = document.getElementById("app");
+  const [frag, zusatz] = location.hash.replace(/^#/, "").split(".");
+  const VORSCHAU = zusatz === "v";      // „So sieht es das Kind“: Kürzel TEST, nichts wird gespeichert
+  const BEREIT_WARTEN = 8000;
+  let paket = null, teile = [], aufgaben = [], stand = null, frame = null, bereitTimer = null, bereitFuer = null;
+  let aktuell = null, hilfeAn = false, gezaehlt = false, wakeLock = null;
+
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const knopf = (text, fn, cls) => { const b = el("button", "knopf" + (cls ? " " + cls : ""), text); b.type = "button"; b.addEventListener("click", fn); return b; };
+  const schirm = (...inhalt) => { app.innerHTML = ""; const s = el("section", "schirm"); inhalt.filter(Boolean).forEach(x => s.appendChild(x)); app.appendChild(s); return s; };
+  const text = (tag, cls, t) => { const e = el(tag, cls); e.textContent = t; return e; };
+  const SCHLUESSEL = () => "paket:" + paket.id;
+  const speichere = () => { if (!VORSCHAU && stand) { stand.zeit = Date.now(); P.schreib("local", SCHLUESSEL(), stand); } };
+
+  // ---------------- Start ----------------
+  async function start() {
+    P.aufraeumen();
+    const p = await P.pruefe(frag || "");
+    if (!p) return fehlerSeite();
+    paket = p.paket; teile = p.teile;
+    teile.forEach((t, ti) => { for (let i = 0; i < t.anzahl; i++) aufgaben.push({ ti, nr: i }); });
+    document.title = paket.t;
+    if (VORSCHAU) { stand = neuerStand("TEST"); return aufgabenStarten(); }
+    const alt = P.lies("local", SCHLUESSEL());
+    if (alt && P.KUERZEL_MUSTER.test(alt.kuerzel) && Array.isArray(alt.erg) && alt.erg.length === aufgaben.length) return weiterAls(alt);
+    kuerzelSeite();
+  }
+  function fehlerSeite() {
+    schirm(text("p", "gross", "Dieses Paket kann ich nicht öffnen."), text("p", "satz", "Frag deine Lehrkraft."));
+  }
+  const neuerStand = kuerzel => ({ kuerzel, pos: 0, erg: aufgaben.map(() => null), ids: {}, start: Date.now(), zeit: Date.now(), fertig: false });
+
+  // ---------------- Bildschirm 1: Kürzel ----------------
+  function kuerzelSeite() {
+    let k = "";
+    const titel = text("div", "titel-zeile", paket.t);
+    const frage = text("p", "satz", "Schreib dein Kürzel.");
+    const felder = el("div", "felder"); felder.setAttribute("aria-label", "Kürzel");
+    const los = knopf("Los", () => { if (k) bestaetigen(k); }, "haupt");
+    const zeige = () => {
+      felder.innerHTML = "";
+      for (let i = 0; i < 4; i++) { const f = el("div", "feld" + (k[i] ? "" : " leer") + (i === k.length ? " jetzt" : "")); f.textContent = k[i] || ""; felder.appendChild(f); }
+      los.disabled = !k;
+    };
+    const tippe = z => { if (k.length < 4) { k += z; zeige(); } };   // mehr als 4 Zeichen sind nicht möglich
+    const tast = el("div", "tastatur");
+    ["ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ", "0123456789"].forEach((reihe, ri) => {
+      const r = el("div", "reihe");
+      [...reihe].forEach(z => { const b = el("button", "taste"); b.type = "button"; b.textContent = z; b.addEventListener("click", () => tippe(z)); r.appendChild(b); });
+      if (ri === 2) { const l = el("button", "taste breit", "Löschen"); l.type = "button"; l.addEventListener("click", () => { k = k.slice(0, -1); zeige(); }); r.appendChild(l); }
+      tast.appendChild(r);
+    });
+    const s = schirm(frage, felder, tast, los); s.prepend(titel); s.style.paddingTop = "60px";
+    zeige();
+  }
+  function bestaetigen(k) {
+    schirm(text("p", "gross", `Hallo ${k}!`),
+      (() => { const z = el("div", "zeile"); z.append(knopf("Ja, das bin ich", () => { stand = neuerStand(k); speichere(); aufgabenStarten(); }, "haupt"), knopf("Zurück", kuerzelSeite)); return z; })());
+  }
+
+  // ---------------- Wiederaufnehmen ----------------
+  function weiterAls(alt) {
+    const z = el("div", "zeile");
+    z.append(knopf(`Weiter als ${alt.kuerzel}`, () => { stand = alt; stand.fertig ? abschluss() : aufgabenStarten(); }, "haupt"),
+      knopf("Ich bin jemand anderes", () => {
+        if (alt.fertig) altesErgebnis(alt);       // noch nicht eingesammelt? Erst zeigen, dann neu beginnen
+        else { P.weg("local", SCHLUESSEL()); kuerzelSeite(); }
+      }));
+    schirm(text("p", "gross", `Weiter als ${alt.kuerzel}?`), z);
+  }
+  function altesErgebnis(alt) {
+    const s = schirm(text("p", "satz", `Hier ist noch das Ergebnis von ${alt.kuerzel}.`), text("p", "gross", "Zeig es der Lehrkraft."));
+    const r = el("div", "qr-rahmen"); r.appendChild(P.qr(ergebnisZeile(alt), 300)); s.appendChild(r);
+    s.appendChild(knopf("Weiter", () => { P.weg("local", SCHLUESSEL()); kuerzelSeite(); }, "haupt"));
+  }
+
+  // ---------------- Bildschirm 2: Aufgaben ----------------
+  let leiste, punkte, rahmen, unten, hilfeKn, springKn, lob, weiterKn;
+  function aufgabenStarten() {
+    app.innerHTML = "";
+    leiste = el("div", "leiste-oben");
+    leiste.append(text("div", "wer", stand.kuerzel), punkte = el("div", "punkte"), text("div", "vorschau", VORSCHAU ? "Vorschau" : ""));
+    punkte.setAttribute("aria-label", "Fortschritt");
+    rahmen = el("div", "rahmen");
+    unten = el("div", "leiste-unten");
+    hilfeKn = knopf("Hilfe", hilfe, "klein"); hilfeKn.setAttribute("aria-pressed", "false");
+    springKn = knopf("Überspringen", ueberspringenFragen, "klein leise");
+    lob = el("div", "lob"); lob.setAttribute("role", "status");
+    weiterKn = knopf("Weiter", weiter, "haupt weiter");
+    unten.append(hilfeKn, springKn, el("div", "platz"), lob, weiterKn);
+    app.append(leiste, rahmen, unten);
+    hilfeKn.hidden = !paket.o.hilfe; springKn.hidden = !paket.o.ueberspringen;
+    // erste offene Aufgabe suchen (nach dem Neuladen)
+    stand.pos = stand.erg.findIndex(e => e === null);
+    if (stand.pos < 0) return abschluss();
+    zeigePunkte();
+    ladeTafelbild(aufgaben[stand.pos].ti, false);
+  }
+  function zeigePunkte() {
+    punkte.innerHTML = "";
+    aufgaben.forEach((_, i) => { const d = el("i", stand.erg[i] !== null ? "erledigt" : i === stand.pos ? "jetzt" : ""); punkte.appendChild(d); });
+  }
+  function zwischen(ti, weiterFn) {
+    const t = teile[ti], s = el("section", "schirm");
+    s.style.top = "52px"; s.style.background = "#fff"; s.style.zIndex = 5;
+    s.append(text("p", "satz", `Teil ${ti + 1} von ${teile.length}`), el("div", "symbol-gross", P.symbol(t.tafel, 110)), text("p", "gross", t.tafel.titel || ""),
+      knopf("Weiter", () => { s.remove(); weiterFn(); }, "haupt"));
+    app.appendChild(s);
+  }
+  function ladeTafelbild(ti, mitZwischen) {
+    const los = () => {
+      const t = teile[ti];
+      rahmen.innerHTML = ""; bereitFuer = null; aktuell = null;
+      frame = el("iframe"); frame.title = t.tafel.titel || "Aufgabe";
+      frame.src = `${P.WURZEL}${t.pfad}/${t.tafel.pfad}${t.tafel.pfad.includes("?") ? "&" : "?"}modus=runde&niveau=${t.stufe}`;
+      rahmen.appendChild(frame);
+      setzeKnoepfe(false);
+      clearTimeout(bereitTimer);
+      bereitTimer = setTimeout(() => { if (bereitFuer === null) klapptNicht(ti); }, BEREIT_WARTEN);
+    };
+    if (mitZwischen) zwischen(ti, los); else los();
+  }
+  function setzeKnoepfe(fertig) {
+    gezaehlt = fertig;
+    weiterKn.hidden = !fertig; lob.textContent = "";
+    hilfeKn.disabled = springKn.disabled = fertig;
+    if (!fertig) { hilfeAn = false; hilfeKn.setAttribute("aria-pressed", "false"); }
+  }
+  function sende(typ, daten) { try { frame.contentWindow.postMessage(Object.assign({ quelle: "uebungsrunde", typ }, daten || {}), location.origin); } catch (e) {} }
+  function neueAufgabe() {
+    const a = aufgaben[stand.pos], t = teile[a.ti];
+    setzeKnoepfe(false); zeigePunkte();
+    sende("hilfe", { an: false });
+    sende("neue-aufgabe", { niveau: t.stufe, ausschliessen: (stand.ids[a.ti] || []).slice(-30) });
+  }
+  addEventListener("message", e => {
+    if (!frame || e.origin !== location.origin || e.source !== frame.contentWindow) return;
+    const d = e.data || {}; if (d.quelle !== "uebungsrunde") return;
+    if (d.typ === "bereit") { if (bereitFuer === null) { bereitFuer = d.id; clearTimeout(bereitTimer); neueAufgabe(); } }
+    else if (d.typ === "aufgabe-gestartet") {
+      aktuell = String(d.aufgabeId || ""); const ti = aufgaben[stand.pos].ti;
+      (stand.ids[ti] = stand.ids[ti] || []).push(aktuell);
+    }
+    else if (d.typ === "aufgabe-fertig") {
+      if (gezaehlt) return;
+      const erg = d.ergebnis === "richtig" && !hilfeAn ? "r" : "h";
+      zaehle(erg);
+      lob.textContent = erg === "r" ? "Super!" : "Geschafft!";
+    }
+  });
+  function zaehle(erg) {
+    stand.erg[stand.pos] = erg; speichere(); setzeKnoepfe(true); zeigePunkte();
+  }
+  function hilfe() {
+    if (gezaehlt) return;
+    hilfeAn = true;          // einmal genutzt zählt die Aufgabe „mit Hilfe“
+    hilfeKn.setAttribute("aria-pressed", "true");
+    sende("hilfe", { an: true });
+  }
+  function ueberspringenFragen() {
+    if (gezaehlt) return;
+    const ab = el("div", "abfrage"), k = el("div", "karte"), z = el("div", "zeile");
+    k.append(text("p", "", "Wirklich überspringen?"), z);
+    z.append(knopf("Ja", () => { ab.remove(); zaehle("o"); weiter(); }, "haupt"), knopf("Nein", () => ab.remove()));
+    ab.appendChild(k); app.appendChild(ab);
+  }
+  function weiter() {
+    const alt = aufgaben[stand.pos];
+    const n = stand.erg.findIndex(e => e === null);
+    if (n < 0) return abschluss();
+    stand.pos = n; speichere();
+    const neu = aufgaben[n];
+    if (neu.ti === alt.ti && bereitFuer !== null) neueAufgabe();
+    else { zeigePunkte(); ladeTafelbild(neu.ti, true); }
+  }
+  function klapptNicht(ti) {
+    // Tafelbild lädt nicht: alle offenen Aufgaben dieses Teils zählen „offen“
+    aufgaben.forEach((a, i) => { if (a.ti === ti && stand.erg[i] === null) stand.erg[i] = "o"; });
+    speichere(); zeigePunkte();
+    rahmen.innerHTML = ""; frame = null;
+    const s = el("section", "schirm"); s.style.position = "absolute";
+    s.append(text("p", "gross", "Diese Aufgabe klappt gerade nicht."), knopf("Weiter", () => { const n = stand.erg.findIndex(e => e === null); if (n < 0) return abschluss(); stand.pos = n; zeigePunkte(); ladeTafelbild(aufgaben[n].ti, true); }, "haupt"));
+    rahmen.appendChild(s); weiterKn.hidden = true; hilfeKn.disabled = springKn.disabled = true;
+  }
+
+  // ---------------- Bildschirm 3: Abschluss ----------------
+  function zusammenfassen(st) {
+    return teile.map((t, ti) => {
+      const e = aufgaben.map((a, i) => a.ti === ti ? st.erg[i] : null).filter(x => x !== null && x !== undefined);
+      return { id: t.id, anzahl: t.anzahl, richtig: e.filter(x => x === "r").length, hilfe: e.filter(x => x === "h").length, offen: t.anzahl - e.filter(x => x === "r" || x === "h").length };
+    });
+  }
+  function ergebnisZeile(st) {
+    const minuten = ((st.ende || st.zeit || Date.now()) - (st.start || Date.now())) / 60000;
+    return P.ergebnisZeile({ paketId: paket.id, kuerzel: st.kuerzel, minuten, teile: zusammenfassen(st) });
+  }
+  const STERN = (art) => {
+    const pfad = "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z";
+    if (art === "o") return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#9aa39e" stroke-width="2"/></svg>';
+    if (art === "h") return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="hs"><rect width="12" height="24"/></clipPath></defs><path d="${pfad}" fill="none" stroke="#1d2320" stroke-width="1.6" stroke-linejoin="round"/><path d="${pfad}" fill="#1d2320" clip-path="url(#hs)"/></svg>`;
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${pfad}" fill="#1d2320" stroke="#1d2320" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  };
+  function abschluss() {
+    clearTimeout(bereitTimer); frame = null;
+    if (!stand.fertig) { stand.fertig = true; stand.ende = Date.now(); speichere(); }
+    app.innerHTML = "";
+    const a = el("section", "abschluss"), links = el("div", "links"), rechts = el("div", "rechts");
+    links.appendChild(text("h1", "", `Geschafft, ${stand.kuerzel}!`));
+    zusammenfassen(stand).forEach((z, ti) => {
+      const r = el("div", "sterne-zeile"), st = el("div", "sterne");
+      st.innerHTML = STERN("r").repeat(z.richtig) + STERN("h").repeat(z.hilfe) + STERN("o").repeat(z.offen);
+      st.setAttribute("aria-label", `${z.richtig} richtig, ${z.hilfe} mit Hilfe, ${z.offen} offen`);
+      r.append(el("span", "sym", P.symbol(teile[ti].tafel, 44)), st); links.appendChild(r);
+    });
+    const q = el("div", "qr-rahmen"); q.appendChild(P.qr(ergebnisZeile(stand), 340));
+    rechts.append(q, text("p", "", VORSCHAU ? "Vorschau – wird nicht gespeichert." : "Zeig das deiner Lehrkraft."));
+    a.append(links, rechts); app.appendChild(a);
+    const f = knopf("Ich bin fertig", fertigFragen, "klein leise fertig-knopf"); app.appendChild(f);
+    wachBleiben();
+  }
+  function fertigFragen() {
+    const ab = el("div", "abfrage"), k = el("div", "karte"), z = el("div", "zeile");
+    k.append(text("p", "", "Hat deine Lehrkraft den Code gescannt?"), z);
+    z.append(knopf("Ja", () => { P.weg("local", SCHLUESSEL()); stand = null; loslassen(); schirm(text("p", "gross", "Danke!"), text("p", "satz", "Du kannst das iPad weglegen.")); }, "haupt"),
+      knopf("Nein", () => ab.remove()));
+    ab.appendChild(k); app.appendChild(ab);
+  }
+  // Bildschirm bleibt an (Wake-Lock-API, Safari ab iPadOS 16.4)
+  async function wachBleiben() { try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {} }
+  function loslassen() { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && wakeLock) wachBleiben(); });
+
+  // Wird im selben Tab ein anderer Paket-Link geöffnet, ändert sich nur das Fragment: dann neu laden
+  addEventListener("hashchange", () => location.reload());
+  start();
+})();
+</script>
+</body>
+</html>

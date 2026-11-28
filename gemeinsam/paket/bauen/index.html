@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Paket-Bauer</title>
+<style>
+@font-face{font-family:"Andika";src:url("../../../fonts/Andika-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url("../../../fonts/Andika-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+/* Druckblatt: nur beim Drucken sichtbar */
+#druck{display:none}
+@media print{
+  body.lehrkraft > *:not(#druck){display:none!important}
+  #druck{display:block}
+  @page{size:A4 portrait;margin:15mm}
+  .d-seite{page-break-after:always;break-after:page;text-align:center;font-family:var(--font);color:#000}
+  .d-seite:last-child{page-break-after:auto;break-after:auto}
+  .d-seite h1{font-size:26pt;margin:10mm 0 8mm}
+  .d-seite .qr svg{width:100mm;height:100mm}
+  .d-seite ol{display:inline-block;text-align:left;font-size:20pt;line-height:1.6;margin:10mm 0 0}
+  .d-karten{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px dashed #999;border-left:1px dashed #999}
+  .d-karten > div{border-right:1px dashed #999;border-bottom:1px dashed #999;padding:8mm 4mm;text-align:center}
+  .d-karten svg{width:55mm;height:55mm}
+  .d-karten p{margin:3mm 0 0;font-size:13pt;font-weight:700}
+}
+</style>
+<link rel="stylesheet" href="../paket.css?v=2026112901">
+</head>
+<body class="lehrkraft">
+<div class="lk-wrap">
+  <div class="lk-kopf">
+    <h1>Aufgaben-Pakete</h1>
+    <a href="../../../">← Übersicht</a>
+  </div>
+  <p class="hinweis-text" style="margin:0 0 16px">Tafelbilder zu einem Paket zusammenstellen. Die Kinder öffnen es per QR-Code auf dem iPad, geben ein Kürzel ein und lösen die Aufgaben. Am Ende sammeln Sie die Ergebnisse per Kamera ein. Kein Server: Kürzel und Ergebnisse bleiben auf den Geräten.</p>
+
+  <div class="box" style="margin-bottom:20px">
+    <h2>Meine Vorlagen</h2>
+    <div class="vorlagen" id="vorlagen"><span class="hinweis-text">Noch keine Vorlagen.</span></div>
+    <h3>Paket aus Link laden</h3>
+    <div class="lk-zeile"><input type="url" id="linkFeld" placeholder="Paket-Link einfügen" style="flex:1;min-width:240px" aria-label="Paket-Link"><button type="button" class="knopf" id="linkLaden">Laden</button></div>
+    <div class="meldung" id="linkMeldung" role="status"></div>
+  </div>
+
+  <div class="lk-spalten">
+    <section class="box" aria-labelledby="h-wahl">
+      <h2 id="h-wahl">1. Tafelbilder auswählen</h2>
+      <label for="thema" class="hinweis-text">Thema</label>
+      <select id="thema" style="width:100%;margin:6px 0 14px"></select>
+      <div class="tb-liste" id="tbListe"></div>
+    </section>
+
+    <section class="box" aria-labelledby="h-paket">
+      <h2 id="h-paket">2. Das Paket</h2>
+      <label for="titel" class="hinweis-text">Titel (sehen die Kinder)</label>
+      <input type="text" id="titel" maxlength="40" style="margin:6px 0 14px">
+      <div class="tb-liste" id="paketListe"></div>
+      <p class="hinweis-text" id="leer">Tippen Sie links ein Tafelbild an.</p>
+      <div class="summe" id="summe"></div>
+      <div class="grenze" id="grenze" role="status"></div>
+      <div class="schalter-zeile">
+        <button type="button" class="knopf klein" id="optHilfe" aria-pressed="true">Kinder dürfen Hilfe nutzen</button>
+        <button type="button" class="knopf klein" id="optSpringen" aria-pressed="true">Kinder dürfen überspringen</button>
+      </div>
+      <div class="lk-zeile">
+        <button type="button" class="knopf haupt" id="erstellen">Paket erstellen</button>
+        <button type="button" class="knopf" id="vorlageSpeichern">Als Vorlage speichern</button>
+      </div>
+      <div class="meldung" id="meldung" role="status"></div>
+    </section>
+  </div>
+
+  <section class="box" id="ergebnis" hidden style="margin-top:24px" aria-labelledby="h-erg">
+    <h2 id="h-erg">3. QR-Code und Link</h2>
+    <div class="ergebnis-box">
+      <div class="qr-rahmen" id="qr"></div>
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="link-feld" id="link"></div>
+        <div class="lk-zeile">
+          <button type="button" class="knopf" id="kopieren">Link kopieren</button>
+          <button type="button" class="knopf" id="vorschau">So sieht es das Kind</button>
+          <button type="button" class="knopf" id="tafel">An die Tafel</button>
+        </div>
+        <div class="lk-zeile">
+          <button type="button" class="knopf" id="drucken">Drucken</button>
+          <button type="button" class="knopf klein" id="optKarten" aria-pressed="false">Mit Tischkarten (4 kleine QR-Codes)</button>
+        </div>
+        <div class="lk-zeile"><button type="button" class="knopf haupt" id="einsammeln">Ergebnisse einsammeln</button></div>
+        <div class="meldung" id="ergMeldung" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <details class="lk-hinweise">
+    <summary>Hinweise für die Lehrkraft</summary>
+    <ul>
+      <li><b>Ablauf:</b> Paket erstellen, QR-Code drucken oder an die Tafel projizieren. Die Kinder scannen ihn mit der Kamera-App des iPads, geben ihr Kürzel ein (höchstens 4 Zeichen) und lösen die Aufgaben. Am Ende zeigt das iPad einen Ergebnis-QR-Code, den Sie mit „Ergebnisse einsammeln“ scannen.</li>
+      <li><b>Wertung:</b> richtig beim ersten Versuch, mit Hilfe oder offen – nie „falsch“. Nur Tafelbilder, die selbst prüfen, sind wählbar; die anderen stehen grau mit „nur an der Tafel“.</li>
+      <li><b>Vollbild auf dem iPad:</b> Seite in Safari öffnen und über „Teilen → Zum Home-Bildschirm“ ablegen. Dann läuft sie ohne Adresszeile.</li>
+      <li><b>Kinder in Safari halten:</b> In den iPad-Einstellungen unter Bedienungshilfen → „Geführter Zugriff“ einschalten und vor der Arbeit dreimal die Seitentaste drücken.</li>
+      <li><b>Bildschirm bleibt an:</b> Auf dem Abschluss-Bildschirm bleibt das iPad wach (ab iPadOS 16.4). Bei älteren Geräten unter Einstellungen → Anzeige → „Automatische Sperre“ verlängern.</li>
+      <li><b>Datenschutz:</b> Das Paket steht im Link hinter dem #-Zeichen und wird nicht an den Server geschickt. Kürzel und Ergebnisse bleiben auf dem iPad (höchstens 24 Stunden) und auf Ihrem Gerät. Ändern Sie ein Paket nach dem Erstellen, bekommt es eine neue Kennung; der alte QR-Code gilt dann für das alte Paket.</li>
+      <li><b>Text für die Abstimmung mit Schulleitung oder Datenschutzbeauftragten:</b> Die Kinder bearbeiten auf den Schul-iPads Aufgaben einer Webseite und geben dabei nur ein Kürzel aus höchstens vier Zeichen ein. Ergebnis und Kürzel werden ausschließlich lokal gespeichert, am Ende per QR-Code mit der Kamera auf das Dienstgerät der Lehrkraft übertragen und dort nach dem Unterricht gelöscht; es gibt keinen Server und keine Übertragung an Dritte. (Keine Rechtsberatung.)</li>
+    </ul>
+  </details>
+  <div class="lk-fuss"><a href="../../../impressum.html">Impressum</a> · <a href="../../../datenschutz.html">Datenschutz</a></div>
+</div>
+<div id="druck" aria-hidden="true"></div>
+
+<script src="../../lib/qrcode-generator.js"></script>
+<script src="../paket.js?v=2026112901"></script>
+<script>
+(function () {
+  "use strict";
+  const P = window.Paket, $ = id => document.getElementById(id), esc = P.esc;
+  const VORLAGEN = "paket-vorlagen";
+  const TAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+  let themen = [], aktThema = null, auswahl = [], titelVonHand = false, erstellt = null, geaendert = false;
+
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const knopf = (html, fn, cls) => { const b = el("button", "knopf" + (cls ? " " + cls : ""), html); b.type = "button"; b.addEventListener("click", fn); return b; };
+  const schalter = (b, fn) => b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", v); if (fn) fn(v); });
+  const melde = (id, art, t) => { const m = $(id); m.className = "meldung" + (art ? " " + art : ""); m.textContent = t || ""; };
+  const summe = () => auswahl.reduce((s, x) => s + x.anzahl, 0);
+
+  // ---------------- Themen und Tafelbilder ----------------
+  async function ladeThemen() {
+    try { themen = (await (await fetch("../themen.json", { cache: "no-cache" })).json()).themen; } catch (e) { themen = []; }
+    $("thema").innerHTML = themen.map((t, i) => `<option value="${i}">${esc(t.titel)}</option>`).join("");
+    $("thema").addEventListener("change", () => zeigeThema(+$("thema").value));
+    if (themen.length) zeigeThema(0);
+  }
+  async function zeigeThema(i) {
+    aktThema = themen[i]; const box = $("tbListe"); box.innerHTML = "";
+    let th; try { th = await P.thema(aktThema.pfad); } catch (e) { box.textContent = "Dieses Thema lässt sich gerade nicht laden."; return; }
+    (th.tafelbilder || []).forEach(t => {
+      const ok = P.paketfaehig(t);
+      const b = el("button", "tb-wahl", `<span class="sym">${P.symbol(t, 36)}</span><span>${esc(t.titel)}<small>${ok ? `Stufen ${(t.niveaus || [1]).join(", ")}` : "nur an der Tafel"}</small></span>`);
+      b.type = "button"; b.disabled = !ok;
+      if (ok) b.addEventListener("click", () => hinzufuegen(aktThema.pfad, t, th));
+      box.appendChild(b);
+    });
+    zeigeGrenzen();
+  }
+  function hinzufuegen(pfad, t, th) {
+    if (auswahl.length >= P.GRENZE.tafeln || summe() >= P.GRENZE.aufgaben) return zeigeGrenzen();
+    const anzahl = Math.min(5, P.GRENZE.aufgaben - summe());
+    auswahl.push({ pfad, id: t.id, stufe: (t.niveaus && t.niveaus[0]) || 1, anzahl, tafel: t, themaTitel: th.titel || "" });
+    if (!titelVonHand) $("titel").value = vorschlag();
+    aenderung();
+  }
+  const vorschlag = () => {
+    const ts = [...new Set(auswahl.map(x => x.themaTitel))];
+    return ((ts.length === 1 ? ts[0] : ts.length ? "Gemischt" : "Paket") + " – " + TAGE[new Date().getDay()]).slice(0, 40);
+  };
+
+  // ---------------- Paket-Liste ----------------
+  function zeichne() {
+    const box = $("paketListe"); box.innerHTML = "";
+    $("leer").hidden = auswahl.length > 0;
+    auswahl.forEach((x, i) => {
+      const z = el("div", "paket-zeile");
+      z.append(el("span", "sym", P.symbol(x.tafel, 40)), el("div", "name", `${esc(x.tafel.titel)}<small>${esc(x.themaTitel)}</small>`));
+      const re = el("div", "lk-zeile");
+      const hoch = knopf("↑", () => { [auswahl[i - 1], auswahl[i]] = [auswahl[i], auswahl[i - 1]]; aenderung(); }, "klein"); hoch.disabled = i === 0; hoch.setAttribute("aria-label", "nach oben");
+      const runter = knopf("↓", () => { [auswahl[i + 1], auswahl[i]] = [auswahl[i], auswahl[i + 1]]; aenderung(); }, "klein"); runter.disabled = i === auswahl.length - 1; runter.setAttribute("aria-label", "nach unten");
+      const weg = knopf("Entfernen", () => { auswahl.splice(i, 1); aenderung(); }, "klein");
+      re.append(hoch, runter, weg); z.appendChild(re);
+      const st = el("div", "steuer");
+      st.appendChild(el("span", "lbl", "Stufe"));
+      (x.tafel.niveaus || [1, 2, 3]).forEach(n => { const b = knopf(String(n), () => { x.stufe = n; aenderung(); }, "klein"); b.setAttribute("aria-pressed", n === x.stufe); b.setAttribute("aria-label", "Stufe " + n); st.appendChild(b); });
+      st.appendChild(el("span", "lbl", "Aufgaben"));
+      const minus = knopf("−", () => { if (x.anzahl > 1) { x.anzahl--; aenderung(); } }, "klein"); minus.setAttribute("aria-label", "eine Aufgabe weniger"); minus.disabled = x.anzahl <= 1;
+      const plus = knopf("+", () => { x.anzahl++; aenderung(); }, "klein"); plus.setAttribute("aria-label", "eine Aufgabe mehr");
+      plus.disabled = x.anzahl >= P.GRENZE.anzahl || summe() >= P.GRENZE.aufgaben;
+      st.append(minus, el("span", "anz", String(x.anzahl)), plus);
+      z.appendChild(st); box.appendChild(z);
+    });
+    const sek = auswahl.reduce((s, x) => s + x.anzahl * (x.tafel.dauerSek || 60), 0);
+    $("summe").textContent = auswahl.length ? `${summe()} Aufgaben, ca. ${Math.max(1, Math.round(sek / 60))} Minuten` : "";
+    $("erstellen").disabled = $("vorlageSpeichern").disabled = !auswahl.length;
+    zeigeGrenzen();
+  }
+  function zeigeGrenzen() {
+    const voll = auswahl.length >= P.GRENZE.tafeln, alle = summe() >= P.GRENZE.aufgaben;
+    $("grenze").textContent = voll ? `Höchstens ${P.GRENZE.tafeln} Tafelbilder pro Paket.` : alle ? `Höchstens ${P.GRENZE.aufgaben} Aufgaben pro Paket.` : "";
+    $("tbListe").querySelectorAll(".tb-wahl").forEach(b => { if (!b.querySelector("small").textContent.startsWith("nur")) b.disabled = voll || alle; });
+  }
+  function aenderung() {
+    if (erstellt) { geaendert = true; melde("meldung", "noch", "Geändert: „Paket erstellen“ erzeugt ein neues Paket. Der alte QR-Code gilt dann für das alte Paket."); }
+    zeichne();
+  }
+  $("titel").addEventListener("input", () => { titelVonHand = true; if (erstellt) aenderung(); });
+  schalter($("optHilfe"), () => aenderung()); schalter($("optSpringen"), () => aenderung()); schalter($("optKarten"));
+
+  const paketDaten = id => ({ v: 1, id, t: ($("titel").value.trim() || vorschlag()).slice(0, 40), a: auswahl.map(x => [x.pfad, x.id, x.stufe, x.anzahl]),
+    o: { hilfe: $("optHilfe").getAttribute("aria-pressed") === "true" ? 1 : 0, ueberspringen: $("optSpringen").getAttribute("aria-pressed") === "true" ? 1 : 0 } });
+
+  // ---------------- Erstellen ----------------
+  $("erstellen").addEventListener("click", async () => {
+    if (!auswahl.length) return;
+    const p = paketDaten(erstellt && !geaendert ? erstellt.id : P.neueId());
+    const ok = await P.pruefe(p);
+    if (!ok) return melde("meldung", "noch", "Dieses Paket lässt sich nicht erstellen. Bitte die Auswahl prüfen.");
+    erstellt = p; geaendert = false; melde("meldung", "ok", `Paket „${p.t}“ erstellt (Kennung ${p.id}).`);
+    const link = P.link(p);
+    $("qr").innerHTML = ""; $("qr").appendChild(P.qr(link, 420));
+    $("link").textContent = link;
+    $("ergebnis").hidden = false; melde("ergMeldung", "", "");
+    $("ergebnis").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
+  $("kopieren").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("link").textContent); melde("ergMeldung", "ok", "Link kopiert."); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($("link")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); melde("ergMeldung", "", "Link markiert – jetzt kopieren."); }
+  });
+  $("vorschau").addEventListener("click", () => { if (erstellt) window.open(P.link(erstellt) + ".v", "_blank", "noopener"); });
+  $("einsammeln").addEventListener("click", () => { if (erstellt) window.open(P.WURZEL + "gemeinsam/paket/einsammeln/#" + P.kodiere(erstellt), "_blank", "noopener"); });
+  $("tafel").addEventListener("click", () => {
+    if (!erstellt) return;
+    const t = el("div", "tafel-ansicht"); t.setAttribute("role", "dialog"); t.setAttribute("aria-label", "QR-Code an der Tafel");
+    const zu = knopf("Schließen", () => t.remove(), "zu");
+    const groesse = Math.min(innerWidth - 80, innerHeight - 220);
+    t.append(zu, el("h2", "", esc(erstellt.t)), P.qr(P.link(erstellt), Math.max(240, groesse)), el("p", "", "Kamera öffnen · QR-Code scannen · Kürzel eingeben"));
+    document.body.appendChild(t); zu.focus();
+    const esc_ = e => { if (e.key === "Escape") { t.remove(); removeEventListener("keydown", esc_); } }; addEventListener("keydown", esc_);
+  });
+  $("drucken").addEventListener("click", () => {
+    if (!erstellt) return;
+    const link = P.link(erstellt), d = $("druck"); d.innerHTML = "";
+    const s1 = el("section", "d-seite", `<h1>${esc(erstellt.t)}</h1>`); const q = el("div", "qr"); q.appendChild(P.qr(link, 380)); s1.appendChild(q);
+    s1.appendChild(el("ol", "", "<li>Kamera öffnen.</li><li>QR-Code scannen.</li><li>Kürzel eingeben.</li>")); d.appendChild(s1);
+    if ($("optKarten").getAttribute("aria-pressed") === "true") {
+      const s2 = el("section", "d-seite"), k = el("div", "d-karten");
+      for (let i = 0; i < 4; i++) { const c = el("div"); c.appendChild(P.qr(link, 220)); c.appendChild(el("p", "", esc(erstellt.t))); k.appendChild(c); }
+      s2.appendChild(k); d.appendChild(s2);
+    }
+    print();
+  });
+
+  // ---------------- Vorlagen ----------------
+  const vorlagen = () => P.lies("local", VORLAGEN) || {};
+  function zeigeVorlagen() {
+    const v = vorlagen(), box = $("vorlagen"); box.innerHTML = "";
+    const namen = Object.keys(v).sort((a, b) => a.localeCompare(b, "de"));
+    if (!namen.length) { box.appendChild(el("span", "hinweis-text", "Noch keine Vorlagen.")); return; }
+    namen.forEach(n => {
+      const s = el("span", "vorlage"); s.appendChild(document.createTextNode(n));
+      s.append(knopf("Laden", () => laden(v[n]), "klein"), knopf("Löschen", () => { const w = vorlagen(); delete w[n]; P.schreib("local", VORLAGEN, w); zeigeVorlagen(); }, "klein"));
+      box.appendChild(s);
+    });
+  }
+  $("vorlageSpeichern").addEventListener("click", () => {
+    if (!auswahl.length) return;
+    const p = paketDaten("vorl"), w = vorlagen(); w[p.t] = { t: p.t, a: p.a, o: p.o };   // keine Kinderdaten, keine Kennung
+    if (P.schreib("local", VORLAGEN, w)) { melde("meldung", "ok", `Vorlage „${p.t}“ gespeichert.`); zeigeVorlagen(); }
+    else melde("meldung", "noch", "Speichern ist in diesem Browser nicht möglich (privates Surfen?).");
+  });
+  async function laden(v) {
+    const neu = [];
+    for (const [pfad, id, stufe, anzahl] of v.a) {
+      try { const th = await P.thema(pfad), t = (th.tafelbilder || []).find(x => x.id === id); if (P.paketfaehig(t)) neu.push({ pfad, id, stufe, anzahl, tafel: t, themaTitel: th.titel || "" }); } catch (e) {}
+    }
+    auswahl = neu.slice(0, P.GRENZE.tafeln); $("titel").value = v.t; titelVonHand = true;
+    $("optHilfe").setAttribute("aria-pressed", !!v.o.hilfe); $("optSpringen").setAttribute("aria-pressed", !!v.o.ueberspringen);
+    erstellt = null; geaendert = false; $("ergebnis").hidden = true; melde("meldung", "ok", `„${v.t}“ geladen.`);
+    zeichne();
+    return neu.length === v.a.length;
+  }
+  $("linkLaden").addEventListener("click", async () => {
+    const f = ($("linkFeld").value.split("#")[1] || "").split(".")[0];
+    const p = P.dekodiere(f);
+    if (!p) return melde("linkMeldung", "noch", "Das ist kein gültiger Paket-Link.");
+    const voll = await laden(p);
+    melde("linkMeldung", voll ? "ok" : "noch", voll ? "Paket geladen. Beim Erstellen bekommt es eine neue Kennung." : "Paket geladen, einige Tafelbilder gibt es nicht mehr.");
+  });
+
+  zeichne(); zeigeVorlagen(); ladeThemen();
+})();
+</script>
+</body>
+</html>

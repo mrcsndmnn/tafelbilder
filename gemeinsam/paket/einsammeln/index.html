@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Ergebnisse einsammeln</title>
+<style>
+@font-face{font-family:"Andika";src:url("../../../fonts/Andika-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url("../../../fonts/Andika-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+.nur-druck{display:none}
+@media print{.nur-druck{display:block}}
+</style>
+<link rel="stylesheet" href="../paket.css?v=2026112901">
+</head>
+<!--
+  Einsammel-Seite (auftraege/aufgaben-pakete.md): liest die Ergebnis-QR-Codes der iPads mit der Kamera.
+  Kamerabilder werden nur im Browser ausgewertet (jsQR bzw. BarcodeDetector) und nirgends hingeschickt.
+  Die Übersicht liegt in sessionStorage (weg beim Schließen des Tabs), auf Wunsch bis 23:59 Uhr in localStorage.
+-->
+<body class="lehrkraft">
+<div class="lk-wrap">
+  <div class="lk-kopf">
+    <h1 id="titel">Ergebnisse einsammeln</h1>
+    <div class="lk-zeile nicht-drucken"><span id="zaehler" style="font-weight:700;font-size:20px"></span>
+      <label class="hinweis-text" for="klasse">Kinder in der Klasse</label><input type="number" id="klasse" min="1" max="40" style="width:90px"></div>
+  </div>
+  <p class="nur-druck" id="druckKopf"></p>
+  <div id="fehlt" class="box" hidden><p style="margin:0;font-size:20px">Diese Seite braucht ein Paket. Bitte im Paket-Bauer auf „Ergebnisse einsammeln“ tippen.</p>
+    <p><a href="../bauen/">Zum Paket-Bauer</a></p></div>
+
+  <div id="haupt" hidden>
+    <section class="box nicht-drucken" style="margin-bottom:20px" aria-labelledby="h-kamera">
+      <h2 id="h-kamera">Kamera</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+        <div class="kamera" id="kamera"><video id="video" playsinline muted></video><div class="ziel"></div><div class="aus" id="kameraAus">Kamera ist aus.<br>Halten Sie den QR-Code auf dem iPad in den Rahmen.</div></div>
+        <div style="display:flex;flex-direction:column;gap:12px;min-width:240px;flex:1">
+          <div class="lk-zeile">
+            <button type="button" class="knopf haupt" id="kameraStart">Kamera starten</button>
+            <button type="button" class="knopf" id="kameraStop" hidden>Kamera aus</button>
+          </div>
+          <div class="lk-zeile">
+            <button type="button" class="knopf klein" id="optFront" aria-pressed="false">Frontkamera</button>
+            <button type="button" class="knopf klein" id="optTon" aria-pressed="true">Ton bei Erfolg</button>
+          </div>
+          <div class="meldung" id="scanMeldung" role="status" aria-live="polite" style="font-size:22px"></div>
+          <div id="frage" hidden></div>
+          <button type="button" class="knopf" id="handAuf">Von Hand eintragen</button>
+          <div id="hand" class="box" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-uebersicht">
+      <h2 id="h-uebersicht" class="nicht-drucken" style="font-size:22px">Übersicht</h2>
+      <div style="overflow-x:auto"><table class="uebersicht" id="tabelle"></table></div>
+      <p class="legende">Zahl = richtig beim ersten Versuch · ✓ = alle richtig · H = mit Hilfe · o = offen. Keine Noten, keine Rangliste.</p>
+      <p class="hinweis-text nicht-drucken" id="leerHinweis">Noch nichts eingesammelt.</p>
+      <div class="lk-zeile nicht-drucken" style="margin-top:12px">
+        <button type="button" class="knopf klein" id="optMarkieren" aria-pressed="false">Unterstützungsbedarf markieren</button>
+      </div>
+    </section>
+
+    <div class="hinweisleiste nicht-drucken" id="ungesichert" hidden>Die Ergebnisse sind nur in diesem Tab. Drucken oder speichern?</div>
+    <section class="box nicht-drucken" style="margin-top:20px" aria-labelledby="h-sichern">
+      <h2 id="h-sichern">Sichern und löschen</h2>
+      <div class="lk-zeile">
+        <button type="button" class="knopf" id="drucken">Drucken</button>
+        <button type="button" class="knopf" id="csv">Als Tabelle speichern</button>
+        <button type="button" class="knopf klein" id="optBehalten" aria-pressed="false">Bis heute Abend auf diesem Gerät behalten</button>
+        <button type="button" class="knopf" id="allesWeg">Alles löschen</button>
+      </div>
+      <div id="loeschFrage" hidden style="margin-top:12px"></div>
+      <p class="hinweis-text">Ohne „behalten“ sind die Ergebnisse weg, sobald dieser Tab geschlossen wird. Mit „behalten“ werden sie um 23:59 Uhr gelöscht.</p>
+    </section>
+  </div>
+  <div class="lk-fuss nicht-drucken"><a href="../../../impressum.html">Impressum</a> · <a href="../../../datenschutz.html">Datenschutz</a></div>
+</div>
+
+<script src="../../lib/jsQR.js"></script>
+<script src="../paket.js?v=2026112901"></script>
+<script>
+(async function () {
+  "use strict";
+  const P = window.Paket, $ = id => document.getElementById(id), esc = P.esc;
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const knopf = (html, fn, cls) => { const b = el("button", "knopf" + (cls ? " " + cls : ""), html); b.type = "button"; b.addEventListener("click", fn); return b; };
+  const schalter = (b, fn) => b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", v); if (fn) fn(v); });
+  const an = id => $(id).getAttribute("aria-pressed") === "true";
+  const melde = (art, t) => { const m = $("scanMeldung"); m.className = "meldung" + (art ? " " + art : ""); m.textContent = t || ""; };
+
+  // ---------------- Paket aus dem Fragment ----------------
+  addEventListener("hashchange", () => location.reload());   // anderer Paket-Link im selben Tab
+  const pr = await P.pruefe((location.hash.replace(/^#/, "").split(".")[0]) || "");
+  if (!pr) { $("fehlt").hidden = false; return; }
+  const paket = pr.paket, teile = pr.teile;
+  $("haupt").hidden = false;
+  $("titel").textContent = "Ergebnisse: " + paket.t;
+  document.title = "Ergebnisse – " + paket.t;
+
+  // ---------------- Speicher: sessionStorage, auf Wunsch localStorage bis 23:59 Uhr ----------------
+  const KEY = "einsammeln:" + paket.id;
+  const heuteAbend = () => { const d = new Date(); d.setHours(23, 59, 0, 0); return d.getTime(); };
+  let daten = { eintraege: {}, klasse: null, gesichert: true };
+  const lokal = P.lies("local", KEY);
+  if (lokal && lokal.ablauf && lokal.ablauf > Date.now()) { daten = lokal.daten; $("optBehalten").setAttribute("aria-pressed", "true"); }
+  else { if (lokal) P.weg("local", KEY); daten = P.lies("session", KEY) || daten; }
+  const speichere = () => {
+    P.schreib("session", KEY, daten);
+    if (an("optBehalten")) P.schreib("local", KEY, { ablauf: heuteAbend(), daten }); else P.weg("local", KEY);
+  };
+  schalter($("optBehalten"), () => speichere());
+  if (daten.klasse) $("klasse").value = daten.klasse;
+  $("klasse").addEventListener("input", () => { const n = parseInt($("klasse").value, 10); daten.klasse = n > 0 ? n : null; speichere(); zeichne(); });
+
+  // ---------------- Übersicht ----------------
+  let sortSpalte = 0, sortAuf = true;
+  const zelleText = (z, t) => { if (!z) return "–"; let s = String(z.richtig); if (z.richtig === t.anzahl) s += " ✓"; if (z.hilfe) s += ` · ${z.hilfe} H`; if (z.offen) s += ` · ${z.offen} o`; return s; };
+  const gesamt = e => e.teile.reduce((s, z) => s + z.richtig, 0);
+  const maxGesamt = teile.reduce((s, t) => s + t.anzahl, 0);
+  function zeichne() {
+    const kuerzel = Object.keys(daten.eintraege);
+    const n = kuerzel.length;
+    $("zaehler").textContent = daten.klasse ? `${n} von ${daten.klasse}` : `${n} eingesammelt`;
+    $("leerHinweis").hidden = n > 0;
+    const t = $("tabelle"); t.innerHTML = "";
+    const kopf = el("tr"), spalten = ["Kürzel", ...teile.map(x => `${x.tafel.titel} (${x.anzahl})`), "Gesamt", "Dauer"];
+    spalten.forEach((s, i) => { const th = el("th"); th.textContent = s; th.scope = "col"; if (i === sortSpalte) th.setAttribute("aria-sort", sortAuf ? "ascending" : "descending");
+      th.addEventListener("click", () => { if (sortSpalte === i) sortAuf = !sortAuf; else { sortSpalte = i; sortAuf = i === 0; } zeichne(); }); kopf.appendChild(th); });
+    const thead = el("thead"); thead.appendChild(kopf); t.appendChild(thead);
+    const wert = (k, i) => { const e = daten.eintraege[k]; if (i === 0) return k; if (i <= teile.length) { const z = e.teile[i - 1]; return z ? z.richtig - (z.hilfe + z.offen) / 100 : -1; } if (i === teile.length + 1) return gesamt(e); return e.minuten; };
+    kuerzel.sort((a, b) => { const x = wert(a, sortSpalte), y = wert(b, sortSpalte); const c = typeof x === "string" ? x.localeCompare(y, "de", { numeric: true }) : x - y; return sortAuf ? c : -c; });
+    const tb = el("tbody");
+    kuerzel.forEach(k => {
+      const e = daten.eintraege[k], tr = el("tr", "zeile"); tr.tabIndex = 0; tr.setAttribute("aria-label", `${k}: antippen zum Bearbeiten oder Löschen`);
+      const td0 = el("td"); td0.textContent = k; tr.appendChild(td0);
+      teile.forEach((t2, i) => { const z = e.teile[i], td = el("td"); td.textContent = zelleText(z, t2); if (an("optMarkieren") && z && z.hilfe + z.offen > t2.anzahl / 2) td.classList.add("markiert"); tr.appendChild(td); });
+      const g = el("td"); g.textContent = `${gesamt(e)} von ${maxGesamt}`; const d = el("td"); d.textContent = `${e.minuten} min`; tr.append(g, d);
+      tr.addEventListener("click", () => zeilenFrage(k)); tr.addEventListener("keydown", ev => { if (ev.key === "Enter") zeilenFrage(k); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    $("ungesichert").hidden = daten.gesichert || !n;
+    $("druckKopf").textContent = `${paket.t} · ${new Date().toLocaleDateString("de-DE")} · ${n} eingesammelt`;
+  }
+  schalter($("optMarkieren"), () => zeichne());
+  function uebernehmen(k, e) { daten.eintraege[k] = e; daten.gesichert = false; speichere(); zeichne(); }
+
+  // ---------------- Rückfragen auf der Seite (kein confirm) ----------------
+  function frage(text, knoepfe) {
+    const f = $("frage"); f.hidden = false; f.innerHTML = ""; f.className = "box";
+    const p = el("p", "", ""); p.textContent = text; p.style.cssText = "margin:0 0 12px;font-weight:700;font-size:20px";
+    const z = el("div", "lk-zeile"); knoepfe.forEach(([t, fn, cls]) => z.appendChild(knopf(t, () => { f.hidden = true; fn(); }, cls)));
+    f.append(p, z);
+  }
+  function zeilenFrage(k) {
+    frage(`${k}: was möchten Sie tun?`, [["Bearbeiten", () => handOeffnen(k)], ["Löschen", () => { delete daten.eintraege[k]; daten.gesichert = false; speichere(); zeichne(); }], ["Abbrechen", () => {}]]);
+    $("frage").scrollIntoView({ block: "center" });
+  }
+
+  // ---------------- Ergebnis verarbeiten ----------------
+  let piepser = null;
+  const ton = () => { if (!an("optTon")) return; try { piepser = piepser || new (window.AudioContext || window.webkitAudioContext)(); const o = piepser.createOscillator(), g = piepser.createGain();
+    o.frequency.value = 880; g.gain.value = .12; o.connect(g); g.connect(piepser.destination); o.start(); o.stop(piepser.currentTime + .12); } catch (e) {} };
+  const erkannt = () => { $("kamera").classList.add("erkannt"); setTimeout(() => $("kamera").classList.remove("erkannt"), 1200); };
+  function verarbeite(text) {
+    const r = P.leseErgebnis(text);
+    if (r.fehler) return melde("noch", r.fehler === "kennung" ? "Das ist kein Ergebnis-Code." : "Der Code war nicht klar lesbar. Bitte noch einmal.");
+    const passend = r.teile.length === teile.length && r.teile.every((z, i) => z.id === teile[i].id && z.anzahl === teile[i].anzahl);
+    const fertig = () => { uebernehmen(r.kuerzel, { teile: r.teile, minuten: r.minuten }); erkannt(); ton(); melde("ok", `${r.kuerzel} eingesammelt`); };
+    const pruefeDoppelt = () => daten.eintraege[r.kuerzel]
+      ? frage(`${r.kuerzel} ist schon eingesammelt. Ersetzen?`, [["Ersetzen", fertig, "haupt"], ["Nicht ersetzen", () => melde("", "")]])
+      : fertig();
+    if (r.paketId !== paket.id) {
+      if (!passend) return melde("noch", `Dieser Code gehört zu einem anderen Paket (${r.paketId}) mit anderen Aufgaben.`);
+      return frage(`Dieser Code gehört zu einem anderen Paket (${r.paketId}).`, [["Trotzdem übernehmen", pruefeDoppelt, "haupt"], ["Abbrechen", () => melde("", "")]]);
+    }
+    if (!passend) return melde("noch", "Dieser Code passt nicht zu den Aufgaben dieses Pakets.");
+    pruefeDoppelt();
+  }
+
+  // ---------------- Kamera (nur lokal: jsQR oder BarcodeDetector) ----------------
+  let strom = null, laeuft = false, letzter = { text: "", zeit: 0 }, detektor = null;
+  const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+  try { if ("BarcodeDetector" in window && (await BarcodeDetector.getSupportedFormats()).includes("qr_code")) detektor = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { detektor = null; }
+  async function kameraStart() {
+    kameraStop();
+    try {
+      strom = await navigator.mediaDevices.getUserMedia({ video: { facingMode: an("optFront") ? "user" : "environment", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+    } catch (e) { melde("noch", "Die Kamera lässt sich nicht starten. Bitte die Kamera erlauben oder „Von Hand eintragen“ nutzen."); return; }
+    const v = $("video"); v.srcObject = strom; await v.play().catch(() => {});
+    $("kameraAus").hidden = true; $("kameraStart").hidden = true; $("kameraStop").hidden = false; laeuft = true; melde("", "Halten Sie den QR-Code in den Rahmen.");
+    schleife();
+  }
+  function kameraStop() {
+    laeuft = false; if (strom) strom.getTracks().forEach(t => t.stop()); strom = null;
+    $("video").srcObject = null; $("kameraAus").hidden = false; $("kameraStart").hidden = false; $("kameraStop").hidden = true;
+  }
+  async function schleife() {
+    if (!laeuft) return;
+    const v = $("video");
+    if (v.readyState >= 2 && v.videoWidth) {
+      let text = null;
+      try {
+        if (detektor) { const c = await detektor.detect(v); if (c.length) text = c[0].rawValue; }
+        else {
+          const w = Math.min(800, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);
+          canvas.width = w; canvas.height = h; ctx.drawImage(v, 0, 0, w, h);
+          const r = window.jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" }); if (r) text = r.data;
+        }
+      } catch (e) { text = null; }
+      // Derselbe Code wird erst wieder gelesen, wenn er 3 Sekunden nicht im Bild war
+      // (so löst ein weiter hochgehaltenes iPad keine Doppel-Rückfrage aus). Während einer Rückfrage wird nicht gelesen.
+      const frageOffen = !$("frage").hidden;
+      if (text && !frageOffen) {
+        if (text === letzter.text && Date.now() - letzter.zeit < 3000) letzter.zeit = Date.now();
+        else { letzter = { text, zeit: Date.now() }; verarbeite(text); }
+      }
+    }
+    setTimeout(() => requestAnimationFrame(schleife), 120);
+  }
+  $("kameraStart").addEventListener("click", kameraStart);
+  $("kameraStop").addEventListener("click", kameraStop);
+  schalter($("optFront"), () => { if (laeuft) kameraStart(); });
+  schalter($("optTon"));
+  addEventListener("pagehide", kameraStop);
+
+  // ---------------- Von Hand eintragen / bearbeiten ----------------
+  function handOeffnen(vorgabe) {
+    const h = $("hand"); h.hidden = false; h.innerHTML = "";
+    const e = vorgabe ? daten.eintraege[vorgabe] : null;
+    const kz = el("input"); kz.type = "text"; kz.maxLength = 4; kz.style.width = "110px"; kz.setAttribute("aria-label", "Kürzel"); kz.autocapitalize = "characters"; kz.autocomplete = "off"; kz.spellcheck = false;
+    kz.value = vorgabe || ""; kz.addEventListener("input", () => { kz.value = kz.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); });
+    const zk = el("label", "", "Kürzel"); zk.appendChild(kz);
+    const z0 = el("div", "hand-zeile"); z0.appendChild(zk); h.appendChild(z0);
+    const felder = teile.map((t, i) => {
+      const z = el("div", "hand-zeile"); z.style.marginTop = "10px";
+      const name = el("div", "", `<b>${esc(t.tafel.titel)}</b> (${t.anzahl})`); name.style.cssText = "width:100%";
+      const f = ["richtig", "mit Hilfe", "offen"].map((lbl, j) => { const l = el("label", "", lbl), n = el("input"); n.type = "number"; n.min = 0; n.max = t.anzahl;
+        n.value = e && e.teile[i] ? [e.teile[i].richtig, e.teile[i].hilfe, e.teile[i].offen][j] : (j === 2 ? t.anzahl : 0); l.appendChild(n); z.appendChild(l); return n; });
+      z.prepend(name); h.appendChild(z); return f;
+    });
+    const minL = el("label", "", "Dauer (min)"), min = el("input"); min.type = "number"; min.min = 0; min.max = 999; min.value = e ? e.minuten : 0; minL.appendChild(min);
+    const zm = el("div", "hand-zeile"); zm.style.marginTop = "10px"; zm.appendChild(minL); h.appendChild(zm);
+    const m = el("div", "meldung noch"); m.setAttribute("role", "status");
+    const ok = knopf("Übernehmen", () => {
+      const k = kz.value;
+      if (!P.KUERZEL_MUSTER.test(k)) { m.textContent = "Bitte ein Kürzel (1–4 Zeichen) eingeben."; return; }
+      const tl = teile.map((t, i) => { const [r, hh, o] = felder[i].map(x => Math.max(0, parseInt(x.value, 10) || 0)); return { id: t.id, anzahl: t.anzahl, richtig: r, hilfe: hh, offen: o }; });
+      const falsch = tl.find((z, i) => z.richtig + z.hilfe + z.offen !== z.anzahl);
+      if (falsch) { m.textContent = `Bei „${teile[tl.indexOf(falsch)].tafel.titel}“ müssen richtig + mit Hilfe + offen zusammen ${falsch.anzahl} ergeben.`; return; }
+      if (vorgabe && vorgabe !== k) delete daten.eintraege[vorgabe];
+      uebernehmen(k, { teile: tl, minuten: Math.max(0, parseInt(min.value, 10) || 0) }); h.hidden = true; melde("ok", `${k} eingetragen`);
+    }, "haupt");
+    const z1 = el("div", "lk-zeile"); z1.style.marginTop = "12px"; z1.append(ok, knopf("Abbrechen", () => { h.hidden = true; })); h.append(z1, m);
+    kz.focus();
+  }
+  $("handAuf").addEventListener("click", () => handOeffnen(null));
+
+  // ---------------- Drucken, CSV, Löschen ----------------
+  $("drucken").addEventListener("click", () => { daten.gesichert = true; speichere(); zeichne(); print(); });
+  $("csv").addEventListener("click", () => {
+    const zelle = v => { const s = String(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const kopf = ["Kürzel"]; teile.forEach(t => kopf.push(`${t.tafel.titel} richtig`, `${t.tafel.titel} mit Hilfe`, `${t.tafel.titel} offen`)); kopf.push("Gesamt richtig", "Aufgaben", "Dauer (min)");
+    const zeilen = [kopf];
+    Object.keys(daten.eintraege).sort((a, b) => a.localeCompare(b, "de", { numeric: true })).forEach(k => {
+      const e = daten.eintraege[k], z = [k]; e.teile.forEach(t => z.push(t.richtig, t.hilfe, t.offen)); z.push(gesamt(e), maxGesamt, e.minuten); zeilen.push(z);
+    });
+    const text = "﻿" + zeilen.map(z => z.map(zelle).join(";")).join("\r\n") + "\r\n";
+    const datum = new Date().toISOString().slice(0, 10), name = paket.t.toLowerCase().replace(/[äöüß]/g, c => ({ ä: "ae", ö: "oe", ü: "ue", ß: "ss" }[c])).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const a = el("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = `ergebnisse_${name || "paket"}_${datum}.csv`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    daten.gesichert = true; speichere(); zeichne();
+  });
+  $("allesWeg").addEventListener("click", () => {
+    const f = $("loeschFrage"); f.hidden = false; f.innerHTML = "";
+    const p = el("p", "", "Alle eingesammelten Ergebnisse dieses Pakets löschen?"); p.style.cssText = "margin:0 0 10px;font-weight:700";
+    const z = el("div", "lk-zeile");
+    z.append(knopf("Ja, alles löschen", () => { daten = { eintraege: {}, klasse: daten.klasse, gesichert: true }; P.weg("session", KEY); P.weg("local", KEY); $("optBehalten").setAttribute("aria-pressed", "false"); f.hidden = true; zeichne(); melde("ok", "Alles gelöscht."); }, "haupt"),
+      knopf("Abbrechen", () => { f.hidden = true; }));
+    f.append(p, z);
+  });
+  // Mit „behalten“: um 23:59 Uhr löschen, auch wenn die Seite offen bleibt
+  setInterval(() => { const l = P.lies("local", KEY); if (l && l.ablauf <= Date.now()) { P.weg("local", KEY); P.weg("session", KEY); daten = { eintraege: {}, klasse: null, gesichert: true }; $("optBehalten").setAttribute("aria-pressed", "false"); zeichne(); } }, 60000);
+
+  zeichne();
+})();
+</script>
+</body>
+</html>

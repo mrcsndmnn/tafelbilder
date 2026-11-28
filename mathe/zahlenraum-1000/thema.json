@@ -121,7 +121,8 @@
     3
    ],
    "dauerSek": 40,
-   "pruefung": "lehrkraft"
+   "pruefung": "lehrkraft",
+   "paket": false
   },
   {
    "id": "geheimschrift-lesen",
@@ -135,7 +136,8 @@
     3
    ],
    "dauerSek": 60,
-   "pruefung": "lehrkraft"
+   "pruefung": "lehrkraft",
+   "paket": false
   },
   {
    "id": "geheimschrift-legen",

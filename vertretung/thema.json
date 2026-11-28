@@ -14,7 +14,8 @@
     3
    ],
    "dauerSek": 60,
-   "pruefung": "lehrkraft"
+   "pruefung": "lehrkraft",
+   "paket": false
   },
   {
    "id": "reime",
@@ -56,7 +57,8 @@
     3
    ],
    "dauerSek": 60,
-   "pruefung": "lehrkraft"
+   "pruefung": "lehrkraft",
+   "paket": false
   },
   {
    "id": "wer-bin-ich",
@@ -93,7 +95,8 @@
     1
    ],
    "dauerSek": 60,
-   "pruefung": "lehrkraft"
+   "pruefung": "lehrkraft",
+   "paket": false
   },
   {
    "id": "blitzlesen",
