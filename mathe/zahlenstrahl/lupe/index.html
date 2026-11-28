@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Zahlenstrahl-Lupe – Zahlenstrahl bis 1000</title>
 <link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026112802">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112802">
 <link rel="stylesheet" href="../gemeinsam/strahl.css?v=2026112101">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
@@ -41,6 +42,7 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
 <script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112802"></script>
 <script src="../gemeinsam/strahl.js?v=2026112101"></script>
 <script>
 const T = Tafel, Z = Strahl, S = T.buehne();
@@ -56,6 +58,7 @@ const tafelKn = T.knopf("Wie bei der 1000er-Tafel", () => tafel());
 T.kopf({ titel: "Zahlenstrahl-Lupe: Was bedeutet ein Strich?", onNeu: () => { pfad = pfad.slice(0, 1); zeige(); }, farbenKey: "strahl-farben", farbenStd: true,
   onHilfen: () => { if (laeuft) return; strahl.root.querySelectorAll(".s-bogen").forEach(b => b.remove()); if (T.hilfen() && !tafelAn) boegen(); } });
 const knBox = T.el("div", "gruppe"); knBox.append(lupeKn, tafelKn);
+pfadBox.dataset.kind = knBox.dataset.kind = "1";
 T.leiste(pfadBox, knBox);
 
 const satz = T.blk(100, 186, 1400, 70, "zs-satz"); satz.setAttribute("aria-live", "polite");

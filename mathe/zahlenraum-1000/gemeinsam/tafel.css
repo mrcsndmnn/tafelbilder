@@ -159,3 +159,7 @@ body{margin:0;background:var(--room);color:var(--ink);font-family:var(--font);ov
 @keyframes wackeln{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .wackelt{animation:wackeln .35s ease-in-out 2}
 @media (prefers-reduced-motion: reduce){.wackelt{animation:none}}
+
+/* Leiste mit Elementen für die Kinder, wenn alles andere im Lehrkraftmenü liegt */
+.ruhig .leiste.kind-leiste{top:20px;right:110px}
+.ruhig .leiste.kind-leiste .trenner{display:none}

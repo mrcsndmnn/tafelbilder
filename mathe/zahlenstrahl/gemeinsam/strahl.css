@@ -37,10 +37,10 @@
 /* Zeiger */
 .strahl .zeiger{cursor:grab;touch-action:none;outline:none}
 .strahl .zeiger.zieht{cursor:grabbing}
-.strahl .zeiger .z-stiel{stroke:#5e2f91;stroke-linecap:round}
-.strahl .zeiger .z-kopf{fill:#5e2f91;stroke:#1d2320;stroke-width:3px;stroke-linejoin:round}
+.strahl .zeiger .z-stiel{stroke:#1d2320;stroke-linecap:round}
+.strahl .zeiger .z-kopf{fill:#1d2320;stroke:#1d2320;stroke-width:3px;stroke-linejoin:round}
 .strahl .zeiger .z-griff{fill:transparent}
-.strahl .zeiger .z-zahl{fill:#5e2f91;font-weight:700}
+.strahl .zeiger .z-zahl{fill:#1d2320;font-weight:700}
 .strahl .zeiger:focus-visible .z-kopf{stroke:#2f7d4f;stroke-width:6px}
 .strahl .zeiger.ok .z-kopf{fill:#2f7d4f}
 .strahl .zeiger.ok .z-stiel{stroke:#2f7d4f}

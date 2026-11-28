@@ -7,9 +7,10 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Blitzrunde – Zahlenraum bis 1000</title>
 <link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112802">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112802">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
-.karte{display:flex;gap:24px;width:880px;height:420px;padding:28px 36px;border:5px solid var(--ink);border-radius:26px;background:#fff;box-shadow:0 6px 0 #c9d1cb}
+.karte{display:flex;gap:24px;width:880px;height:420px;padding:28px 36px;background:#fff}
 .karte .links{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .startzahl{font-size:170px;font-weight:700;line-height:1}
 .befehl{display:flex;align-items:center;gap:18px;font-size:44px;font-weight:700;margin-top:14px;line-height:1.15}
@@ -22,9 +23,9 @@
 .ausschnitt .quadrat .feld{cursor:default}
 .ausschnitt .titel{font-size:20px;font-weight:700;color:var(--soft);text-align:center}
 .zeit{width:880px;height:20px;border-radius:10px;background:#e6ebe7;overflow:hidden}
-.zeit div{height:100%;width:100%;background:var(--E);border-radius:10px}
+.zeit div{height:100%;width:100%;background:#9aa39e;border-radius:10px}
 .bedien{display:flex;gap:14px;align-items:center;width:880px}
-.zaehler{margin-left:auto;font-size:30px;font-weight:700;color:var(--soft)}
+.zaehler{position:absolute;left:44px;bottom:46px;font-size:22px;color:#8d9892}
 </style>
 </head>
 <body>
@@ -59,6 +60,7 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
 <script src="../gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112802"></script>
 <script>
 const T = Tafel, S = T.buehne();
 const RUNDEN = 10;
@@ -78,7 +80,7 @@ links.append(startEl, befehlEl, loesEl);
 const zeitBox = T.blk(360, 632); const zeitEl = T.el("div", "zeit", "<div></div>"); zeitBox.appendChild(zeitEl);
 const bed = T.blk(360, 668); const bedien = T.el("div", "bedien"); bed.appendChild(bedien);
 const loesKn = T.knopf("Lösung", () => loesung(), "haupt"), weiterKn = T.knopf("Nächste Runde", () => weiter());
-const zaehler = T.el("span", "zaehler"); bedien.append(loesKn, weiterKn, zaehler);
+const zaehler = T.el("span", "zaehler"); S.appendChild(zaehler); T.kinderknoepfe(loesKn, weiterKn);
 [weiterKn, zaehler].forEach(x => x.dataset.runde = "aus");
 const satz = T.streifen(T.blk(360, 752, 880), "hilfe");
 

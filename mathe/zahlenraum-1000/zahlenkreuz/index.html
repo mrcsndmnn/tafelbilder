@@ -7,12 +7,13 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Zahlenkreuz und Zahlenfenster – Zahlenraum bis 1000</title>
 <link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112802">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112802">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .fenster{position:relative;width:650px;height:650px}
 .zf{position:absolute;width:170px;height:170px;border:4px solid var(--ink);border-radius:20px;background:#fff;
   font-family:var(--font);font-size:66px;font-weight:700;color:var(--ink);display:grid;place-items:center;padding:0;cursor:default}
-.zf.gegeben{background:var(--gelb);border-color:var(--gelbrand);border-width:6px}
+.zf.gegeben{background:#fff;border-color:var(--ink);border-width:7px}
 .zf.frage{border-style:dashed;color:#8d9892;cursor:pointer;background:#f6f8f6}
 .zf.frage:hover{background:#eef3ef}
 .zf.weg{visibility:hidden}
@@ -25,11 +26,11 @@
 .miniq{display:grid;grid-template-columns:repeat(10,30px);grid-auto-rows:30px;gap:3px}
 .miniq div{border:2px solid #cfd6d1;border-radius:5px;background:#fff}
 .miniq .im{background:var(--hellblau);border-color:var(--blaurand)}
-.miniq .mi{background:var(--gelb);border-color:var(--gelbrand)}
+.miniq .mi{background:#cfd6d1;border-color:#8d9892}
 .lage{font-size:24px;font-weight:700;color:var(--soft);margin:0 0 10px}
 /* ---------- Modus „Zahlen ziehen“ ---------- */
 .zquadrat .feld,.kz,.akarte{touch-action:none}
-.zquadrat .feld.sel{background:var(--gelb);border:5px solid var(--gelbrand)}
+.zquadrat .feld.sel{background:#eef1ef;border:5px solid var(--ink)}
 .zquadrat .feld.luecke{color:#8d9892;background:#f6f8f6;border-style:dashed}
 .zquadrat .feld.gewaehlt,.akarte.gewaehlt,.kz.gewaehlt{outline:6px solid #5e2f91;outline-offset:1px;z-index:3}
 .zquadrat .feld.leucht{background:#dcc2f7}
@@ -40,7 +41,7 @@
 .kz{position:absolute;width:110px;height:110px;padding:0;border:4px dashed #8d9892;border-radius:18px;background:#f6f8f6;
   font-family:var(--font);font-size:44px;font-weight:700;color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .kz.voll{border-style:solid;border-color:var(--ink);background:#fff}
-.kz.mitte{background:var(--gelb);border:6px solid var(--gelbrand);cursor:default}
+.kz.mitte{background:#fff;border:7px solid var(--ink);cursor:default}
 .kz.weg{visibility:hidden}
 .kz.hebt{opacity:.35}
 .kz.ok{background:var(--okbg);border-color:var(--ok)}
@@ -121,6 +122,7 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
 <script src="../gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112802"></script>
 <script>
 const T = Tafel, S = T.buehne();
 const REL = { rechts: "Rechts neben", links: "Links neben", unten: "Unter", oben: "Über",
@@ -217,13 +219,16 @@ zKnoepfe.append(
 const zSatzBlk = T.blk(730, 664, 846); zTeile.push(zSatzBlk);
 const zSatz = T.streifen(zSatzBlk);
 
-T.kopf({ titel: "Zahlenkreuz und Zahlenfenster", onNeu: () => neu() });
+let fensterAn = false; rechts.hidden = true;
+T.kopf({ titel: "Zahlenkreuz und Zahlenfenster", onNeu: () => neu(),
+  hilfen: [T.schalter("Zahlenfenster (Lage auf der Tafel)", false, v => { fensterAn = v; rechts.hidden = modus !== "auf" || !v; })] });
 
 // ---------- Gemeinsam ----------
 function zahlVon(z) { return z.ri === "mitte" ? mitte : T.schritt(mitte, z.ri); }
 function setzeModus(v) {
   T.stop(); brichZugAb(); modus = v;
   aufTeile.forEach(b => b.hidden = v !== "auf");
+  rechts.hidden = v !== "auf" || !fensterAn;
   zTeile.forEach(b => b.hidden = v !== "ziehen");
   alleKnopf.hidden = alleTrenner.hidden = v !== "auf";
   if (v === "ziehen") zeigeQuelle();

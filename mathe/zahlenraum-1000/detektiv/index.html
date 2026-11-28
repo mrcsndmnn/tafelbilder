@@ -7,11 +7,12 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Zahlendetektiv – Zahlenraum bis 1000</title>
 <link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112802">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112802">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .auftrag{font-size:30px;font-weight:700;margin:0 0 14px}
 .hkarte{display:flex;align-items:center;gap:18px;min-height:84px;padding:10px 22px;margin-bottom:12px;border:4px solid var(--ink);border-radius:16px;
-  background:var(--hellgelb);font-size:32px;font-weight:700}
+  background:#fff;font-size:32px;font-weight:700}
 .hkarte .nr{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;font-size:26px;flex:none}
 .hkarte.zu{background:#f1f4f2;border-style:dashed;color:#8d9892}
 .hkarte.zu .nr{background:#8d9892}
@@ -57,6 +58,7 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
 <script src="../gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112802"></script>
 <script>
 const T = Tafel, S = T.buehne();
 let rf = 0, modus = "loesen", art = "ort", geheim = 0, offen = 1, geloest = false, gewaehlt = null;
@@ -71,6 +73,8 @@ const lepo = T.leporello(T.blk(40, 178), { onTap: s => { q.zeigeQuadrat(s); lepo
 const q = T.quadrat(T.blk(44, 262), { zelle: 56, onTap: n => tippe(n) });
 const re = T.blk(700, 186, 860);
 const satzBox = T.blk(700, 640, 860), satz = T.streifen(satzBox);
+const hinweisKn = T.knopf("Nächster Hinweis", () => { offen = Math.min(3, offen + 1); zeigeKarten(); }, "haupt");
+T.kinderknoepfe(hinweisKn);
 T.kopf({ titel: "Zahlendetektiv", onNeu: () => { modusWahl.setze("loesen"); modus = "loesen"; neu(); } });
 
 // ---------- Hinweise ----------
@@ -87,12 +91,11 @@ function zeigeKarten() {
     re.appendChild(T.el("p", "auftrag", "Wer bin ich? Tippe die Geheimzahl an."));
     hinweise(geheim).forEach((h, i) => {
       const auf = i < offen || geloest;
-      re.appendChild(T.el("div", "hkarte" + (auf ? "" : " zu"), `<span class="nr">${i + 1}</span>${auf ? h : "Hinweis " + (i + 1)}`));
+      if (auf) re.appendChild(T.el("div", "hkarte", `<span class="nr">${i + 1}</span>${h}`));   // nur aufgedeckte Hinweise (R8)
     });
-    const z = T.el("div", "zeile"); re.appendChild(z);
-    const b = T.knopf("Nächster Hinweis", () => { offen = Math.min(3, offen + 1); zeigeKarten(); }); b.disabled = offen >= 3 || geloest;
-    z.appendChild(b);
+    hinweisKn.hidden = false; hinweisKn.disabled = offen >= 3 || geloest;
   } else {
+    hinweisKn.hidden = true;
     re.appendChild(T.el("p", "auftrag", gewaehlt ? "Lies vor:" : "Tippe deine Geheimzahl an."));
     re.appendChild(T.el("p", "rolle hilfe", "Antwortkind: Lies die Hinweise vor. Fragekind: Rate die Zahl."));
     if (gewaehlt) {

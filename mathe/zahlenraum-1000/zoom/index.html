@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Zoom: vom Leporello ins Quadrat – Zahlenraum bis 1000</title>
 <link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112802">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112802">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .ziel{font-size:56px;font-weight:700;line-height:1.1}
@@ -66,6 +67,7 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
 <script src="../gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112802"></script>
 <script>
 const T = Tafel, S = T.buehne();
 let rf = 0, modus = "erkunden", ansicht = "heft", s = 0, zeile = null, ziel = 0, schritt = 1, laeuft = false;
@@ -76,6 +78,7 @@ const zurueck = T.knopf('<span aria-hidden="true">←</span> Zurück zum Heft', 
 const modusWahl = T.gruppe("", [{ wert: "erkunden", text: "Erkunden" }, { wert: "finden", text: "Finde die Zahl" }], "erkunden",
   v => { modus = v; neu(); }, "zoom-modus");
 modus = modusWahl.wert;
+zurueck.dataset.kind = "1";
 T.leiste(modusWahl, neueZahl, zurueck);
 
 // Ansicht 1: das Heft (zehn große Blöcke)

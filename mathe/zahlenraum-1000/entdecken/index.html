@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Entdecken – Zahlenraum bis 1000</title>
 <link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112802">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112802">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 /* Steuerkreuz 3 × 3 */
@@ -59,6 +60,7 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
 <script src="../gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112802"></script>
 <script>
 const T = Tafel, S = T.buehne();
 const START = 347;
@@ -83,8 +85,8 @@ pfeile.minus100 = T.knopf("−100 Quadrat davor", () => schritt("minus100"));
 pfeile.plus100 = T.knopf("+100 nächstes Quadrat", () => schritt("plus100"));
 hundert.append(pfeile.minus100, pfeile.plus100);
 
-const gz = T.grosseZahl(T.blk(1060, 186, 500));
-const swt = T.stellenwerttafel(T.blk(1054, 380));
+const gz = T.grosseZahl(T.blk(1060, 300, 500));
+const swtBlk = T.blk(1054, 480); swtBlk.hidden = true; const swt = T.stellenwerttafel(swtBlk);
 const matBox = T.blk(1060, 568, 500, 130);
 const mat = T.material(matBox);
 const satz = T.streifen(T.blk(700, 708, 860), "hilfe");
@@ -93,7 +95,9 @@ const matAn = T.laden("material", false);
 matBox.hidden = !matAn;
 T.kopf({
   titel: "Entdecken: Tafel und Stellenwerttafel",
-  extra: [T.schalter("Material zeigen", matAn, v => { matBox.hidden = !v; T.merken("material", v); if (v) mat.passe(); })],
+  extra: [T.schalter("Pfeilfeld zeigen", true, v => { steuer.hidden = !v; })],
+  hilfen: [T.schalter("Stellenwerttafel", false, v => { swtBlk.hidden = !v; }),
+    T.schalter("Material zeigen", matAn, v => { matBox.hidden = !v; T.merken("material", v); if (v) mat.passe(); })],
   onNeu: () => { n = START; q.leere(); zeige(null); T.melde(satz, "", ""); },
 });
 

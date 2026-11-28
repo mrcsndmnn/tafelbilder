@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Was steht in der Mitte? – Zahlenstrahl bis 1000</title>
 <link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026112802">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112802">
 <link rel="stylesheet" href="../gemeinsam/strahl.css?v=2026112101">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
@@ -14,13 +15,13 @@
 .haelfte{position:absolute;top:0;height:100%;overflow:hidden}
 .haelfte.re{transform-origin:0 50%;transition:transform 1.2s ease-in-out;transform-style:preserve-3d}
 .haelfte.re.zu{transform:rotateY(-180deg)}
-.falz{position:absolute;top:110px;width:16px;height:180px;margin-left:-8px;border-radius:8px;background:#ffe066;box-shadow:0 0 24px 10px #ffe066;opacity:0;transition:opacity .4s}
+.falz{position:absolute;top:110px;width:16px;height:180px;margin-left:-8px;border-radius:8px;background:#cfd6d1;box-shadow:0 0 18px 8px #e3e7e4;opacity:0;transition:opacity .4s}
 .falz.an{opacity:1}
 .ueberlage{position:absolute;inset:0;overflow:visible}
 .schaetz{cursor:grab;touch-action:none}
-.schaetz .sz-strich{stroke:#5e2f91;stroke-width:6px;stroke-linecap:round}
-.schaetz .sz-kasten{fill:#fff;stroke:#5e2f91;stroke-width:4px}
-.schaetz .sz-text{fill:#5e2f91;font-weight:700;font-size:40px;font-family:var(--font)}
+.schaetz .sz-strich{stroke:#6d7772;stroke-width:6px;stroke-linecap:round}
+.schaetz .sz-kasten{fill:#fff;stroke:#6d7772;stroke-width:4px}
+.schaetz .sz-text{fill:#6d7772;font-weight:700;font-size:40px;font-family:var(--font)}
 .schaetz .sz-griff{fill:transparent}
 .schaetz.zieht{cursor:grabbing}
 .schaetz:focus-visible .sz-kasten{stroke-width:8px}
@@ -43,7 +44,7 @@ window.HINWEISE = {
  teile: [
   { h: "Worum geht es?", text: "Halbieren und Schätzen am Strahl: Wo ist die Mitte zwischen zwei Zahlen, und welche Zahl steht dort?" },
   { h: "So geht es", punkte: [
-    "Der Strahl hat nur zwei beschriftete Enden. Der lila Mittelstrich mit Kästchen „?“ ist verschiebbar.",
+    "Der Strahl hat nur zwei beschriftete Enden. Der graue Mittelstrich mit Kästchen „?“ ist verschiebbar.",
     "**Erst schätzen**: Ein Kind zieht den Mittelstrich dorthin, wo es die Mitte vermutet (oder tippt auf den Strahl). Die Klasse überlegt, welche Zahl im Kästchen steht.",
     "**Falten**: Der Strahl klappt in der Mitte zusammen, die Enden liegen aufeinander. Die Faltstelle leuchtet auf und zeigt die Zahl.",
     "Danach erscheinen alle Striche zum Nachzählen. **Nächste Aufgabe** wählt neue Enden." ] },
@@ -56,6 +57,7 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
 <script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112802"></script>
 <script src="../gemeinsam/strahl.js?v=2026112101"></script>
 <script>
 const T = Tafel, Z = Strahl, S = T.buehne();
@@ -140,7 +142,7 @@ function neu() {
   const d = bis - von, anteil = T.wahl([.18, .25, .32, .68, .75, .82]);
   setzeSchaetz(von + d * anteil);
   faltKn.disabled = false;
-  ufr.textContent = "Schätze zuerst: Zieh den lila Mittelstrich in die Mitte.";
+  ufr.textContent = "Schätze zuerst: Zieh den graue Mittelstrich in die Mitte.";
   Z.melde(streifen, "muster hilfe", `In der Mitte zwischen ${von} und ${bis} liegt …`);
 }
 async function falten() {

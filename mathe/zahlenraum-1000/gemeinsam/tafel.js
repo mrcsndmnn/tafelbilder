@@ -172,7 +172,8 @@
   // ---------------- Kopfleiste ----------------
   // Links „Start“ und Titel, rechts eigene Schalter, „Farben“, „Hilfen“, „Neu“
   T.kopf = (opt) => {
-    if (opt.menue) return T.menueKopf(opt);
+    // Lädt die Seite das Lehrkraftmenü, landen Kopf und Leisten automatisch dort (menue: false schaltet das ab)
+    if (opt.menue || (opt.menue !== false && window.Lehrkraftmenue)) return T.menueKopf(opt);
     const { titel, onNeu, extra = [], onHilfen, farbenKey = "farben", farbenStd = false, onFarben } = opt;
     const k = T.el("div", "kopf");
     const start = T.el("a", "knopf start", '<span aria-hidden="true">←</span> Start'); start.href = "../";
@@ -215,6 +216,12 @@
     if (satzmuster) sch.push(T.schalter("Satzmuster", false, v => { T.S.classList.toggle("hilfen-aus", !v); if (onHilfen) onHilfen(v); }));
     m.hilfe(...sch, ...hilfen);
     m.farbenSchalter = farben ? sch[0] : null; m.satzSchalter = satzmuster ? sch[farben ? 1 : 0] : null;
+    // Leisten, die schon vor dem Menü gebaut wurden: Einstellungen ins Menü,
+    // Elemente mit data-kind="1" bleiben für die Kinder auf der Bühne (oben links)
+    T.S.querySelectorAll(":scope > .leiste").forEach(l => {
+      [...l.children].forEach(c => { if (c.classList.contains("trenner")) c.remove(); else if (!c.dataset.kind) m.aufgabe(c); });
+      if (!l.children.length) l.remove(); else l.classList.add("kind-leiste");
+    });
     T.menue = m; return m;
   };
   // Kinderknöpfe: höchstens zwei, unten rechts, 72 px (R1, R7)
@@ -224,7 +231,10 @@
   };
   T.hilfen = () => !T.S.classList.contains("hilfen-aus");
   T.leiste = (...teile) => {
-    if (T.menue) { T.menue.aufgabe(...teile); const l = T.el("div", "leiste"); l.hidden = true; return l; }
+    if (T.menue) {
+      const kind = teile.filter(t => t && t.dataset && t.dataset.kind), rest = teile.filter(t => t && !(t.dataset && t.dataset.kind));
+      T.menue.aufgabe(...rest); const l = T.el("div", "leiste kind-leiste"); kind.forEach(k => l.appendChild(k)); l.hidden = !kind.length; T.S.appendChild(l); return l;
+    }
     const l = T.el("div", "leiste");
     teile.forEach((t, i) => { if (i) l.appendChild(T.el("span", "trenner")); l.appendChild(t); });
     T.S.appendChild(l); return l;

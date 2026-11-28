@@ -7,12 +7,13 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Geheimschrift legen – Zahlenraum bis 1000</title>
 <link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112802">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112802">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .auftrag{position:absolute;left:40px;top:176px;width:500px;display:flex;flex-direction:column;gap:12px}
 .auftrag .t{font-size:30px;font-weight:700;color:var(--soft)}
 .auftrag .gross{font-size:110px;font-weight:700;line-height:1}
-.auftrag .bed{font-size:30px;font-weight:700;background:var(--hellgelb);border:3px solid var(--gelbrand);border-radius:14px;padding:8px 14px;line-height:1.3}
+.auftrag .bed{font-size:30px;font-weight:700;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;line-height:1.3}
 .tasten{position:absolute;left:40px;top:430px;width:500px;display:flex;flex-direction:column;gap:12px}
 .taste{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700}
 .taste .sym{width:64px;display:grid;place-items:center}
@@ -71,6 +72,7 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
 <script src="../gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112802"></script>
 <script>
 const T = Tafel, S = T.buehne();
 const NAME = { h: ["Hunderter", "Hunderter", "Hunderter"], z: ["Zehner", "Zehner", "Zehner"], e: ["Einer", "Einer", "Einer"] };
@@ -90,12 +92,15 @@ const tasten = T.blk(40, 430, 500, 0, "tasten");
   minus.setAttribute("aria-label", NAME[a][0] + " wegnehmen"); plus.setAttribute("aria-label", NAME[a][0] + " dazulegen");
   plusKn[a] = plus; z.append(minus, plus); tasten.appendChild(z);
 });
-const akt = T.el("div", "aktion"); akt.append(T.knopf("Prüfen", () => pruefen(), "haupt"), T.knopf("Alles wegnehmen", () => { liegt = { h: 0, z: 0, e: 0 }; geloest = false; zeichne(); }), T.knopf("Nächste Zahl →", () => neu()));
-akt.lastChild.dataset.runde = "aus";
+const akt = T.el("div", "aktion");
+const pruefKn = T.knopf("Prüfen", () => pruefen(), "haupt"), naechsteKn = T.knopf("Nächste Zahl →", () => neu());
+const wegKn = T.knopf("Alles wegnehmen", () => { liegt = { h: 0, z: 0, e: 0 }; geloest = false; zeichne(); });
+naechsteKn.dataset.runde = "aus";
+T.menue.aufgabe(wegKn);
 let fehlversuche = 0;
 
 const feld = T.blk(570, 176, 990, 456, "legefeld");
-const aktBox = T.blk(570, 644, 990, 0, "aktion"); aktBox.appendChild(akt);
+T.kinderknoepfe(pruefKn, naechsteKn);
 const spalten = {};
 ["h", "z", "e"].forEach(a => {
   const sp = T.el("div", "spalte " + a, `<div class="kz"><span>${NAME[a][2]}</span></div><div class="inhalt" aria-live="polite"></div><div class="buendel"></div><div class="zahl-unten hilfe"></div>`);

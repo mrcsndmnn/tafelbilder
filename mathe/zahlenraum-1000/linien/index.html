@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Linien – Zahlenraum bis 1000</title>
 <link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112802">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112802">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .folge{font-size:56px;font-weight:700;line-height:1.25;min-height:140px}
@@ -55,6 +56,7 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
 <script src="../gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112802"></script>
 <script>
 const T = Tafel, S = T.buehne();
 const TYP = ri => (ri === "rechts" || ri === "links") ? "waagerecht" : (ri === "oben" || ri === "unten") ? "senkrecht" : "diagonal";
@@ -77,14 +79,17 @@ const q = T.quadrat(T.blk(44, 262), { zelle: 56, onTap: n => tippe(n) });
 const re = T.blk(700, 186, 860);
 const folgeEl = T.el("div", "folge zahl"); re.appendChild(folgeEl);
 const gleich = T.schalter("Was bleibt gleich?", false, v => { grau = v; zeichneFolge(); });
-gleich.style.marginTop = "6px"; re.appendChild(gleich);
+
 const frageBox = T.blk(700, 430, 860);
 frageBox.appendChild(T.el("p", "frage", "Welche Linie ist das?"));
 const wahl = T.el("div", "wahl"); frageBox.appendChild(wahl);
 const wahlKn = ["waagerecht", "senkrecht", "diagonal"].map(t => { const b = T.knopf(t, () => antwort(t, b)); wahl.appendChild(b); return b; });
 const satz = T.streifen(T.blk(700, 596, 860));
 
-T.kopf({ titel: "Linien: waagerecht, senkrecht, diagonal", onNeu: () => neu() });
+const lepoBox = lepo && document.querySelector(".lepo") ? document.querySelector(".lepo").parentNode : null;
+if (lepoBox) lepoBox.hidden = true;
+T.kopf({ titel: "Linien: waagerecht, senkrecht, diagonal", onNeu: () => neu(),
+  extra: [T.schalter("Quadrat-Leiste zeigen", false, v => { if (lepoBox) lepoBox.hidden = !v; })], hilfen: [gleich] });
 
 // ---------- Anzeige ----------
 function zeichneFolge() {
