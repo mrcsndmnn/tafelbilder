@@ -119,7 +119,9 @@ function zeichne() {
   });
   // Punkt mit der Zahl darüber
   const p = el("circle", { class: "punkt" + (schieben ? " griff" : ""), cx: Xd(n), cy: AX, r: schieben ? 22 : 16 }); svg.appendChild(p);
-  marke.innerHTML = T.zahlHTML(n); marke.style.left = (Xd(n) - 200) + "px"; marke.style.top = (110 + AX - 215) + "px";
+  marke.innerHTML = T.zahlHTML(n); marke.style.left = (Xd(n) - 200) + "px";
+  // Mit eingeblendetem ganzen Zahlenstrahl steht die Zahl unter dem Ausschnitt (unter den Nachbarn), sonst über dem Punkt
+  marke.style.top = (ganzer ? 110 + AX + 170 : 110 + AX - 215) + "px";
 }
 
 // ---------- Ablauf ----------
