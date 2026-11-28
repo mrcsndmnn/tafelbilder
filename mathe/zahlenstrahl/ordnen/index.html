@@ -40,7 +40,7 @@ window.HINWEISE = {
     "Die Karten aus der Ablage auf den Strahl **ziehen**. Oder: Karte antippen, dann die Stelle auf dem Strahl antippen.",
     "Es gibt kein Einrasten. **Prüfen** schaut nur, ob die Karte im richtigen Hunderter-Abschnitt liegt (z. B. 480 zwischen 400 und 500).",
     "Eine Karte zurück in die Ablage ziehen legt sie zurück.",
-    "**Ordnen**: Die Karten gleiten in eine Reihe über dem Strahl, von der kleinsten zur größten. Jede Karte ist mit ihrer genauen Stelle verbunden. Satz: „305 ist kleiner als 350.“",
+    "**Ordnen** wird aktiv, sobald **Prüfen** alle Karten im richtigen Abschnitt findet. Dann gleiten die Karten in eine Reihe über dem Strahl, von der kleinsten zur größten. Danach wird der Knopf zu **Neue Karten →**. Jede Karte ist mit ihrer genauen Stelle verbunden. Satz: „305 ist kleiner als 350.“",
     "**Hilfe**: Vergleichszeichen-Kärtchen < und > rechts unten. Antippen legt ein Kärtchen dazu, das man zwischen die Karten ziehen kann." ] },
   { h: "Stufen", punkte: [
     "● 4 Karten, weit auseinander (z. B. 120, 480, 910).",
@@ -62,7 +62,8 @@ let stufe = 1, karten = [], gewaehlt = null, geordnet = false, strahl, rf = 0;
 
 const sWahl = T.stufen(v => { stufe = v; neu(); }, "ordnen-stufe"); stufe = sWahl.wert;
 T.kopf({ titel: "Zahlen ordnen am Strahl", onNeu: () => neu(), farbenKey: "strahl-farben", farbenStd: true });
-const pruefKn = T.knopf("Prüfen", () => pruefen()), ordKn = T.knopf("Ordnen", () => ordnen(), "haupt");
+const pruefKn = T.knopf("Prüfen", () => pruefen()), ordKn = T.knopf("Ordnen", () => geordnet ? neu() : ordnen(), "haupt");
+const inRunde = () => !!(window.Runde && Runde.aktiv);
 const neuKarten = T.knopf("Neue Karten →", () => neu()); neuKarten.dataset.runde = "aus";
 T.leiste(sWahl, neuKarten); T.kinderknoepfe(pruefKn, ordKn);
 
@@ -106,14 +107,15 @@ function neu() {
     S.appendChild(el); beweglich(el, k); setze(k, k.slot.x, k.slot.y);
     return k;
   });
-  zeichneLinien(); pruefKn.disabled = false; ordKn.disabled = false;
+  zeichneLinien(); pruefKn.disabled = false;
+  ordKn.textContent = "Ordnen"; ordKn.disabled = true;   // „Ordnen“ erst nach erfolgreichem Prüfen (sonst verrät es die Lösung)
   Z.melde(streifen, "", "Lege die Karten auf den Strahl. Wo ungefähr liegt die Zahl?");
 }
 const setze = (k, x, y) => { k.el.style.left = x + "px"; k.el.style.top = y + "px"; k.x = x; k.y = y; };
 function legeAuf(k, w) {
   if (geordnet) return;
   w = Math.max(0, Math.min(1000, w));
-  k.wert = w; k.el.classList.remove("ok", "noch", "gewaehlt"); gewaehlt = null;
+  k.wert = w; k.el.classList.remove("ok", "noch", "gewaehlt"); gewaehlt = null; ordKn.disabled = true;
   // nicht über andere Karten legen: bei Überlappung eine Etage höher
   const x = xVon(w) - KB / 2;
   let ebene = 0;
@@ -122,7 +124,7 @@ function legeAuf(k, w) {
   setze(k, x, linieY - 70 - KH - ebene * (KH + 12));
   zeichneLinien();
 }
-function zurAblage(k) { k.wert = null; k.ebene = null; k.el.classList.remove("ok", "noch", "gewaehlt"); setze(k, k.slot.x, k.slot.y); zeichneLinien(); }
+function zurAblage(k) { if (!geordnet) ordKn.disabled = true; k.wert = null; k.ebene = null; k.el.classList.remove("ok", "noch", "gewaehlt"); setze(k, k.slot.x, k.slot.y); zeichneLinien(); }
 function zeichneLinien() {
   linien.innerHTML = "";
   karten.forEach(k => {
@@ -193,7 +195,7 @@ function pruefen() {
     const ok = Math.floor(k.v / 100) === Math.min(9, Math.floor(k.wert / 100));
     k.el.classList.toggle("ok", ok); k.el.classList.toggle("noch", !ok); if (!ok) falsch++;
   });
-  if (!falsch) { Z.melde(streifen, "ok", `${T.lob()} Alle Karten liegen im richtigen Abschnitt. Jetzt „Ordnen“.`); T.fertig(rf === 0); }
+  if (!falsch) { ordKn.disabled = false; Z.melde(streifen, "ok", `${T.lob()} Alle Karten liegen im richtigen Abschnitt. Jetzt „Ordnen“.`); T.fertig(rf === 0); }
   else {
     rf++;
     const k = karten.find(x => x.el.classList.contains("noch")), h = Math.floor(k.v / 100) * 100;
@@ -207,7 +209,9 @@ function ordnen() {
   linien.innerHTML = "";
   sortiert.forEach((k, i) => { k.el.classList.add("gleiten"); k.el.classList.remove("gewaehlt"); setze(k, x0 + i * abst - KB / 2, 196); });
   T.nach(850, () => { karten.forEach(k => k.el.classList.remove("gleiten")); zeichneLinien(); });
-  pruefKn.disabled = true; ordKn.disabled = true;
+  // An der Tafel wird aus „Ordnen“ der Knopf „Neue Karten →“; in Übungsrunde und Paket geht es mit „Weiter“ des Rahmens weiter
+  pruefKn.disabled = true;
+  if (inRunde()) ordKn.disabled = true; else { ordKn.textContent = "Neue Karten →"; ordKn.disabled = false; }
   // engstes Paar für den Satz
   let p = 0; for (let i = 1; i < n - 1; i++) if (sortiert[i + 1].v - sortiert[i].v < sortiert[p + 1].v - sortiert[p].v) p = i;
   Z.melde(streifen, "ok", [`Von klein nach groß: ${sortiert.map(k => k.v).join(", ")}.`, `${sortiert[p].v} ist kleiner als ${sortiert[p + 1].v}.`]);
