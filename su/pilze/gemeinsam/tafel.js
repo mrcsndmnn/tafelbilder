@@ -103,7 +103,9 @@
   // ---------------- Kopfleiste ----------------
   // titel, auftrag (Kindertext mit Silben), say (Satzmuster für die Pille), onNeu, onPruefen (optional),
   // leiste: Elemente rechts in der zweiten Zeile, woerter: Wortspeicher (optional), onHilfen
-  P.kopf = ({ titel, auftrag, say, onNeu, onPruefen, leiste = [], woerter, onHilfen, extra = [] }) => {
+  P.kopf = (opt) => {
+    if (window.Lehrkraftmenue && opt.menue !== false) return P.menueKopf(opt);
+    const { titel, auftrag, say, onNeu, onPruefen, leiste = [], woerter, onHilfen, extra = [] } = opt;
     const k = P.el("div", "kopf");
     const start = P.el("a", "knopf start", '<span aria-hidden="true">←</span> Start'); start.href = "../";
     k.appendChild(start);
@@ -161,9 +163,45 @@
     obj.auftrag(auftrag, say);
     return obj;
   };
+  // ---------------- Lehrkraftmenü (GESTALTUNG.md) ----------------
+  // Kein Titel und keine Kopfleiste: Farben, Silben, Hilfen, Neu und Einstellungen liegen im Menü.
+  // Elemente der Leiste mit data-kind="1" bleiben für die Kinder sichtbar. „Prüfen“ steht unten rechts.
+  P.kind = el => { el.dataset.kind = "1"; return el; };   // bleibt bei Lehrkraftmenü auf der Bühne
+  P.menueKopf = ({ titel, auftrag, say, onNeu, onPruefen, leiste = [], woerter, onHilfen, extra = [] }) => {
+    const H = window.HINWEISE, L = window.Lehrkraftmenue;
+    S.classList.remove("farben"); S.classList.add("hilfen-aus", "lkm-ruhig");
+    const sil = P.laden("silben", true); S.classList.toggle("silben", sil);
+    const m = L.baue({ buehne: S, titel: (H && H.titel) || titel, start: "../", startText: "Zu den Pilzen",
+      steuerung: { neu: () => { P.stop(); onNeu(); } }, hinweise: H ? { teile: H.teile } : null });
+    m.hilfe(P.schalter("Hilfen (Satzmuster, Linien)", false, v => { S.classList.toggle("hilfen-aus", !v); if (onHilfen) onHilfen(v); }),
+      P.schalter("Farben der Pilzteile", false, v => S.classList.toggle("farben", v)),
+      P.schalter("Silben", sil, v => { S.classList.toggle("silben", v); P.merken("silben", v); }));
+    extra.forEach(x => m.aufgabe(x));
+    const z2 = P.el("div", "zeile2");
+    const a = P.el("div", "auftrag"); z2.appendChild(a);
+    const l = P.el("div", "leiste");
+    leiste.forEach(t => { if (t.dataset && t.dataset.kind) l.appendChild(t); else m.aufgabe(t); });
+    if (woerter) {
+      const ws = P.wortspeicher(woerter);
+      const b = P.knopf("Wörter", () => ws.umschalten());
+      b.setAttribute("aria-expanded", "false"); ws.knopf = b; m.hilfe(b);
+    }
+    z2.appendChild(l); S.appendChild(z2);
+    if (onPruefen) L.kinder(S, P.knopf("Prüfen", () => onPruefen(), "haupt"));
+    P._pruefen = null; P._zeile = z2; P.menue = m;
+    const obj = {
+      kopf: null, zeile: z2, leiste: l, menue: m,
+      auftrag(text, satz) {
+        a.innerHTML = (text ? `<span>${P.w(text)}</span>` : "") +
+          (satz ? `<span class="say hilfe"><span class="lbl">Sprich:</span>${P.w(satz)}</span>` : "");
+      },
+    };
+    obj.auftrag(auftrag, say);
+    return obj;
+  };
   // Übungsrunde (iframe mit ?modus=runde): Kopf und Leiste blendet runde-client.js aus.
   // Der Prüfen-Knopf wandert dann in die zweite Zeile, damit das Kind selbst prüfen kann.
-  P.runde = ({ id, oben = 84, neu, hilfe }) => {
+  P.runde = ({ id, oben = P.menue ? 0 : 84, neu, hilfe }) => {
     if (!window.Runde || !Runde.aktiv) return false;
     if (P._pruefen && P._zeile) { const b = P.knopf("Prüfen", () => P._pruefen(), "haupt"); b.style.marginLeft = "auto"; P._zeile.appendChild(b); }
     let nr = 0;

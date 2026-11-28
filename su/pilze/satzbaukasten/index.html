@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Satzbaukasten „Der Pilz hat …“ – Pilze</title>
 <link rel="stylesheet" href="../../../gemeinsam/silben.css">
-<link rel="stylesheet" href="../gemeinsam/tafel.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112803">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .bahn{position:absolute;left:40px;width:1520px;border:3px dashed var(--ink);border-radius:16px;background:var(--feld)}
@@ -19,8 +19,10 @@
 .bs.c-hut,.bs.c-stiel,.bs.c-myzel,.bs.c-lamellen{background:#fff}
 .farben .bs[class*="c-"]{background:var(--cbg);border-color:var(--c)}
 .bahn .mk{right:-14px;top:-16px}
+.bahn.spaeter{opacity:.3}
 .lehrkraft{position:absolute;left:44px;top:866px}
 </style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
 </head>
 <body>
 <div id="fit"><div id="stage"></div></div>
@@ -44,7 +46,8 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/silben.js"></script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
-<script src="../gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script src="../gemeinsam/tafel.js?v=2026112803"></script>
 <script>
 const P = Pilz, S = P.buehne();
 const SIL = { einen: "ei-nen", Myzel: "My-zel", Lamellen: "La-mel-len", oben: "o-ben", unten: "un-ten", über: "ü-ber", unter: "un-ter", Erde: "Er-de" };
@@ -107,6 +110,7 @@ function layout() {
   const frei = stufe === 3;
   const h1 = 172, h2 = frei ? 172 : 90;
   bahnen[0].el.style.top = "176px"; bahnen[0].el.style.height = h1 + "px";
+  bahnen[1].el.classList.toggle("spaeter", !bahnen[0].teile.length);   // zweite Zeile erst, wenn die erste begonnen ist (R2)
   bahnen[1].el.style.top = 176 + h1 + 18 + "px"; bahnen[1].el.style.height = h2 + "px";
   const ay = 176 + h1 + 18 + h2 + 18; ablage.style.top = ay + "px"; ablage.style.height = 766 - ay + "px";
   bahnen[0].fest.innerHTML = frei ? "" : `<span class="chip">${P.w("Der Pilz")}</span><span class="chip">hat</span>`;

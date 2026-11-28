@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Unser Pilzbox-Tagebuch – Pilze</title>
 <link rel="stylesheet" href="../../../gemeinsam/silben.css">
-<link rel="stylesheet" href="../gemeinsam/tafel.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112803">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .zeitleiste{position:absolute;left:96px;top:176px;width:1408px;height:640px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scroll-behavior:smooth;
@@ -49,6 +49,7 @@
 .vglfuss{position:absolute;left:30px;right:30px;bottom:20px;display:flex;gap:16px;align-items:center}
 .vglfuss .say{font-size:28px}
 </style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
 </head>
 <body>
 <div id="fit"><div id="stage"></div></div>
@@ -73,7 +74,8 @@ window.HINWEISE = {
 };
 </script>
 <script src="../../../gemeinsam/silben.js"></script>
-<script src="../gemeinsam/tafel.js"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script src="../gemeinsam/tafel.js?v=2026112803"></script>
 <script>
 const P = Pilz, S = P.buehne();
 const ANFAENGE = ["Ich se-he …", "Jetzt ist das My-zel …", "Neu ist …", "Wir ha-ben … ge-ern-tet."];
@@ -241,7 +243,7 @@ const vKnopf = P.schalter("Vergleichen", false, v => { vergleich = v; auswahl = 
   kopf.auftrag(v ? "Tip-pe zwei Kar-ten an." : "", v ? "" : "Ich se-he …"); });
 const kopf = P.kopf({ titel: "Unser Pilzbox-Tagebuch", auftrag: "", say: "Ich se-he …",
   onNeu: () => { dlg.zu(); vgl.zu(); if (vergleich) vKnopf.click(); zeichne(true); },
-  leiste: [P.knopf("Neuer Eintrag", neuerEintrag, "haupt"), vKnopf, P.knopf("Sichern", sichern), P.knopf("Laden", () => ladeDatei.click())],
+  leiste: [P.kind(P.knopf("Neuer Eintrag", neuerEintrag, "haupt")), vKnopf, P.knopf("Sichern", sichern), P.knopf("Laden", () => ladeDatei.click())],
   woerter: ["die Pilz-box", "das My-zel", "der Flaum", "weiß", "grö-ßer", "die Pil-ze", "ge-ern-tet"] });
 (async () => {
   await oeffneDB();

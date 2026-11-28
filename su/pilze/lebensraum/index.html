@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Wo wachsen Pilze? – Pilze</title>
 <link rel="stylesheet" href="../../../gemeinsam/silben.css">
-<link rel="stylesheet" href="../gemeinsam/tafel.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112803">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .szene{position:absolute;left:30px;top:172px;width:1080px;height:700px;border:3px solid var(--ink);border-radius:16px;overflow:hidden}
@@ -32,6 +32,7 @@
 .panel .wetter .gruppe .knopf svg{width:30px;height:30px}
 .panel .info{font-size:22px;color:var(--soft)}
 </style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
 </head>
 <body>
 <div id="fit"><div id="stage"></div></div>
@@ -54,7 +55,8 @@ window.HINWEISE = {
 </script>
 <script src="../../../gemeinsam/silben.js"></script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
-<script src="../gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script src="../gemeinsam/tafel.js?v=2026112803"></script>
 <script src="../gemeinsam/bilder.js"></script>
 <script>
 const P = Pilz, S = P.buehne(), K = "#1d2320";
@@ -152,6 +154,7 @@ const wetter = P.gruppe("Wetter", [{ wert: "sonne", text: SONNE + "Sonne" }, { w
 panel.querySelector(".wetter").appendChild(wetter);
 P.kopf({ titel: "Wo wachsen Pilze?", auftrag: "Wo ver-mu-test du Pil-ze?", say: "Pil-ze wach-sen gern dort, wo es … ist.", onNeu: neu,
   leiste: [P.knopf("Aufdecken", aufdecken)], woerter: ["feucht", "tro-cken", "schat-tig", "son-nig", "to-tes Holz", "der Wald", "das Moos", "die Wie-se", "der Re-gen"] });
+if (P.menue) P.menue.aufgabe(wetter);   // Wetter ist eine Einstellung für die Lehrkraft
 // Übungsrunde: Wo wachsen Pilze? Das Kind legt Marker und begründet, die Lehrkraft prüft
 if (!P.runde({ id: "lebensraum", neu: () => { neu(); } })) neu();
 </script>
