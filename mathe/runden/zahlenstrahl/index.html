@@ -23,7 +23,8 @@
 .strahl .bogen{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;transition:opacity .4s}
 .strahl .bogen.lang{opacity:.18}
 .strahl .zaehl{font-size:24px;fill:#8d9892;font-weight:400}
-.strahl .griff{cursor:grab;touch-action:none}
+.strahl .griff{cursor:grab}
+.strahl.schiebbar{cursor:pointer;touch-action:none}
 .strahl .ganz .st{stroke:#9aa39e;stroke-width:2}
 .strahl .ganz text{font-size:20px;fill:#8d9892;font-weight:400}
 .strahl .mittel{stroke:#9aa39e;stroke-width:2;stroke-dasharray:8 8}
@@ -47,7 +48,7 @@ window.HINWEISE = {
     "**Weiter** (unten rechts) stellt die nächste Zahl." ] },
   { h: "Im Lehrkraftmenü", punkte: [
     "**Runden auf** Zehner oder Hunderter, **Stufe** 1 (weg von der Mitte), 2 (alle Zahlen), 3 (Sonderfälle).",
-    "**Selbst schieben**: Die Zahl mit dem Finger verschieben, die Gleichung passt sich an.",
+    "**Selbst schieben**: Auf den Zahlenstrahl tippen oder den Punkt ziehen (auch mit den Pfeiltasten). Die Gleichung erscheint erst nach dem ersten Schieben und passt sich dann an.",
     "Hilfen: **Alle Zahlen zeigen**, **Ganzen Zahlenstrahl zeigen**, **Einerziffer zeigen** (Grenze zwischen ab und auf). **Satzmuster** zeigt die Zahlen beim Hüpfen.",
     "**Die Mitte zeigen**: eine Zahl genau in der Mitte – Abmachung: aufrunden." ] } ]
 };
@@ -89,7 +90,7 @@ const AX = 260, XL = 160, XR = 1440, X0 = v => 100 + v * 1.4;
 const Xd = v => XL + (v - win.u) * (XR - XL) / (win.o - win.u);
 let ebeneBogen;
 function zeichne() {
-  svg.innerHTML = "";
+  svg.innerHTML = ""; svg.classList.toggle("schiebbar", schieben);
   const b = R.BASIS[st], schritt = b / 10;
   if (ganzer) {   // kleiner Gesamtstrahl oben, ohne Lupen-Dreieck
     const g = el("g", { class: "ganz" }); svg.appendChild(g);
@@ -129,9 +130,11 @@ function neu(zahl) {
   T.stop(); rf = 0; abm.hidden = true; gl.innerHTML = ""; T.melde(rueck, "", "");
   let v = zahl; if (!v) { for (let i = 0; i < 50; i++) { v = R.zufallsZahl(st, stufe, n); if (!R.nachbarn(v, st).rund) break; } }
   n = v; win = R.nachbarn(n, st); if (win.rund) win = { u: n, o: n + R.BASIS[st] };
-  phase = schieben ? "schieben" : "frage";
-  auftrag.textContent = schieben ? "Schiebe die Zahl. Wohin wird gerundet?" : "Welcher Nachbar ist näher?";
-  zeichne(); if (schieben) live();
+  phase = schieben ? "schieben" : "frage"; bewegt = false;
+  auftrag.textContent = schieben ? "Schiebe den Punkt. Wohin wird gerundet?" : "Welcher Nachbar ist näher?";
+  zeichne();
+  // Selbst schieben: keine Lösung vorweg – die Gleichung erscheint erst, wenn der Punkt bewegt wurde
+  if (schieben) T.melde(rueck, "grau", "Tippe auf den Zahlenstrahl oder ziehe den Punkt.");
 }
 function mitte() { schieben = false; schiebKn.setAttribute("aria-pressed", "false"); const b = R.BASIS[st]; neu((st === "Z" ? T.zufall(1, 99) * 10 : T.zufall(1, 9) * 100) + b / 2); }
 function antwort(k) {
@@ -166,16 +169,21 @@ async function zeigen(gelobt) {
   if (!gelobt) T.melde(rueck, "grau", lu === lo ? `${n} liegt genau in der Mitte. Wir runden auf.` : R.naeher(n, st));
 }
 function live() { gl.innerHTML = R.gleichung(n, R.runde(n, st)); T.melde(rueck, "grau", R.naeher(n, st)); }
-// Selbst schieben: Punkt ziehen
-let zieht = false;
-svg.addEventListener("pointerdown", e => { if (!schieben || !e.target.closest(".griff")) return; zieht = true; try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
-svg.addEventListener("pointermove", e => {
-  if (!zieht) return;
-  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const x = pt.matrixTransform(svg.getScreenCTM().inverse()).x;
-  const v = Math.max(win.u, Math.min(win.o, Math.round(win.u + (x - XL) * (win.o - win.u) / (XR - XL))));
-  if (v !== n && v >= 1) { n = v; zeichne(); live(); }
+// Selbst schieben: überall auf dem Zahlenstrahl tippen oder ziehen (nicht nur am Punkt), dazu Pfeiltasten
+let zieht = false, bewegt = false;
+const setzeAuf = v => { v = Math.max(win.u, Math.min(win.o, v)); if (v < 1) v = 1; if (v === n && bewegt) return; n = v; bewegt = true; zeichne(); live(); };
+const ausX = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const x = pt.matrixTransform(svg.getScreenCTM().inverse()).x;
+  return Math.round(win.u + (x - XL) * (win.o - win.u) / (XR - XL)); };
+svg.addEventListener("pointerdown", e => {
+  if (!schieben || e.target.closest(".nb")) return;
+  zieht = true; try { svg.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); setzeAuf(ausX(e));
 });
-["pointerup", "pointercancel"].forEach(t => svg.addEventListener(t, () => { zieht = false; }));
+svg.addEventListener("pointermove", e => { if (zieht) setzeAuf(ausX(e)); });
+["pointerup", "pointercancel", "lostpointercapture"].forEach(t => svg.addEventListener(t, () => { zieht = false; }));
+addEventListener("keydown", e => {
+  if (!schieben || T.menue.offen() || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+  e.preventDefault(); setzeAuf(n + (e.key === "ArrowLeft" ? -1 : 1) * (st === "H" ? 10 : 1));
+});
 
 if (!T.runde({ id: "zahlenstrahl", neu: s => { stufe = s; schieben = false; neu(); return `rz-${n}-${st}`; } })) neu();
 </script>
