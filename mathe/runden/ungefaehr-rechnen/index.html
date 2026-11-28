@@ -83,12 +83,13 @@ function neu() {
   genauKn.hidden = true; weiterKn.hidden = true;
   zeige();
 }
+const Z = x => `<span class="zahl">${R.zahl(x)}</span>`;
 function zeilen() {
   const ra = R.runde(a.a, st), rb = R.runde(a.b, st), z = [];
-  z.push(`${a.a} ≈ ${schritt > 0 ? ra : '<span class="lu">?</span>'}`);
-  if (schritt >= 1) z.push(`${a.b} ≈ ${schritt > 1 ? rb : '<span class="lu">?</span>'}`);
-  if (schritt >= 2) z.push(`${ra} + ${rb} = ${schritt > 2 ? ra + rb : '<span class="lu">?</span>'}`);
-  if (genauAn) z.push(`<span class="genau">${a.a} + ${a.b} = ${a.a + a.b}</span>`);
+  z.push(`${Z(a.a)} ≈ ${schritt > 0 ? Z(ra) : '<span class="lu">?</span>'}`);
+  if (schritt >= 1) z.push(`${Z(a.b)} ≈ ${schritt > 1 ? Z(rb) : '<span class="lu">?</span>'}`);
+  if (schritt >= 2) z.push(`${Z(ra)} + ${Z(rb)} = ${schritt > 2 ? Z(ra + rb) : '<span class="lu">?</span>'}`);
+  if (genauAn) z.push(`<span class="genau">${Z(a.a)} + ${Z(a.b)} = ${Z(a.a + a.b)}</span>`);
   return z;
 }
 function zeige() {
@@ -101,7 +102,7 @@ function zeige() {
   if (schritt === 3) { wahl.classList.add("text"); optionen(["Reicht", "Wird knapp – genau nachrechnen"], knapp(a) ? "Wird knapp – genau nachrechnen" : "Reicht"); }
 }
 function optionen(werte, richtig) {
-  werte.forEach(w => { const k = T.knopf(String(w), () => {
+  werte.forEach(w => { const k = T.knopf(typeof w === "number" ? R.knopfZahl(w) : String(w), () => {
     if (k.classList.contains("weg")) return;
     if (w === richtig) { k.classList.add("richtig"); schritt++; setTimeout(() => schritt <= 3 ? zeige() : entschieden(), T.bewegt ? 500 : 0); wahl.querySelectorAll(".knopf").forEach(x => x.disabled = true); }
     else { rf++; k.classList.add("weg"); T.melde(rueck, "noch", schritt < 2 ? `Noch nicht. Schau auf die ${R.PRUEFNAME[st]}.` : "Noch nicht. Schau noch einmal."); }

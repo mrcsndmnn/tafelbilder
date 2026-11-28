@@ -71,3 +71,6 @@
 .ruhig .merkkarte .ab,.ruhig .merkkarte .auf{color:var(--ink)}
 .ruhig .swt th.leucht{background:#eef1ef}
 .ruhig .merkkarte{background:#fff;border-width:3px;box-shadow:none;font-size:24px}
+
+/* Farben (H/Z/E) auch für Zahlen in SVG-Grafiken (tspan mit Klasse t/h/z/e) */
+.farben svg tspan.t{fill:var(--T)} .farben svg tspan.h{fill:var(--H)} .farben svg tspan.z{fill:var(--Z)} .farben svg tspan.e{fill:var(--E)}

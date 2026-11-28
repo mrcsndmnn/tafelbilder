@@ -118,7 +118,7 @@ function zeigeAufgabe() {
   } else if (a.art === "selbst") auftrag.textContent = `Runde auf ${R.NAME[a.st]}.`;
   else {
     auftrag.textContent = `Auf welchen ${R.NAME[a.st].replace(/n$/, "")} wird gerundet?`;
-    a.opt.forEach(o => { const b = T.knopf(String(o), () => antwortW(o, b), "antwort"); opt.appendChild(b); });
+    a.opt.forEach(o => { const b = T.knopf(R.knopfZahl(o), () => antwortW(o, b), "antwort"); b.setAttribute("aria-label", String(o)); opt.appendChild(b); });
   }
   zeigeZahl(); fortschritt();
   loesKn.hidden = a.art !== "selbst"; loesKn.disabled = false;

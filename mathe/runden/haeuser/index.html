@@ -59,7 +59,7 @@ const sprache = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !
 
 // ---------- Kinderansicht ----------
 const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
-const karteEl = T.el("div", "karte-oben"); karteEl.setAttribute("role", "button"); karteEl.tabIndex = 0; S.appendChild(karteEl);
+const karteEl = T.el("div", "karte-oben zahl"); karteEl.setAttribute("role", "button"); karteEl.tabIndex = 0; S.appendChild(karteEl);
 const rest = T.blk(0, 216, 1600, 0, "rest");
 const hBox = T.blk(0, 250, 1600, 0, "haeuser");
 const rueck = T.blk(100, 680, 1400, 0, "rueck");
@@ -99,9 +99,9 @@ function zeichneHaeuser(neuZ) {
   hBox.innerHTML = "";
   haeuser.forEach(h => {
     const d = T.el("div", "haus"); d.dataset.h = h; d.setAttribute("role", "button"); d.tabIndex = 0; d.setAttribute("aria-label", "Haus " + h);
-    d.innerHTML = hausSVG + `<div class="dach">${h}</div>`;
+    d.innerHTML = hausSVG + `<div class="dach zahl">${R.zahl(h)}</div>`;
     const l = T.el("div", "liste"); d.appendChild(l);
-    bewohner[h].slice().sort((a, b) => a - b).forEach(z => l.appendChild(T.el("span", z === neuZ ? "neu" : "", String(z))));
+    bewohner[h].slice().sort((a, b) => a - b).forEach(z => l.appendChild(T.el("span", "zahl" + (z === neuZ ? " neu" : ""), R.zahl(z))));
     d.addEventListener("click", () => { if (karten.length) lege(h); });
     d.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && karten.length) { e.preventDefault(); lege(h); } });
     hBox.appendChild(d);
@@ -109,7 +109,7 @@ function zeichneHaeuser(neuZ) {
 }
 function zeigeKarte() {
   karteEl.hidden = !karten.length; karteEl.classList.toggle("gewaehlt", gewaehlt);
-  if (karten.length) { karteEl.textContent = karten[0]; karteEl.setAttribute("aria-label", "Zahl " + karten[0]); }
+  if (karten.length) { karteEl.innerHTML = R.zahl(karten[0]); karteEl.setAttribute("aria-label", "Zahl " + karten[0]); }
   rest.textContent = karten.length && !inRunde ? `noch ${karten.length} Karten` : "";
 }
 function zeigePartner() { partnerEl.hidden = !partner || inRunde; partnerEl.innerHTML = wer === 0 ? "<b>Fragekind</b> · Antwortkind" : "Fragekind · <b>Antwortkind</b>"; }

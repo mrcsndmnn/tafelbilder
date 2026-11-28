@@ -55,6 +55,10 @@
     return '<span class="ziffern">' + ["T", "H", "Z", "E"].filter(k => s[k] !== "")
       .map(k => `<span class="${k.toLowerCase()}${k === p ? " pruef" : ""}">${s[k]}</span>`).join("") + "</span>";
   };
+  // dieselbe Zahl als <tspan>s für SVG-Text (Farben H/Z/E wirken über runden.css)
+  // Zahl als Knopf-Beschriftung mit Stellenfarben (wirken nur bei „Farben“)
+  R.knopfZahl = n => `<span class="zahl">${R.zahl(n)}</span>`;
+  R.zahlSVG = n => { const s = T.stellen(n); return ["T", "H", "Z", "E"].filter(k => s[k] !== "").map(k => `<tspan class="${k.toLowerCase()}">${s[k]}</tspan>`).join(""); };
   R.gleichung = (n, r, lupe) => `${R.zahl(n, lupe)}<span class="ca">≈</span>${R.zahl(r)}`;
   R.aufabSVG = auf => `<svg viewBox="0 0 48 34" aria-hidden="true"><path d="${auf ? "M6 28 Q18 2 32 14" : "M42 28 Q30 2 16 14"}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
     <path d="${auf ? "M26 8 L34 16 L24 20" : "M22 8 L14 16 L24 20"}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -116,7 +120,7 @@
     const setzeKugel = (x, y) => kugel.setAttribute("style", `transform:translate(${x}px,${y}px)`);
     const obj = {
       el: w,
-      fuesse(u, o) { fu.u.querySelector("text").textContent = u; fu.o.querySelector("text").textContent = o; },
+      fuesse(u, o) { fu.u.querySelector("text").innerHTML = R.zahlSVG(u); fu.o.querySelector("text").innerHTML = R.zahlSVG(o); },
       tippbar(an) { pl.concat(Object.values(fu)).forEach(g => g.classList.toggle("tippbar", an)); },
       leere() { kugel.style.visibility = "hidden"; pl.forEach(g => g.classList.remove("an", "falsch")); Object.values(fu).forEach(g => g.classList.remove("an")); },
       platz(i, cls = "an") { pl[i].classList.add(cls); },

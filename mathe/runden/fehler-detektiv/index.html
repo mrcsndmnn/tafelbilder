@@ -167,7 +167,7 @@ function urteil(stimmt) {
     phase = "verbessern"; auftrag.textContent = "Was ist richtig?";
     const x = R.nachbarn(g.n, st), b = R.BASIS[st];
     const alt = T.wahl([x.u, x.o, x.u - b, x.o + b].filter(z => z !== g.r && z !== g.shown && z >= 0 && z <= 1000));
-    karten.innerHTML = ""; T.mischen([g.r, alt]).forEach(z => { const k = T.knopf(String(z), () => verbessere(z, k), "zahlk"); karten.appendChild(k); });
+    karten.innerHTML = ""; T.mischen([g.r, alt]).forEach(z => { const k = T.knopf(R.knopfZahl(z), () => verbessere(z, k), "zahlk"); k.setAttribute("aria-label", String(z)); karten.appendChild(k); });
     T.melde(rueck, "ok", "Gut gesehen!");
   }
   else { rf++; T.melde(rueck, "noch", g.art ? "Noch nicht. Schau noch einmal genau." : "Noch nicht. Die Rundung stimmt."); }
@@ -232,7 +232,7 @@ function zeichneBau() {
   re.appendChild(T.el("div", "frage", `${bauZahl} ≈ ?`));
   const kand = [...new Set([x.u - b, x.u, x.o, x.o + b, R.runde(bauZahl, R.ANDERE[st]), R.runde(R.runde(bauZahl, "Z"), "H")])].filter(z => z >= 0 && z <= 1000).sort((p, q) => p - q);
   const erg = T.el("div", "ergebnisse"); re.appendChild(erg);
-  kand.forEach(z => { const k = T.knopf(String(z), () => { bauWahl = z; zeichneBau(); }); k.setAttribute("aria-pressed", z === bauWahl); erg.appendChild(k); });
+  kand.forEach(z => { const k = T.knopf(R.knopfZahl(z), () => { bauWahl = z; zeichneBau(); }); k.setAttribute("aria-pressed", z === bauWahl); erg.appendChild(k); });
   const fertigKn = T.knopf("Fertig gebaut", () => verstecken(), "haupt"); fertigKn.disabled = bauWahl === null; re.appendChild(fertigKn);
 }
 function aendere(d) { const n = bauZahl + d; if (n >= 1 && n <= 999) { bauZahl = n; bauWahl = null; zeichneBau(); } }

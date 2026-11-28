@@ -100,7 +100,7 @@ function strahl(u, o, n, huepf = [], grau = []) {
   const X = v => 70 + (v - u) * 960 / (o - u), Y = 120, sch = (o - u) / 10;
   svg.append(el("line", { class: "achse", x1: 20, y1: Y, x2: 1080, y2: Y }));
   for (let i = 0; i <= 10; i++) { const h = i % 10 === 0 ? 30 : i === 5 ? 22 : 15; svg.append(el("line", { class: "st", x1: X(u + i * sch), y1: Y - h, x2: X(u + i * sch), y2: Y + h })); }
-  svg.append(el("text", { x: X(u), y: Y + 78, "font-size": 50 }, u), el("text", { x: X(o), y: Y + 78, "font-size": 50 }, o));
+  const tu = el("text", { x: X(u), y: Y + 78, "font-size": 50 }), to = el("text", { x: X(o), y: Y + 78, "font-size": 50 }); tu.innerHTML = R.zahlSVG(u); to.innerHTML = R.zahlSVG(o); svg.append(tu, to);
   let k = 0;
   huepf.forEach(seite => {
     const ziel = seite === "l" ? u : o, s = ziel < n ? -sch : sch;
@@ -110,13 +110,13 @@ function strahl(u, o, n, huepf = [], grau = []) {
       p.style.animationDelay = (T.bewegt ? k++ * 0.18 : 0) + "s"; svg.append(p);
     }
   });
-  svg.append(el("circle", { cx: X(n), cy: Y, r: 14, fill: "#1d2320" }), el("text", { x: X(n), y: Y - 76, "font-size": 52 }, n));
+  const tn = el("text", { x: X(n), y: Y - 76, "font-size": 52 }); tn.innerHTML = R.zahlSVG(n); svg.append(el("circle", { cx: X(n), cy: Y, r: 14, fill: "#1d2320" }), tn);
   return svg;
 }
 const div = (cls, html) => T.el("div", cls, html);
 const gl = (n, r, lupe) => div("gross zahl", R.gleichung(n, r, lupe));
 const regel = an => { const d = div("regel"); d.innerHTML = `<div class="${an === "ab" ? "an" : ""}">0 1 2 3 4 → ab</div><div class="${an === "auf" ? "an" : ""}">5 6 7 8 9 → auf</div>`; return d; };
-const abgedeckt = (n, zu) => div("gross zahl", `<span class="abdeck${zu ? " zu" : ""}">${Math.floor(n / 100)}</span>${String(n % 100).padStart(2, "0")}`);
+const abgedeckt = (n, zu) => { const s = String(n); return div("gross zahl", `<span class="abdeck h${zu ? " zu" : ""}">${s[0]}</span><span class="z">${s[1]}</span><span class="e">${s[2]}</span>`); };
 
 // ---------- Zeigen: je Etappe eine Liste von Schritten ----------
 const ZEIGEN = [
@@ -131,7 +131,7 @@ const ZEIGEN = [
   [() => [div("gross zahl", R.zahl(43, "Z")), div("satz", "Ich schaue nur auf die Einer.")],
    () => [div("gross zahl", R.zahl(43, "Z")), regel(null)],
    () => [gl(43, 40, "Z"), regel("ab")]],
-  [() => [div("gross zahl", "273")], () => [abgedeckt(273, true), div("satz", "73 ≈ 70")],
+  [() => [div("gross zahl", R.zahl(273))], () => [abgedeckt(273, true), div("satz", "73 ≈ 70")],
    () => [gl(273, 270, "Z"), div("satz", "Der Hunderter bleibt.")]],
   [() => [strahl(200, 300, 273)], () => [div("gross zahl", R.zahl(273, "H")), div("satz", "Ich schaue auf die Zehner: 7 → auf")],
    () => [gl(273, 300, "H")]],
@@ -150,7 +150,7 @@ function probier(e) {
     case 0: return drei(i => { const n = zz(), [a, b] = T.wahl(SAETZE1); const r = R.runde(n, "Z");
       return { frage: "Welcher Satz ist ungefähr?", typ: "saetze", optionen: T.mischen([{ text: `${a} ${n} ${b}`, ok: false }, { text: `${a} ungefähr ${r} ${b}`, ok: true }]), satz: `${n} ≈ ${r}` }; });
     case 1: return drei(() => { const n = zz(), x = R.nachbarn(n, "Z"); let w = [x.u - 10, x.u, x.o, x.o + 10].filter(z => z >= 0 && z <= 100);
-      return { frage: "Zwischen welchen Zehnern liegt die Zahl? Tippe beide an.", bild: () => [div("gross zahl", n)], optionen: opt(w, [x.u, x.o]), mehrfach: 2, satz: `${n} liegt zwischen ${x.u} und ${x.o}.` }; });
+      return { frage: "Zwischen welchen Zehnern liegt die Zahl? Tippe beide an.", bild: () => [div("gross zahl", R.zahl(n))], optionen: opt(w, [x.u, x.o]), mehrfach: 2, satz: `${n} liegt zwischen ${x.u} und ${x.o}.` }; });
     case 2: return drei(() => { const n = zz(), x = R.nachbarn(n, "Z");
       return { frage: "Welcher Zehner ist näher?", bild: () => [strahl(x.u, x.o, n)], optionen: nachbarOpt(n, "Z"), satz: R.naeher(n, "Z") }; });
     case 3: return T.mischen([T.zufall(1, 9) * 10 + 5, T.zufall(1, 9) * 10 + 5, zz()]).map(n => { const x = R.nachbarn(n, "Z");
@@ -159,13 +159,13 @@ function probier(e) {
       return { frage: "Ab oder auf?", bild: () => [div("gross zahl", R.zahl(n, "Z"))], optionen: [{ text: "ab", ok: d < 5 }, { text: "auf", ok: d >= 5 }],
         dann: { frage: "Wie heißt die gerundete Zahl?", bild: () => [div("gross zahl", R.zahl(n, "Z") + '<span class="ca">≈</span>?'), regel(d < 5 ? "ab" : "auf")], optionen: nachbarOpt(n, "Z") }, satz: `${n} ≈ ${r}` }; });
     case 5: return drei(() => { const n = R.zufallsZahl("Z", 1, vorher); vorher = n;
-      return { frage: "Runde auf Zehner.", bild: () => [stufe === 1 ? abgedeckt(n, true) : div("gross zahl", n)], optionen: nachbarOpt(n, "Z"), satz: `${n} ≈ ${R.runde(n, "Z")}` }; });
+      return { frage: "Runde auf Zehner.", bild: () => [stufe === 1 ? abgedeckt(n, true) : div("gross zahl", R.zahl(n))], optionen: nachbarOpt(n, "Z"), satz: `${n} ≈ ${R.runde(n, "Z")}` }; });
     case 6: return drei(() => { const n = R.zufallsZahl("H", 1, vorher); vorher = n;
       return { frage: "Runde auf Hunderter.", bild: () => [div("gross zahl", R.zahl(n, "H"))], optionen: nachbarOpt(n, "H"), satz: `${n} ≈ ${R.runde(n, "H")}` }; });
     case 7: return T.mischen([
-      (() => { const n = T.zufall(1, 8) * 100 + 90 + T.zufall(5, 9); return { frage: "Runde auf Zehner.", bild: () => [div("gross zahl", n)], optionen: nachbarOpt(n, "Z"), satz: `${n} ≈ ${R.runde(n, "Z")}. Der Hunderter wird größer.` }; })(),
-      (() => { const n = T.zufall(11, 98) * 10, x = n; return { frage: "Runde auf Zehner.", bild: () => [div("gross zahl", n)], optionen: opt([x - 10, x, x + 10], x), satz: `${n} ist schon rund.` }; })(),
-      (() => { const n = T.zufall(11, 99); return { frage: "Runde auf Hunderter.", bild: () => [div("gross zahl", n)], optionen: opt([0, 100], R.runde(n, "H")), satz: `${n} ≈ ${R.runde(n, "H")}` }; })()]);
+      (() => { const n = T.zufall(1, 8) * 100 + 90 + T.zufall(5, 9); return { frage: "Runde auf Zehner.", bild: () => [div("gross zahl", R.zahl(n))], optionen: nachbarOpt(n, "Z"), satz: `${n} ≈ ${R.runde(n, "Z")}. Der Hunderter wird größer.` }; })(),
+      (() => { const n = T.zufall(11, 98) * 10, x = n; return { frage: "Runde auf Zehner.", bild: () => [div("gross zahl", R.zahl(n))], optionen: opt([x - 10, x, x + 10], x), satz: `${n} ist schon rund.` }; })(),
+      (() => { const n = T.zufall(11, 99); return { frage: "Runde auf Hunderter.", bild: () => [div("gross zahl", R.zahl(n))], optionen: opt([0, 100], R.runde(n, "H")), satz: `${n} ≈ ${R.runde(n, "H")}` }; })()]);
   }
 }
 
@@ -189,7 +189,7 @@ function zeigeAufgabe(teilAufgabe) {
   geloest = false; const a = teilAufgabe || aufgaben[nr];
   frage.textContent = `${a.frage}`; T.melde(rueck, "", "");
   const o = div("optionen" + (a.typ === "saetze" ? " saetze" : "")); let treffer = 0;
-  a.optionen.forEach(op => { const b = T.knopf(op.text, () => {
+  a.optionen.forEach(op => { const b = T.knopf(/^\d+$/.test(op.text) ? R.knopfZahl(+op.text) : op.text, () => {
     if (geloest || b.classList.contains("richtig")) return;
     if (op.ok) { b.classList.add("richtig"); treffer++;
       if (treffer >= (a.mehrfach || 1)) { if (a.dann) { T.melde(rueck, "ok", T.lob()); setTimeout(() => zeigeAufgabe(Object.assign({}, a.dann, { satz: a.satz })), T.bewegt ? 700 : 0); geloest = true; return; }

@@ -87,7 +87,7 @@ function zeichne() {
   });
 }
 function karte(n) {
-  const b = T.el("button", "karte", String(n)); b.type = "button";
+  const b = T.el("button", "karte zahl", R.zahl(n)); b.type = "button"; b.setAttribute("aria-label", String(n));
   b.addEventListener("click", () => { if (fertig) return; gewaehlt.has(n) ? gewaehlt.delete(n) : gewaehlt.add(n); zeichne(); });
   return b;
 }
