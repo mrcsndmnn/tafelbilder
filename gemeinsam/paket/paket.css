@@ -160,3 +160,41 @@ details.lk-hinweise li{margin:6px 0}
   .uebersicht{font-size:12pt}
   @page{size:A4 landscape;margin:12mm}
 }
+
+/* ---------- Übersicht der Einsammel-Seite: Kästchen pro Aufgabe ---------- */
+:root{--r:#2f7d4f;--h:#d9a21b;--o:#9aa39e}
+.uebersicht th small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.uebersicht th.summe-kopf{white-space:nowrap}
+.uebersicht td{vertical-align:middle}
+.zelle{display:flex;flex-direction:column;align-items:center;gap:4px}
+.kaestchen{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:190px}
+.kaestchen i,.sym-r,.sym-h,.sym-o{display:inline-block;width:16px;height:16px;border-radius:3px;border:2px solid;box-sizing:border-box;vertical-align:-2px}
+.kaestchen i.r,.sym-r{background:var(--r);border-color:var(--r)}
+.kaestchen i.h,.sym-h{border-color:var(--h);background:linear-gradient(135deg,var(--h) 50%,#fff 50%)}
+.kaestchen i.o,.sym-o{border-color:var(--o);border-style:dashed;background:#fff}
+.sym-r,.sym-h,.sym-o{margin-right:6px}
+.anteil{font-size:15px;color:var(--soft);white-space:nowrap}
+.uebersicht td.zahl-r,.uebersicht td.zahl-h,.uebersicht td.zahl-o{font-size:22px;font-weight:700;width:90px}
+.uebersicht td.zahl-r{color:var(--r)} .uebersicht td.zahl-h{color:#9a6f00} .uebersicht td.zahl-o{color:#5d6862}
+.uebersicht td.null{color:#c3cac5;font-weight:400}
+.uebersicht tfoot td{background:var(--zart);border-top:3px solid var(--ink);font-weight:700}
+.balken{display:flex;width:150px;height:14px;margin:0 auto 4px;border:2px solid #b9c2bc;border-radius:7px;overflow:hidden;background:#fff}
+.balken i{display:block;height:100%}
+.balken i.r{background:var(--r)} .balken i.h{background:var(--h)} .balken i.o{background:repeating-linear-gradient(135deg,#fff 0 3px,#d5ddd7 3px 6px)}
+.legende-oben{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:0 0 10px;font-size:17px}
+@media print{
+  .kaestchen i,.sym-r,.sym-h,.sym-o,.balken i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .uebersicht td.zahl-r,.uebersicht td.zahl-h,.uebersicht td.zahl-o{font-size:14pt}
+}
+@media print{
+  div:has(> .uebersicht){overflow:visible!important}
+  .uebersicht{width:100%;font-size:11pt}
+  .uebersicht th,.uebersicht td{padding:4px 6px}
+  .uebersicht th small{font-size:9pt}
+  .kaestchen{max-width:150px;gap:2px}
+  .kaestchen i,.sym-r,.sym-h,.sym-o{width:12px;height:12px;border-width:1.5px}
+  .anteil{font-size:9pt}
+  .balken{width:110px;height:11px}
+  .uebersicht td.zahl-r,.uebersicht td.zahl-h,.uebersicht td.zahl-o{width:auto}
+  .legende-oben{font-size:10pt}
+}

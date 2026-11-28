@@ -12,7 +12,7 @@
 .nur-druck{display:none}
 @media print{.nur-druck{display:block}}
 </style>
-<link rel="stylesheet" href="../paket.css?v=2026112901">
+<link rel="stylesheet" href="../paket.css?v=2026112903">
 </head>
 <!--
   Einsammel-Seite (auftraege/aufgaben-pakete.md): liest die Ergebnis-QR-Codes der iPads mit der Kamera.
@@ -54,8 +54,8 @@
 
     <section aria-labelledby="h-uebersicht">
       <h2 id="h-uebersicht" class="nicht-drucken" style="font-size:22px">Übersicht</h2>
+      <p class="legende-oben"><span><span class="sym-r" aria-hidden="true"></span>richtig beim ersten Versuch</span><span><span class="sym-h" aria-hidden="true"></span>mit Hilfe</span><span><span class="sym-o" aria-hidden="true"></span>übersprungen</span><span class="hinweis-text">Ein Kästchen pro Aufgabe. Keine Noten, keine Rangliste.</span></p>
       <div style="overflow-x:auto"><table class="uebersicht" id="tabelle"></table></div>
-      <p class="legende">Zahl = richtig beim ersten Versuch · ✓ = alle richtig · H = mit Hilfe · o = offen. Keine Noten, keine Rangliste.</p>
       <p class="hinweis-text nicht-drucken" id="leerHinweis">Noch nichts eingesammelt.</p>
       <div class="lk-zeile nicht-drucken" style="margin-top:12px">
         <button type="button" class="knopf klein" id="optMarkieren" aria-pressed="false">Unterstützungsbedarf markieren</button>
@@ -116,8 +116,12 @@
 
   // ---------------- Übersicht ----------------
   let sortSpalte = 0, sortAuf = true;
-  const zelleText = (z, t) => { if (!z) return "–"; let s = String(z.richtig); if (z.richtig === t.anzahl) s += " ✓"; if (z.hilfe) s += ` · ${z.hilfe} H`; if (z.offen) s += ` · ${z.offen} o`; return s; };
-  const gesamt = e => e.teile.reduce((s, z) => s + z.richtig, 0);
+  // Ein Kästchen pro Aufgabe: gefüllt = richtig beim ersten Versuch, halb = mit Hilfe, leer = übersprungen (wie die Sterne des Kindes)
+  const kaestchen = (r, h, o) => '<span class="kaestchen" aria-hidden="true">' + '<i class="r"></i>'.repeat(r) + '<i class="h"></i>'.repeat(h) + '<i class="o"></i>'.repeat(o) + "</span>";
+  const zelleHTML = (z, t) => !z ? "–" : `<div class="zelle">${kaestchen(z.richtig, z.hilfe, z.offen)}<span class="anteil">${z.richtig} von ${t.anzahl}</span></div>`;
+  const zelleLabel = z => !z ? "keine Angabe" : `${z.richtig} richtig, ${z.hilfe} mit Hilfe, ${z.offen} übersprungen`;
+  const summe = (e, f) => e.teile.reduce((s, z) => s + (z ? z[f] : 0), 0);
+  const gesamt = e => summe(e, "richtig");
   const maxGesamt = teile.reduce((s, t) => s + t.anzahl, 0);
   function zeichne() {
     const kuerzel = Object.keys(daten.eintraege);
@@ -125,22 +129,41 @@
     $("zaehler").textContent = daten.klasse ? `${n} von ${daten.klasse}` : `${n} eingesammelt`;
     $("leerHinweis").hidden = n > 0;
     const t = $("tabelle"); t.innerHTML = "";
-    const kopf = el("tr"), spalten = ["Kürzel", ...teile.map(x => `${x.tafel.titel} (${x.anzahl})`), "Gesamt", "Dauer"];
-    spalten.forEach((s, i) => { const th = el("th"); th.textContent = s; th.scope = "col"; if (i === sortSpalte) th.setAttribute("aria-sort", sortAuf ? "ascending" : "descending");
+    const kopf = el("tr"), n1 = teile.length;
+    const spalten = ["Kürzel", ...teile.map(x => `${x.tafel.titel}<small>${x.anzahl} Aufgaben</small>`),
+      '<span class="sym-r" aria-hidden="true"></span>Richtig', '<span class="sym-h" aria-hidden="true"></span>Mit Hilfe', '<span class="sym-o" aria-hidden="true"></span>Übersprungen', "Dauer"];
+    spalten.forEach((s, i) => { const th = el("th", i > n1 && i <= n1 + 3 ? "summe-kopf" : "", s); th.scope = "col"; if (i === sortSpalte) th.setAttribute("aria-sort", sortAuf ? "ascending" : "descending");
+      th.title = "Antippen sortiert nach dieser Spalte";
       th.addEventListener("click", () => { if (sortSpalte === i) sortAuf = !sortAuf; else { sortSpalte = i; sortAuf = i === 0; } zeichne(); }); kopf.appendChild(th); });
     const thead = el("thead"); thead.appendChild(kopf); t.appendChild(thead);
-    const wert = (k, i) => { const e = daten.eintraege[k]; if (i === 0) return k; if (i <= teile.length) { const z = e.teile[i - 1]; return z ? z.richtig - (z.hilfe + z.offen) / 100 : -1; } if (i === teile.length + 1) return gesamt(e); return e.minuten; };
+    const wert = (k, i) => { const e = daten.eintraege[k]; if (i === 0) return k; if (i <= n1) { const z = e.teile[i - 1]; return z ? z.richtig - (z.hilfe + z.offen) / 100 : -1; }
+      if (i === n1 + 1) return summe(e, "richtig"); if (i === n1 + 2) return summe(e, "hilfe"); if (i === n1 + 3) return summe(e, "offen"); return e.minuten; };
     kuerzel.sort((a, b) => { const x = wert(a, sortSpalte), y = wert(b, sortSpalte); const c = typeof x === "string" ? x.localeCompare(y, "de", { numeric: true }) : x - y; return sortAuf ? c : -c; });
     const tb = el("tbody");
     kuerzel.forEach(k => {
       const e = daten.eintraege[k], tr = el("tr", "zeile"); tr.tabIndex = 0; tr.setAttribute("aria-label", `${k}: antippen zum Bearbeiten oder Löschen`);
       const td0 = el("td"); td0.textContent = k; tr.appendChild(td0);
-      teile.forEach((t2, i) => { const z = e.teile[i], td = el("td"); td.textContent = zelleText(z, t2); if (an("optMarkieren") && z && z.hilfe + z.offen > t2.anzahl / 2) td.classList.add("markiert"); tr.appendChild(td); });
-      const g = el("td"); g.textContent = `${gesamt(e)} von ${maxGesamt}`; const d = el("td"); d.textContent = `${e.minuten} min`; tr.append(g, d);
+      teile.forEach((t2, i) => { const z = e.teile[i], td = el("td", "", zelleHTML(z, t2)); td.setAttribute("aria-label", zelleLabel(z)); if (an("optMarkieren") && z && z.hilfe + z.offen > t2.anzahl / 2) td.classList.add("markiert"); tr.appendChild(td); });
+      [["richtig", "r"], ["hilfe", "h"], ["offen", "o"]].forEach(([f, c]) => { const v = summe(e, f), td = el("td", "zahl-" + c + (v ? "" : " null")); td.textContent = v; tr.appendChild(td); });
+      const d = el("td"); d.textContent = `${e.minuten} min`; tr.appendChild(d);
       tr.addEventListener("click", () => zeilenFrage(k)); tr.addEventListener("keydown", ev => { if (ev.key === "Enter") zeilenFrage(k); });
       tb.appendChild(tr);
     });
     t.appendChild(tb);
+    // Zeile „Klasse“: wie die ganze Klasse bei jedem Tafelbild abgeschnitten hat
+    if (n) {
+      const tf = el("tfoot"), tr = el("tr", "klasse-zeile"), td0 = el("td"); td0.textContent = "Klasse"; tr.appendChild(td0);
+      const alle = kuerzel.map(k => daten.eintraege[k]);
+      teile.forEach((t2, i) => {
+        const r = alle.reduce((s, e) => s + (e.teile[i] ? e.teile[i].richtig : 0), 0), h = alle.reduce((s, e) => s + (e.teile[i] ? e.teile[i].hilfe : 0), 0),
+          o = alle.reduce((s, e) => s + (e.teile[i] ? e.teile[i].offen : 0), 0), ges = r + h + o || 1;
+        const td = el("td", "", `<div class="balken" aria-hidden="true"><i class="r" style="width:${r / ges * 100}%"></i><i class="h" style="width:${h / ges * 100}%"></i><i class="o" style="width:${o / ges * 100}%"></i></div><span class="anteil">${Math.round(r / ges * 100)} % richtig</span>`);
+        td.setAttribute("aria-label", `Klasse: ${r} richtig, ${h} mit Hilfe, ${o} übersprungen`); tr.appendChild(td);
+      });
+      ["richtig", "hilfe", "offen"].forEach((f, j) => { const td = el("td", "zahl-" + "rho"[j]); td.textContent = alle.reduce((s, e) => s + summe(e, f), 0); tr.appendChild(td); });
+      const d = el("td"); d.textContent = `Ø ${Math.round(alle.reduce((s, e) => s + e.minuten, 0) / n)} min`; tr.appendChild(d);
+      tf.appendChild(tr); t.appendChild(tf);
+    }
     $("ungesichert").hidden = daten.gesichert || !n;
     $("druckKopf").textContent = `${paket.t} · ${new Date().toLocaleDateString("de-DE")} · ${n} eingesammelt`;
   }
