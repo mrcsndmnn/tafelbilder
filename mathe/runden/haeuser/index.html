@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
 <meta name="robots" content="noindex, nofollow">
-<title>Zehner-Häuser – Runden</title>
+<title>Rundungs-Häuser – Runden</title>
 <link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026112802">
 <link rel="stylesheet" href="../gemeinsam/runden.css?v=2026112802">
 <link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
@@ -33,7 +33,7 @@
 <div id="fit"><div id="stage"></div></div>
 <script>
 window.HINWEISE = {
- titel: "Zehner-Häuser",
+ titel: "Rundungs-Häuser",
  teile: [
   { h: "Worum geht es?", text: "Klassifizieren: Jede Zahl wohnt im Haus ihres gerundeten Werts. Gut für Partnerarbeit." },
   { h: "So geht es", punkte: [
@@ -72,7 +72,7 @@ const stWahl = T.gruppe("Runden auf", [{ wert: "Z", text: "Zehner" }, { wert: "H
 const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1" }, { wert: 2, text: "2 mit Mitte" }, { wert: 3, text: "3 drei Häuser" }], 1, v => { stufe = v; neu(); }, "hs-stufe");
 st = stWahl.wert; stufe = stufenWahl.wert;
 const partnerKn = T.schalter("Fragekind/Antwortkind", false, v => { partner = v; zeigePartner(); });
-T.kopf({ menue: true, titel: "Zehner-Häuser", beschreibung: "Welche Zahl wohnt in welchem Haus?", satzmuster: false,
+T.kopf({ menue: true, titel: "Rundungs-Häuser", beschreibung: "Welche Zahl wohnt in welchem Haus?", satzmuster: false,
   onNeu: () => neu(), onLoesung: () => alleEinziehen(), extra: [stWahl, stufenWahl, partnerKn] });
 if (sprache) T.menue.steuer("Vorlesen", () => vorlesen(fertigTxt.join(" ")));
 
