@@ -15,6 +15,8 @@
 .bergplatz{position:absolute;left:350px;top:222px}
 .hilfe-links{position:absolute;left:40px;top:250px;width:300px}
 .hilfe-links .swt{transform:scale(.8);transform-origin:left top}
+.berg .platz.tipp circle{stroke:var(--gelbrand);stroke-width:7;stroke-dasharray:10 7}
+.berg .fuss.tipp rect{stroke:var(--gelbrand);stroke-width:8;stroke-dasharray:12 8}
 </style>
 </head>
 <body>
@@ -27,7 +29,7 @@ window.HINWEISE = {
   { h: "Zeigen (Lehrkraft führt)", punkte: [
     "**Weiter** (unten rechts) geht die vier Schritte durch. Es steht immer nur der aktuelle Satz da: 1. „Ich runde auf Zehner.“ 2. „Ich schaue auf die Einer.“ (Ziffer wird unterstrichen) 3. „Die Einerziffer ist 3.“ (Kugel auf den Berg) 4. „Ich runde ab.“ (Kugel rollt).",
     "Danach steht oben die Gleichung, z. B. 273 ≈ 270. **Weiter** startet eine neue Zahl." ] },
-  { h: "Ich bin dran", punkte: ["Die Kinder tippen den Platz der Ziffer auf dem Berg an, dann den Fuß, zu dem die Kugel rollt."] },
+  { h: "Ich bin dran", punkte: ["Die Kinder tippen den Platz der Ziffer auf dem Berg an, dann den Fuß, zu dem die Kugel rollt.", "**Tipp** (unten rechts) hilft in kleinen Schritten: erst ein Satz, dann wird der richtige Platz oder Fuß gestrichelt umrandet. Mit Tipp zählt die Aufgabe als „mit Hilfe“.", "Ist die Aufgabe gelöst, erscheint **Neue Zahl**."] },
   { h: "Im Lehrkraftmenü", punkte: [
     "**Modus**, **Runden auf** (Zehner oder Hunderter, auf allen Stufen), **Stufe** (1: weg von der Mitte, 2: alle Zahlen, 3: Sonderfälle wie 395 oder 950) und **Eigene Zahl**.",
     "Hilfen: **ab/auf zeigen** (graue Wörter am Berg), **Merkkarte**, **Stellenwerttafel**. **Farben** färbt Ziffern und Kugel nach Stellenwert." ] } ]
@@ -51,7 +53,9 @@ const links = T.blk(40, 250, 300, 0, "hilfe-links");
 const swtBox = T.el("div"); links.appendChild(swtBox); const swt = T.stellenwerttafel(swtBox); swtBox.hidden = true;
 const merk = T.el("div", "merkkarte", R.MERK); merk.hidden = true; merk.style.marginTop = "20px"; links.appendChild(merk);
 const weiterKn = T.knopf("Weiter", () => weiter(), "haupt"); weiterKn.dataset.runde = "aus";
-T.kinderknoepfe(weiterKn);
+const tippKn = T.knopf("Tipp", () => tipp()); tippKn.hidden = true;
+T.kinderknoepfe(tippKn, weiterKn);
+let tipps = 0;
 
 // ---------- Lehrkraftmenü ----------
 const modusWahl = T.gruppe("Modus", [{ wert: "zeigen", text: "Zeigen" }, { wert: "dran", text: "Ich bin dran" }], "zeigen", v => { modus = v; neu(n); }, "berg-modus");
@@ -84,6 +88,7 @@ function neu(zahl) {
   // „Runden auf“ (Zehner/Hunderter) gilt auf allen Stufen; die Stufe bestimmt nur die Zahlen
   n = zahl || R.zufallsZahl(st, stufe, n);
   const f = fuesse(); berg.leere(); berg.fuesse(f.u, f.o); berg.tippbar(modus === "dran");
+  ohneTipp(); tipps = 0; rf = 0; tippKn.hidden = modus !== "dran";
   weiterKn.textContent = "Weiter";
   if (modus === "zeigen") {
     schritt = 0; phase = "platz"; zeigeZahl(false); tafel(0);
@@ -94,6 +99,23 @@ function neu(zahl) {
     auftrag.textContent = "Wo liegt die Kugel? Tippe den Platz an.";
     T.melde(rueck, "", ""); weiterKn.hidden = true;
   }
+}
+function ohneTipp() { berg.el.querySelectorAll(".tipp").forEach(g => g.classList.remove("tipp")); }
+// Tipp für die Kinder („Ich bin dran“): erst ein Satz, dann wird das Ziel gestrichelt umrandet
+function tipp() {
+  if (modus !== "dran" || (phase !== "platz" && phase !== "fuss")) return;
+  if (!tipps) rf++;
+  tipps++;
+  const d = R.pruefziffer(n, st), name = R.PRUEFNAME[st];
+  if (phase === "platz") {
+    if (tipps === 1) return T.melde(rueck, "grau", `Schau auf die ${name}ziffer. Sie ist unterstrichen.`);
+    berg.el.querySelectorAll(".platz")[d].classList.add("tipp");
+    return T.melde(rueck, "grau", `Die ${name}ziffer ist ${d}. Tippe die ${d} am Berg an.`);
+  }
+  const auf = d >= 5, ziel = R.runde(n, st);
+  if (tipps === 1) return T.melde(rueck, "grau", `${d} liegt auf der Seite ${auf ? "„aufrunden“ (5 bis 9)" : "„abrunden“ (0 bis 4)"}.`);
+  berg.el.querySelector(`.fuss[data-seite="${auf ? "o" : "u"}"]`).classList.add("tipp");
+  T.melde(rueck, "grau", `Die Kugel rollt ${auf ? "nach rechts" : "nach links"} zu ${ziel}.`);
 }
 async function weiter() {
   if (modus !== "zeigen") return neu();
@@ -114,15 +136,15 @@ async function rollen(d) {
 }
 function loesung() {
   if (phase === "fertig" || phase === "rollt") return;
-  T.stop(); const d = R.pruefziffer(n, st); zeigeZahl(true); tafel(2);
+  T.stop(); ohneTipp(); tippKn.hidden = true; const d = R.pruefziffer(n, st); zeigeZahl(true); tafel(2);
   berg.kugel(d, farbe(), true); phase = "rollt";
-  rollen(d).then(() => { phase = "fertig"; T.melde(rueck, "grau", R.kurzSatz(n, st)); if (modus === "zeigen") weiterKn.textContent = "Neue Zahl"; });
+  rollen(d).then(() => { phase = "fertig"; T.melde(rueck, "grau", R.kurzSatz(n, st)); weiterKn.textContent = "Neue Zahl"; weiterKn.hidden = false; });
 }
 function platz(i) {
   if (modus !== "dran" || phase !== "platz") return;
   const d = R.pruefziffer(n, st);
   if (i !== d) { rf++; berg.platz(i, "falsch"); return T.melde(rueck, "noch", `Noch nicht. Schau auf die ${R.PRUEFNAME[st]}ziffer.`); }
-  berg.platz(i); berg.kugel(d, farbe()); phase = "fuss";
+  ohneTipp(); tipps = 0; berg.platz(i); berg.kugel(d, farbe()); phase = "fuss";
   auftrag.textContent = "Wohin rollt die Kugel? Tippe den Fuß an.";
   T.melde(rueck, "ok", `${T.lob()} Die ${R.PRUEFNAME[st]}ziffer ist ${d}.`);
 }
@@ -130,12 +152,14 @@ async function fuss(f) {
   if (modus !== "dran" || phase !== "fuss") return;
   const d = R.pruefziffer(n, st), richtig = d >= 5 ? "o" : "u";
   if (f !== richtig) return rf++, T.melde(rueck, "noch", `Noch nicht. ${d} – abrunden oder aufrunden?`);
+  ohneTipp(); tippKn.hidden = true;
   phase = "rollt"; await rollen(d); phase = "fertig";
   T.melde(rueck, "ok", `${T.lob()} ${R.denkschritte(n, st)[3]}`);
+  weiterKn.textContent = "Neue Zahl"; weiterKn.hidden = false;
   T.fertig(rf === 0);
 }
 // Übungsrunde: „Ich bin dran“; Hilfe = Merkkarte
-if (!T.runde({ id: "rundungsberg", neu: s => { stufe = s; modus = "dran"; rf = 0; neu(); return `berg-${n}-${st}`; }, hilfe: an => { merk.hidden = !an; } })) neu(273);
+if (!T.runde({ id: "rundungsberg", neu: s => { stufe = s; modus = "dran"; neu(); return `berg-${n}-${st}`; }, hilfe: an => { merk.hidden = !an; } })) neu(273);
 </script>
 </body>
 </html>
