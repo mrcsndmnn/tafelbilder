@@ -29,7 +29,7 @@ window.HINWEISE = {
     "Danach steht oben die Gleichung, z. B. 273 ≈ 270. **Weiter** startet eine neue Zahl." ] },
   { h: "Ich bin dran", punkte: ["Die Kinder tippen den Platz der Ziffer auf dem Berg an, dann den Fuß, zu dem die Kugel rollt."] },
   { h: "Im Lehrkraftmenü", punkte: [
-    "**Modus**, **Runden auf**, **Stufe** und **Eigene Zahl**.",
+    "**Modus**, **Runden auf** (Zehner oder Hunderter, auf allen Stufen), **Stufe** (1: weg von der Mitte, 2: alle Zahlen, 3: Sonderfälle wie 395 oder 950) und **Eigene Zahl**.",
     "Hilfen: **ab/auf zeigen** (graue Wörter am Berg), **Merkkarte**, **Stellenwerttafel**. **Farben** färbt Ziffern und Kugel nach Stellenwert." ] } ]
 };
 </script>
@@ -81,8 +81,7 @@ const fuesse = () => { const b = R.BASIS[st], u = Math.floor(n / b) * b; return 
 // ---------- Ablauf ----------
 function neu(zahl) {
   T.stop();
-  if (stufe === 1 && st !== "Z") { st = "Z"; stWahl.setze("Z"); }
-  if (stufe === 3 && !zahl) { st = T.wahl(["Z", "H"]); stWahl.setze(st); }
+  // „Runden auf“ (Zehner/Hunderter) gilt auf allen Stufen; die Stufe bestimmt nur die Zahlen
   n = zahl || R.zufallsZahl(st, stufe, n);
   const f = fuesse(); berg.leere(); berg.fuesse(f.u, f.o); berg.tippbar(modus === "dran");
   weiterKn.textContent = "Weiter";
