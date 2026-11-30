@@ -71,8 +71,9 @@ window.HINWEISE = {
     "Richtig: Das Ergebnis bleibt stehen, mit kleinem Häkchen. Noch nicht: Das Ergebnis wackelt und wird gelöscht, darunter ein Tipp.",
     "Nach einem strukturierten Päckchen erscheint „Was fällt dir auf?“. Mit **Satzmuster** zusätzlich ein Satzanfang." ] },
   { h: "Im Lehrkraftmenü", punkte: [
-    "**Stufe** 1: nur Zehner, Einer-Treppe und bunt gemischt. 2: Zehner oder Hunderter, alle Päckchenarten. 3: gemischte Päckchen mit (Z)/(H) und Sonderfällen.",
-    "**Päckchenart**: bunt gemischt, Einer-Treppe, Zehner-Treppe, Mitte, gleiches Ergebnis. **Anzahl** 4/6/8, **Ansicht** Paket/Einzeln.",
+    "**Runden auf** Zehner oder Hunderter gilt auf Stufe 1 und 2 und für alle Päckchenarten. Die Überschrift passt sich an.",
+    "**Stufe** 1: Zahlen weg von der Mitte. 2: alle Zahlen. 3: gemischte Päckchen mit (Z)/(H) und Sonderfällen (dann gelten „Runden auf“ und „Päckchenart“ nicht).",
+    "**Päckchenart**: bunt gemischt, Einer-Treppe, Zehner-Treppe, Mitte, gleiches Ergebnis. Die Einer-Treppe gehört zum Runden auf Zehner, die Zehner-Treppe zum Runden auf Hunderter: Wer eine Treppe wählt, stellt „Runden auf“ passend mit um (und umgekehrt). **Anzahl** 4/6/8, **Ansicht** Paket/Einzeln.",
     "**Nur aufdecken**: Antippen der Lücke zeigt das Ergebnis (ohne Ziffernfeld).",
     "**Druckansicht**: dasselbe Päckchen als Arbeitsblatt (DIN A4, schwarz-weiß) mit getrennter Lösungsseite." ] } ]
 };
@@ -100,12 +101,15 @@ T.kinderknoepfe(neuKn); neuKn.hidden = true;
 
 // ---------- Lehrkraftmenü ----------
 const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1" }, { wert: 2, text: "2" }, { wert: 3, text: "3 gemischt" }], 1, v => { stufe = v; neu(); }, "rt-stufe");
-const stWahl = T.gruppe("Runden auf (Stufe 2)", [{ wert: "Z", text: "Zehner" }, { wert: "H", text: "Hunderter" }], "Z", v => { stWahlW = v; neu(); }, "rt-st");
-const artWahl = T.gruppe("Päckchenart", [{ wert: "bunt", text: "bunt gemischt" }, { wert: "einer", text: "Einer-Treppe" }, { wert: "zehner", text: "Zehner-Treppe" }, { wert: "mitte", text: "Mitte" }, { wert: "gleich", text: "gleiches Ergebnis" }], "bunt", v => { art = v; neu(); }, "rt-art");
+const stWahl = T.gruppe("Runden auf", [{ wert: "Z", text: "Zehner" }, { wert: "H", text: "Hunderter" }], "Z", v => { stWahlW = v; passeTreppe(); neu(); }, "rt-st");
+const artWahl = T.gruppe("Päckchenart", [{ wert: "bunt", text: "bunt gemischt" }, { wert: "einer", text: "Einer-Treppe" }, { wert: "zehner", text: "Zehner-Treppe" }, { wert: "mitte", text: "Mitte" }, { wert: "gleich", text: "gleiches Ergebnis" }], "bunt", v => { art = v; passeRunden(); neu(); }, "rt-art");
 const anzWahl = T.gruppe("Anzahl", [{ wert: 4, text: "4" }, { wert: 6, text: "6" }, { wert: 8, text: "8" }], 6, v => { anzahl = v; neu(); }, "rt-anz");
 const ansWahl = T.gruppe("Ansicht", [{ wert: "paket", text: "Paket" }, { wert: "einzeln", text: "Einzeln" }], "paket", v => { ansicht = v; zeichne(); }, "rt-ans");
 const einWahl = T.gruppe("Eingabe", [{ wert: "feld", text: "Ziffernfeld" }, { wert: "auf", text: "Nur aufdecken" }], "feld", v => { eingabe = v; zeichne(); }, "rt-ein");
-stufe = stufenWahl.wert; stWahlW = stWahl.wert; art = artWahl.wert; anzahl = anzWahl.wert; ansicht = ansWahl.wert; eingabe = einWahl.wert;
+// Einer-Treppe gehört zu „Zehner“, Zehner-Treppe zu „Hunderter“: beide Wahlen bleiben stimmig
+function passeTreppe() { if (art === "einer" && stWahlW === "H") { art = "zehner"; artWahl.setze(art); } else if (art === "zehner" && stWahlW === "Z") { art = "einer"; artWahl.setze(art); } }
+function passeRunden() { const w = art === "einer" ? "Z" : art === "zehner" ? "H" : null; if (w && w !== stWahlW) { stWahlW = w; stWahl.setze(w); } }
+stufe = stufenWahl.wert; stWahlW = stWahl.wert; art = artWahl.wert; passeRunden(); anzahl = anzWahl.wert; ansicht = ansWahl.wert; eingabe = einWahl.wert;
 const unterKn = T.schalter("Prüfziffer unterstreichen", false, v => { unterstr = v; zeichne(); });
 T.kopf({ menue: true, titel: "Rechen-Tafel Runden", beschreibung: "Päckchen wie im Heft: runden, prüfen, entdecken.",
   onNeu: () => neu(), onLoesung: () => alleLoesen(), extra: [stufenWahl, stWahl, artWahl, anzWahl, ansWahl, einWahl], hilfen: [unterKn],
@@ -116,9 +120,7 @@ T.menue.steuer("Druckansicht", () => druckansicht());
 function lauf(n) { const s = Math.max(1, 5 - Math.floor(n / 2)); return Array.from({ length: n }, (_, i) => s + i).filter(k => k <= 9); }
 function baue() {
   let a = art, st = stWahlW;
-  if (stufe === 1) { st = "Z"; if (a !== "einer") a = "bunt"; }
   if (stufe === 3) a = "bunt";
-  if (a === "einer") st = "Z"; if (a === "zehner" || a === "gleich") st = "H";
   let z = [];
   if (a === "einer") { const b = T.zufall(1, 9) * 100 + T.zufall(1, 9) * 10; z = lauf(anzahl).map(k => b + k); }
   if (a === "zehner") { const h = T.zufall(1, 8) * 100, d = T.zufall(1, 9); z = lauf(anzahl).map(k => h + k * 10 + d); }
@@ -126,7 +128,7 @@ function baue() {
     if (st === "Z") { const s = T.zufall(10, 99 - anzahl); z = Array.from({ length: anzahl }, (_, i) => (s + i) * 10 + 5); }
     else { const s = T.zufall(0, 9 - Math.min(anzahl, 9)); z = Array.from({ length: Math.min(anzahl, 9) }, (_, i) => (s + i) * 100 + 50).filter(x => x >= 50); }
   }
-  if (a === "gleich") { const ziel = T.zufall(2, 9) * 100, g = R.grenzen(ziel, "H"), s = new Set();
+  if (a === "gleich") { const ziel = st === "Z" ? T.zufall(2, 98) * 10 : T.zufall(2, 9) * 100, g = R.grenzen(ziel, st), s = new Set();
     while (s.size < anzahl) s.add(T.zufall(g.von, g.bis)); z = [...s].sort((p, q) => p - q); z = T.mischen(z); }
   if (a === "bunt") { let v = 0;
     for (let i = 0; i < anzahl; i++) { const s = stufe === 3 ? T.wahl(["Z", "H"]) : st; const n = R.zufallsZahl(s, stufe === 1 ? 1 : stufe, v); v = n; z.push({ n, st: s }); } }
