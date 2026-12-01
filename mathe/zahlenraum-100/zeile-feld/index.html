@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Finde die Zahl: Zeile und Feld – Zahlenraum bis 100</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120101">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.zeilen{display:grid;grid-auto-rows:58px;gap:3px}
+.zeilen .knopf{min-height:58px;height:58px;font-size:22px;padding:0 10px;width:118px}
+.zeilen .knopf.an{background:var(--hellblau);border-color:var(--blaurand)}
+.zeilen .knopf.falsch{opacity:.45;text-decoration:line-through 2px}
+.ziel{font-size:52px;font-weight:700;line-height:1.15}
+.schritt{font-size:30px;font-weight:700;color:var(--soft);margin:8px 0 22px}
+.schritt b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+// Hinweise für den Knopf „?“
+window.HINWEISE = {
+ "titel": "Finde die Zahl: Zeile und Feld",
+ "teile": [
+  { "h": "Worum geht es?", "text": "Orientierung in der Hundertertafel in zwei Schritten: erst die Zeile (Zehner), dann das Feld (Einer). So lernen die Kinder, eine Zahl gezielt zu suchen statt zu zählen." },
+  { "h": "Finde die Zahl", "punkte": [
+    "Oben rechts steht die gesuchte Zahl, z. B. „Finde die 47.“",
+    "1. Die **Zeile** antippen (Knopf links oder ein Feld in der Zeile). Bei einem Fehler nennt der Satz den Zahlenbereich: „In dieser Zeile stehen die Zahlen 31 bis 40.“",
+    "2. Das **Feld** antippen. Danach steht da: „Die 47 steht in der 5. Zeile, im 7. Feld.“",
+    "**Neue Zahl** (unten rechts) stellt die nächste Aufgabe." ] },
+  { "h": "Erkunden", "punkte": [
+    "Einen Knopf **Zeile 1 … Zeile 10** antippen hebt die Zeile hervor („Zeile 5: 41 bis 50“). Ein Feld antippen zeigt die Zahl in der Stellenwerttafel." ] },
+  { "h": "Im Lehrkraftmenü", "punkte": [
+    "**Modus**: Finde die Zahl oder Erkunden.",
+    "**Zahlen verstecken**: In der Tafel stehen nur die Zahlen der ersten Spalte (1, 11, 21 …) und der gewählten Zeile. Das fordert mehr Orientierung.",
+    "Hilfen: **Stellenwerttafel**." ] }
+ ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script>window.TAFEL_PREFIX = "z100-";   // eigene Einstellungen für den Zahlenraum bis 100</script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120101"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script>
+const T = Tafel, S = T.buehne();
+let rf = 0, modus = "finden", zeile = null, ziel = 0, schritt = 1, versteckt = T.laden("zf-versteckt", false), swtAn = false;
+
+// ---------- Kinderansicht ----------
+const zeilenBox = T.blk(40, 150); const zeilenEl = T.el("div", "zeilen"); zeilenBox.appendChild(zeilenEl);
+const zeilenKn = [];
+for (let r = 0; r < 10; r++) { const b = T.knopf(`Zeile ${r + 1}`, () => zeileGetippt(r)); zeilenEl.appendChild(b); zeilenKn.push(b); }
+const q = T.quadrat(T.blk(170, 150), { zelle: 58, onTap: n => feldGetippt(n), zeige: n => !versteckt || T.pos(n).c === 0 || T.pos(n).r === zeile });
+const re = T.blk(830, 150, 730);
+const zielEl = T.el("div", "ziel"), schrittEl = T.el("div", "schritt"); re.append(zielEl, schrittEl);
+const swtBox = T.el("div"); re.appendChild(swtBox); const swt = T.stellenwerttafel(swtBox, { bis100: true }); swtBox.hidden = true;
+const satz = T.streifen(T.blk(830, 560, 730));
+const neuKn = T.knopf("Neue Zahl", () => neu(), "haupt"); neuKn.dataset.runde = "aus";
+T.kinderknoepfe(neuKn);
+
+// ---------- Lehrkraftmenü ----------
+const modusWahl = T.gruppe("Modus", [{ wert: "finden", text: "Finde die Zahl" }, { wert: "erkunden", text: "Erkunden" }], "finden", v => { modus = v; neu(); }, "zf-modus");
+modus = modusWahl.wert;
+const verstKn = T.schalter("Zahlen verstecken (nur 1. Spalte)", versteckt, v => { versteckt = v; T.merken("zf-versteckt", v); q.zeichne(); });
+T.kopf({ menue: true, titel: "Finde die Zahl: Zeile und Feld", beschreibung: "Erst die Zeile, dann das Feld.", satzmuster: false,
+  onNeu: () => neu(), onLoesung: () => loesung(), extra: [modusWahl, verstKn],
+  hilfen: [T.schalter("Stellenwerttafel", false, v => { swtAn = v; zeigeSwt(); })] });
+
+// ---------- Anzeige ----------
+// Stellenwerttafel nur, wenn sie eingeschaltet ist und schon eine Zahl gewählt wurde
+function zeigeSwt(n) { if (n != null) { swt.zeige(n); swtBox.dataset.n = n; } swtBox.hidden = !swtAn || !swtBox.dataset.n; }
+function texte() {
+  if (modus === "erkunden") { zielEl.textContent = "Die Hundertertafel"; schrittEl.textContent = "Tippe eine Zeile oder ein Feld an."; return; }
+  zielEl.innerHTML = `Finde die <span class="zahl">${T.zahlHTML(ziel)}</span>.`;
+  schrittEl.innerHTML = ["", "1. Welche <b>Zeile</b>?", "2. Welches <b>Feld</b>?", "Gefunden!"][schritt];
+}
+function markiereZeile(r) {
+  zeile = r; q.leere("zeile"); for (let c = 0; c < 10; c++) q.mark(T.num(0, r, c), "zeile");
+  zeilenKn.forEach((b, i) => b.classList.toggle("an", i === r)); q.zeichne();
+}
+const bereich = r => `${T.num(0, r, 0)} bis ${T.num(0, r, 9)}`;
+
+// ---------- Ablauf ----------
+function neu() {
+  T.stop(); rf = 0; zeile = null; schritt = 1; delete swtBox.dataset.n;
+  ziel = T.zufall(1, 100);
+  q.leere(); q.zeigeQuadrat(0);
+  zeilenKn.forEach(b => b.classList.remove("an", "falsch"));
+  neuKn.hidden = modus === "finden";
+  texte(); zeigeSwt(); T.melde(satz, "", "");
+}
+function zeileGetippt(r) {
+  if (modus === "erkunden") { markiereZeile(r); return T.melde(satz, "", `Zeile ${r + 1}: ${bereich(r)}`); }
+  if (schritt !== 1) return;
+  if (r !== T.pos(ziel).r) { rf++; zeilenKn[r].classList.add("falsch"); return T.melde(satz, "noch", `Noch nicht. In dieser Zeile stehen die Zahlen ${bereich(r)}.`); }
+  markiereZeile(r); schritt = 2; texte(); T.melde(satz, "", `Richtig, Zeile ${r + 1}: ${bereich(r)}. Jetzt das Feld.`);
+}
+function feldGetippt(n) {
+  const p = T.pos(n);
+  if (modus === "erkunden") {
+    q.leere("sel"); q.mark(n, "sel"); zeigeSwt(n);
+    return T.melde(satz, "", `Das ist die ${n}. Sie steht in der ${p.r + 1}. Zeile, im ${p.c + 1}. Feld.`);
+  }
+  if (schritt === 1) return zeileGetippt(p.r);
+  if (schritt !== 2) return;
+  if (p.r !== zeile) return T.melde(satz, "noch", "Bleib in deiner Zeile.");
+  if (n !== ziel) { rf++; return T.melde(satz, "noch", `Noch nicht. Das ist die ${n}.`); }
+  gefunden(true);
+}
+function gefunden(selbst) {
+  const p = T.pos(ziel);
+  if (zeile !== p.r) markiereZeile(p.r);
+  q.mark(ziel, "sel"); zeigeSwt(ziel); schritt = 3; texte(); neuKn.hidden = false;
+  T.melde(satz, selbst ? "ok" : "grau", [selbst ? T.lob() : "So geht es:", `Die ${ziel} steht in der ${p.r + 1}. Zeile, im ${p.c + 1}. Feld.`]);
+  if (selbst) T.fertig(rf === 0);
+}
+function loesung() { if (modus === "finden" && schritt < 3) gefunden(false); }
+
+// Übungsrunde: „Finde die Zahl“ – Zeile, dann Feld (★ mit allen Zahlen, ★★/★★★ nur erste Spalte sichtbar)
+if (!T.runde({ id: "zeile-feld", neu: s => { modus = "finden"; versteckt = s > 1; neu(); return "zf-" + ziel; } })) neu();
+</script>
+</body>
+</html>

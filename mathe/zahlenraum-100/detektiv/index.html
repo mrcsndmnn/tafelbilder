@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Zahlendetektiv – Zahlenraum bis 100</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120101">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.auftrag{font-size:30px;font-weight:700;margin:0 0 14px}
+.hkarte{display:flex;align-items:center;gap:18px;min-height:84px;padding:10px 22px;margin-bottom:12px;border:4px solid var(--ink);border-radius:16px;
+  background:#fff;font-size:32px;font-weight:700}
+.hkarte .nr{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;font-size:26px;flex:none}
+.hkarte.zu{background:#f1f4f2;border-style:dashed;color:#8d9892}
+.hkarte.zu .nr{background:#8d9892}
+.rolle{font-size:24px;color:var(--soft);margin:4px 0 12px}
+.zeile{display:flex;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+// Hinweise für den Knopf „?“ (Abschnitt „Knöpfe oben“ wird automatisch ergänzt)
+window.HINWEISE = {
+ "titel": "Zahlendetektiv",
+ "teile": [
+  {
+   "h": "Worum geht es?",
+   "text": "Eine Geheimzahl über Hinweise finden und dabei Ort in der Hundertertafel und Stellenwert verbinden."
+  },
+  {
+   "h": "Rätsel lösen",
+   "punkte": [
+    "Hinweis 1 ist offen. **Nächster Hinweis** (unten rechts) deckt den nächsten auf.",
+    "Die Vermutung in der Tafel antippen. Falsche Tipps werden durchgestrichen.",
+    "Gelöst: „Ich bin die 36. Ich wohne in der 4. Zeile, in der 6. Spalte.“"
+   ]
+  },
+  {
+   "h": "Hinweise",
+   "punkte": [
+    "**Ort**: obere oder untere Hälfte der Tafel, dann Zeile und Spalte.",
+    "**Stellen**: kleiner oder größer als 50, dann Zehner- und Einerstelle (bei einstelligen Zahlen: „Ich habe keine Zehnerstelle.“)."
+   ]
+  },
+  {
+   "h": "Rätsel bauen (Partnerarbeit)",
+   "punkte": [
+    "Das Antwortkind tippt seine Geheimzahl an und liest die Hinweise vor.",
+    "**Verstecken** startet das Rätsel für das Fragekind, ohne die Zahl zu verraten."
+   ]
+  }
+ ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script>window.TAFEL_PREFIX = "z100-";   // eigene Einstellungen für den Zahlenraum bis 100</script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120101"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script>
+const T = Tafel, S = T.buehne();
+let rf = 0, modus = "loesen", art = "ort", geheim = 0, offen = 1, geloest = false, gewaehlt = null;
+
+// ---------- Aufbau ----------
+const modusWahl = T.gruppe("", [{ wert: "loesen", text: "Rätsel lösen" }, { wert: "bauen", text: "Rätsel bauen" }], "loesen", v => { modus = v; neu(); });
+const artWahl = T.gruppe("Hinweise", [{ wert: "ort", text: "Ort" }, { wert: "stellen", text: "Stellen" }], "ort", v => { art = v; zeigeKarten(); }, "detektiv-art");
+art = artWahl.wert;
+T.leiste(modusWahl, artWahl, T.knopf("Neues Rätsel", () => { modusWahl.setze("loesen"); modus = "loesen"; neu(); }));
+
+const lepo = { setze() {}, blink() {} };   // Zahlenraum bis 100: nur ein Quadrat, keine Leporello-Leiste
+const q = T.quadrat(T.blk(44, 186), { zelle: 56, onTap: n => tippe(n) });
+const re = T.blk(700, 186, 860);
+const satzBox = T.blk(700, 640, 860), satz = T.streifen(satzBox);
+const hinweisKn = T.knopf("Nächster Hinweis", () => { offen = Math.min(3, offen + 1); zeigeKarten(); }, "haupt");
+T.kinderknoepfe(hinweisKn);
+T.kopf({ titel: "Zahlendetektiv", onNeu: () => { modusWahl.setze("loesen"); modus = "loesen"; neu(); } });
+
+// ---------- Hinweise ----------
+function hinweise(n) {
+  const p = T.pos(n), s = T.stellen(n);
+  // Zahlenraum bis 100: erst ein grober Hinweis, dann zwei genaue
+  if (art === "ort") return [`Ich wohne in der ${p.r < 5 ? "oberen" : "unteren"} Hälfte der Tafel.`, `Ich bin in der ${p.r + 1}. Zeile.`, `Ich bin in der ${p.c + 1}. Spalte.`];
+  return [n === 50 ? "Ich bin nicht kleiner als 50." : `Ich bin ${n < 50 ? "kleiner" : "größer"} als 50.`,
+          s.H ? `Ich habe auch eine Hunderterstelle. Meine Zehnerstelle ist ${s.Z}.` : s.Z ? `Meine Zehnerstelle ist ${s.Z}.` : "Ich habe keine Zehnerstelle.",
+          `Meine Einerstelle ist ${s.E}.`];
+}
+function zeigeKarten() {
+  re.innerHTML = "";
+  if (modus === "loesen") {
+    re.appendChild(T.el("p", "auftrag", "Wer bin ich? Tippe die Geheimzahl an."));
+    hinweise(geheim).forEach((h, i) => {
+      const auf = i < offen || geloest;
+      if (auf) re.appendChild(T.el("div", "hkarte", `<span class="nr">${i + 1}</span>${h}`));   // nur aufgedeckte Hinweise (R8)
+    });
+    hinweisKn.hidden = false; hinweisKn.disabled = offen >= 3 || geloest;
+  } else {
+    hinweisKn.hidden = true;
+    re.appendChild(T.el("p", "auftrag", gewaehlt ? "Lies vor:" : "Tippe deine Geheimzahl an."));
+    re.appendChild(T.el("p", "rolle hilfe", "Antwortkind: Lies die Hinweise vor. Fragekind: Rate die Zahl."));
+    if (gewaehlt) {
+      re.appendChild(T.el("div", "hkarte", `<span class="nr">★</span>Ich bin eine Geheimzahl.`));
+      hinweise(gewaehlt).forEach((h, i) => re.appendChild(T.el("div", "hkarte", `<span class="nr">${i + 1}</span>${h}`)));
+    }
+    const z = T.el("div", "zeile"); re.appendChild(z);
+    const b = T.knopf("Verstecken", () => verstecken(), "haupt"); b.disabled = !gewaehlt; z.appendChild(b);
+  }
+  satzBox.style.top = 186 + re.offsetHeight + 18 + "px";
+}
+
+// ---------- Ablauf ----------
+function neu(zahl) {
+  geheim = zahl || T.wahl(Array.from({ length: 99 }, (_, i) => i + 1).filter(x => x !== 50)); offen = 1; geloest = false; gewaehlt = null;
+  q.leere(); q.zeigeQuadrat(0); lepo.setze(0);
+  zeigeKarten(); T.melde(satz, "", modus === "loesen" ? "Tippe deine Vermutung an." : "");
+}
+function verstecken() { const z = gewaehlt; modusWahl.setze("loesen"); modus = "loesen"; neu(z); }
+function tippe(n) {
+  if (modus === "bauen") {
+    if (gewaehlt) q.mark(gewaehlt, "sel", false);
+    gewaehlt = n; q.mark(n, "sel"); zeigeKarten(); T.melde(satz, "", "");
+    return;
+  }
+  if (geloest || q.hat(n, "falsch")) return;
+  if (n === geheim) {
+    geloest = true; q.mark(n, "sel"); zeigeKarten();
+    T.melde(satz, "ok", [T.lob(), `Ich bin die ${n}. Ich wohne in der ${T.pos(n).r + 1}. Zeile, in der ${T.pos(n).c + 1}. Spalte.`]);
+    T.fertig(rf === 0);
+  } else {
+    q.mark(n, "falsch"); rf++;
+    T.melde(satz, "noch", offen < 3 ? "Noch nicht. Nimm den nächsten Hinweis dazu." : T.NOCH);
+  }
+}
+// Übungsrunde: ein Rätsel lösen (★ Hinweise zum Ort, ★★/★★★ zu den Stellen)
+if (!T.runde({ id: "detektiv", neu: s => { modus = "loesen"; art = s === 1 ? "ort" : "stellen"; rf = 0; neu(); return "zd-" + geheim; } })) neu();
+</script>
+</body>
+</html>

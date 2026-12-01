@@ -107,8 +107,10 @@
   T.mischen = l => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   T.lob = () => T.wahl(["Super!", "Genau!", "Klasse!"]);
   T.NOCH = "Noch nicht. Schau noch einmal genau.";
-  T.laden = (k, std) => { try { const v = localStorage.getItem("z1000-" + k); return v === null ? std : JSON.parse(v); } catch (e) { return std; } };
-  T.merken = (k, v) => { try { localStorage.setItem("z1000-" + k, JSON.stringify(v)); } catch (e) {} };
+  // Eigener Speicher-Vorsatz je Thema (Zahlenraum bis 100 setzt window.TAFEL_PREFIX = "z100-")
+  const PRE = window.TAFEL_PREFIX || "z1000-";
+  T.laden = (k, std) => { try { const v = localStorage.getItem(PRE + k); return v === null ? std : JSON.parse(v); } catch (e) { return std; } };
+  T.merken = (k, v) => { try { localStorage.setItem(PRE + k, JSON.stringify(v)); } catch (e) {} };
 
   // Animationen: abschaltbar (prefers-reduced-motion), werden beim Verlassen abgebrochen
   T.bewegt = !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -297,12 +299,14 @@
   };
 
   // ---------------- Stellenwerttafel ----------------
-  T.stellenwerttafel = box => {
+  // opt.bis100: Spalte H nur, wenn die Zahl (oder die vorige) 100 ist
+  T.stellenwerttafel = (box, opt = {}) => {
     const t = T.el("table", "swt"); box.appendChild(t);
     return {
       zeige(n, vorher) {
         const mitT = n >= 1000 || (vorher != null && vorher >= 1000);
-        const sp = (mitT ? ["T"] : []).concat(["H", "Z", "E"]);
+        const mitH = !opt.bis100 || n >= 100 || (vorher != null && vorher >= 100);
+        const sp = (mitT ? ["T"] : []).concat(mitH ? ["H"] : [], ["Z", "E"]);
         const s = T.stellen(n), sv = vorher != null ? T.stellen(vorher) : null;
         t.innerHTML = "<tr>" + sp.map(p => `<th class="${p.toLowerCase()}">${p}</th>`).join("") + "</tr><tr>" +
           sp.map(p => `<td class="${p.toLowerCase()}${sv && (sv[p] || "0") !== (s[p] || "0") ? " neu" : ""}">${s[p]}</td>`).join("") + "</tr>";

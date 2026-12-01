@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Geheimschrift legen – Zahlenraum bis 100</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120101">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.auftrag{position:absolute;left:40px;top:176px;width:500px;display:flex;flex-direction:column;gap:12px}
+.auftrag .t{font-size:30px;font-weight:700;color:var(--soft)}
+.auftrag .gross{font-size:110px;font-weight:700;line-height:1}
+.auftrag .bed{font-size:30px;font-weight:700;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;line-height:1.3}
+.tasten{position:absolute;left:40px;top:430px;width:500px;display:flex;flex-direction:column;gap:12px}
+.taste{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700}
+.taste .sym{width:64px;display:grid;place-items:center}
+.taste .name{flex:1}
+.taste .knopf{width:76px;padding:0;font-size:34px}
+.aktion .aktion{display:flex;gap:12px}
+.aktion{display:flex;gap:12px}
+/* Legefeld in drei Spalten */
+.legefeld{position:absolute;left:570px;top:176px;width:990px;height:456px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.spalte{border:4px solid var(--ink);border-radius:22px;background:#fbfcfb;display:flex;flex-direction:column;overflow:hidden}
+.spalte .kz{display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:24px;font-weight:700;height:52px;flex:none}
+.spalte.h .kz{background:var(--H)} .spalte.z .kz{background:var(--Z)} .spalte.e .kz{background:var(--E)}
+.spalte .inhalt{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-end;align-items:flex-end;gap:8px 6px;padding:10px;justify-content:center}
+.spalte.z .inhalt{gap:10px 5px}
+.spalte.e .inhalt{gap:5px}
+.spalte .zahl-unten{height:52px;flex:none;display:grid;place-items:center;font-size:34px;font-weight:700;border-top:3px solid #e3e7e4}
+.spalte .zahl-unten.viel{background:var(--hellgelb)}
+.spalte .buendel{padding:0 10px 10px;display:flex;justify-content:center}
+.spalte .buendel .knopf{font-size:19px;min-height:56px;padding:0 10px;white-space:normal;line-height:1.15}
+button.gs{cursor:pointer;touch-action:manipulation}
+button.gs:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
+.legefeld{--s:10px;grid-template-columns:1fr 1fr}
+.gs.neu{animation:neu .6s ease-out}
+@keyframes neu{0%{transform:scale(1.8);opacity:.3}100%{transform:none;opacity:1}}
+.taste .sym{--s:6px;--bw:1.5px}
+.satz{position:absolute;left:40px;top:716px;width:990px}
+.satz .streifen{font-size:27px}
+@media (prefers-reduced-motion: reduce){.gs.neu{animation:none}}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ "titel": "Geheimschrift legen",
+ "farben": "**Farben** färbt das Material: Zehner rot, Einer blau.",
+ "teile": [
+  {
+   "h": "Worum geht es?",
+   "text": "Zahlen bis 100 in Geheimschrift legen – wie mit dem Dienes-Material: Ein Einer ist ein Kästchen, ein Zehner sind 10 Kästchen übereinander. Von jeder Sorte liegen höchstens 9. Bündeln und Entbündeln gibt es nur im Experten-Modus."
+  },
+  {
+   "h": "So geht es",
+   "punkte": [
+    "Oben links steht die Zahl. Ein Kind legt sie mit den Knöpfen **+** (dazulegen) und **−** (wegnehmen). Ein Zeichen im Legefeld antippen nimmt es auch weg.",
+    "**Prüfen** sagt, ob es stimmt – oder an welcher Stelle noch etwas fehlt.",
+    "**Satzmuster**: Unter jeder Spalte steht die Anzahl, dazu das Satzmuster im Streifen."
+   ]
+  },
+  {
+   "h": "Stufen",
+   "punkte": [
+    "● Kleine Ziffern (1 bis 5), keine Null.",
+    "●● Alle Zahlen bis 99, auch mit Null (z. B. 60).",
+    "●●● Nachbarzahlen: „Lege die Zahl, die 10 mehr ist als 43.“ Es gibt dabei keinen Übergang.",
+    "●●● mit Experten-Modus: „Lege 43 mit genau 13 Einern“."
+   ]
+  },
+  {
+   "h": "Experten-Modus",
+   "punkte": [
+    "Erst einschalten, wenn Bündeln und Entbündeln im Unterricht behandelt wurden.",
+    "Ab 10 Einern erscheint **Bündeln** (10 Einer → 1 Zehner). **Entbündeln**: 1 Zehner wird zu 10 Einern."
+   ]
+  }
+ ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script>window.TAFEL_PREFIX = "z100-";   // eigene Einstellungen für den Zahlenraum bis 100</script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120101"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script>
+const T = Tafel, S = T.buehne();
+const NAME = { h: ["Hunderter", "Hunderter", "Hunderter"], z: ["Zehner", "Zehner", "Zehner"], e: ["Einer", "Einer", "Einer"] };
+let stufe = 1, experte = T.laden("gs-experte", false), auf = null, liegt = { h: 0, z: 0, e: 0 }, geloest = false, letztNeu = null, vorher = [];
+
+const sWahl = T.stufen(v => { stufe = v; neu(); }, "gs-legen-stufe"); stufe = sWahl.wert;
+T.kopf({ titel: "Geheimschrift legen", onNeu: () => neu(), onHilfen: () => zeichne() });
+const eKn = T.schalter("Experten-Modus", experte, v => { experte = v; T.merken("gs-experte", v); neu(); });
+T.leiste(sWahl, eKn);
+const plusKn = {};
+
+const aufBox = T.blk(40, 176, 500, 0, "auftrag"); aufBox.setAttribute("aria-live", "polite");
+const tasten = T.blk(40, 430, 500, 0, "tasten");
+["h", "z", "e"].forEach(a => {
+  const z = T.el("div", "taste", `<span class="sym"><i class="gs gs-${a}"></i></span><span class="name">${NAME[a][2]}</span>`);
+  const minus = T.knopf("−", () => aendere(a, -1)), plus = T.knopf("+", () => aendere(a, 1), "haupt");
+  minus.setAttribute("aria-label", NAME[a][0] + " wegnehmen"); plus.setAttribute("aria-label", NAME[a][0] + " dazulegen");
+  plusKn[a] = plus; z.append(minus, plus); tasten.appendChild(z);
+});
+const akt = T.el("div", "aktion");
+const pruefKn = T.knopf("Prüfen", () => pruefen(), "haupt"), naechsteKn = T.knopf("Nächste Zahl →", () => neu());
+const wegKn = T.knopf("Alles wegnehmen", () => { liegt = { h: 0, z: 0, e: 0 }; geloest = false; zeichne(); });
+naechsteKn.dataset.runde = "aus";
+T.menue.aufgabe(wegKn);
+let fehlversuche = 0;
+
+const feld = T.blk(570, 176, 990, 456, "legefeld");
+T.kinderknoepfe(pruefKn, naechsteKn);
+const spalten = {};
+["h", "z", "e"].forEach(a => {
+  const sp = T.el("div", "spalte " + a, `<div class="kz"><span>${NAME[a][2]}</span></div><div class="inhalt" aria-live="polite"></div><div class="buendel"></div><div class="zahl-unten hilfe"></div>`);
+  feld.appendChild(sp); spalten[a] = sp;
+});
+// Zahlenraum bis 100: nur Zehner und Einer
+spalten.h.remove(); tasten.firstChild.remove();
+const satz = T.streifen(T.blk(40, 716, 990, 0, "satz"));
+const melde = (art, text) => { satz.className = "streifen" + (art ? " " + art : ""); satz.innerHTML = Array.isArray(text) ? text.map(t => `<p>${t}</p>`).join("") : text; };
+
+// ---------- Aufgaben ----------
+function neueAufgabe() {
+  for (let v = 0; v < 500; v++) {
+    const h = 0; let z, e;
+    if (stufe === 1) { z = T.zufall(1, 5); e = T.zufall(1, 5); }
+    else { z = T.zufall(1, 9); e = T.zufall(0, 9); if (stufe === 2 && Math.random() < .25) e = 0; }
+    const wert = z * 10 + e;
+    if (vorher.includes(wert)) continue;
+    let bed = null;
+    if (stufe === 3 && !experte) {
+      // Nachbarzahl ohne Übergang: 1 oder 10 mehr/weniger
+      const st = T.wahl(["z", "e"]), mehr = Math.random() < .5, schritt = { z: 10, e: 1 }[st];
+      const d = { h, z, e }; if (mehr ? d[st] === (st === "z" ? 1 : 0) : d[st] === 9) continue;
+      const basis = mehr ? wert - schritt : wert + schritt;
+      if (vorher.includes(basis)) continue;
+      vorher.push(wert); if (vorher.length > 10) vorher.shift();
+      return { wert, h, z, e, bed: null, frage: `Lege die Zahl, die <b>${schritt} ${mehr ? "mehr" : "weniger"}</b> ist als`, basis };
+    }
+    if (stufe === 3) {
+      const art = "genauE";
+      if (z < 1 || e > 8) continue; bed = { art, text: `mit genau ${e + 10} Einern`, ziel: { h, z: z - 1, e: e + 10 } };
+    }
+    vorher.push(wert); if (vorher.length > 10) vorher.shift();
+    return { wert, h, z, e, bed };
+  }
+}
+function neu() {
+  T.stop(); auf = neueAufgabe(); liegt = { h: 0, z: 0, e: 0 }; geloest = false; letztNeu = null;
+  aufBox.innerHTML = auf.frage ? `<div class="t">${auf.frage}</div><div class="gross zahl">${T.zahlHTML(auf.basis)}</div>`
+    : `<div class="t">Lege die Zahl:</div><div class="gross zahl">${T.zahlHTML(auf.wert)}</div>` + (auf.bed ? `<div class="bed">… ${auf.bed.text}!</div>` : "");
+  zeichne();
+  melde("muster hilfe", "Ich lege … Zehner und … Einer.");
+}
+
+// ---------- Legen ----------
+function aendere(a, d, still) {
+  if (geloest && !still) geloest = false;
+  liegt[a] = Math.max(0, Math.min(experte ? 30 : 9, liegt[a] + d));
+  letztNeu = d > 0 ? a : null; zeichne();
+}
+function zeichne() {
+  ["h", "z", "e"].forEach(a => {
+    const sp = spalten[a], inh = sp.querySelector(".inhalt"), n = liegt[a];
+    inh.innerHTML = "";
+    for (let i = 0; i < n; i++) {
+      const b = T.el("button", "gs gs-" + a + (letztNeu === a && i === n - 1 ? " neu" : "")); b.type = "button";
+      b.setAttribute("aria-label", NAME[a][0] + " wegnehmen"); b.addEventListener("click", () => aendere(a, -1)); inh.appendChild(b);
+    }
+    const u = sp.querySelector(".zahl-unten"); u.textContent = n + " " + (n === 1 ? NAME[a][0] : NAME[a][1]); u.classList.toggle("viel", n > 9);
+    // Bündeln (ab 10 gleichen Zeichen) und Entbündeln
+    const bu = sp.querySelector(".buendel"); bu.innerHTML = "";
+    plusKn[a].disabled = n >= (experte ? 30 : 9);
+    if (!experte) return;
+    if (a === "e" && n >= 10) bu.appendChild(T.knopf(`Bündeln: 10 ${NAME[a][1]} → 1 ${a === "e" ? "Zehner" : "Hunderter"}`, () => buendeln(a)));
+    else if (a === "z" && n >= 1) bu.appendChild(T.knopf(`Entbündeln: 1 ${NAME[a][0]} → 10 ${a === "h" ? "Zehner" : "Einer"}`, () => entbuendeln(a)));
+  });
+  feld.style.setProperty("--s", groesse() + "px");
+  feld.setAttribute("aria-label", `Gelegt: ${liegt.z} Zehner, ${liegt.e} Einer`);
+}
+// Kästchengröße: alle Spalten gleich groß, damit Einer, Zehner und Hunderter zusammenpassen
+function groesse() {
+  const box = spalten.z.querySelector(".inhalt"), B = box.clientWidth - 20, H = box.clientHeight - 20;
+  const passt = (s, w, h, g, n) => { const proReihe = Math.max(1, Math.floor((B + g) / (w * s + g))); return Math.ceil(n / proReihe) * (h * s + g) - g <= H; };
+  for (let s = 16; s > 3; s -= .5) {
+    if (passt(s, 1.5, 10, 10, Math.max(9, liegt.z)) && passt(s, 1.4, 1.4, 5, Math.max(9, liegt.e))) return s;
+  }
+  return 3;
+}
+const hoeher = { e: "z", z: "h" }, tiefer = { h: "z", z: "e" };
+function buendeln(a) {
+  if (liegt[a] < 10) return;
+  liegt[a] -= 10; liegt[hoeher[a]]++; letztNeu = hoeher[a]; zeichne();
+  melde("", a === "e" ? "10 Einer sind 1 Zehner." : "10 Zehner sind 1 Hunderter.");
+}
+function entbuendeln(a) {
+  if (liegt[a] < 1 || liegt[tiefer[a]] > 20) return;
+  liegt[a]--; liegt[tiefer[a]] += 10; letztNeu = tiefer[a]; zeichne();
+  melde("", a === "h" ? "1 Hunderter sind 10 Zehner." : "1 Zehner sind 10 Einer.");
+}
+
+// ---------- Prüfen ----------
+function pruefen() {
+  const wert = liegt.h * 100 + liegt.z * 10 + liegt.e;
+  const satzGelegt = `Ich habe ${liegt.z} Zehner und ${liegt.e} Einer gelegt.`;
+  if (auf.bed) {
+    const z = auf.bed.ziel, passt = liegt.h === z.h && liegt.z === z.z && liegt.e === z.e;
+    if (passt) { geloest = true; Runde.fertig({ ohneFehler: fehlversuche === 0 }); melde("ok", [satzGelegt, `Das ist ${auf.wert} – ${auf.bed.text}. ${T.lob()}`]); return; }
+    if (wert === auf.wert) { fehlversuche++, melde("noch", [`Die Zahl ${auf.wert} stimmt! Aber es soll ${auf.bed.text} sein.`, "Tipp: Entbündle einen Zehner."]); return; }
+    fehlversuche++, melde("noch", [satzGelegt, `Das ist ${wert}. Gesucht ist ${auf.wert} – ${auf.bed.text}.`]); return;
+  }
+  if (wert === auf.wert && liegt.z < 10 && liegt.e < 10) {
+    geloest = true; Runde.fertig({ ohneFehler: fehlversuche === 0 }); melde("ok", [satzGelegt, `Das ist ${auf.wert}.` + (auf.frage ? ` ${auf.wert} ist ${auf.frage.replace(/.*<b>(.*)<\/b>.*/, "$1")} als ${auf.basis}.` : "") + ` ${T.lob()}`]); return;
+  }
+  if (wert === auf.wert) { fehlversuche++, melde("noch", [`Die Zahl ${auf.wert} stimmt!`, `Aber es liegen 10 oder mehr gleiche Zeichen da. Bündle sie.`]); return; }
+  // Rückmeldung zur ersten falschen Stelle
+  const soll = { h: auf.h, z: auf.z, e: auf.e };
+  const a = ["z", "e"].find(x => liegt[x] !== soll[x]);
+  const zuViel = liegt[a] > soll[a], d = Math.abs(liegt[a] - soll[a]);
+  fehlversuche++, melde("noch", [`Noch nicht. Schau bei den ${NAME[a][2]}n:`,
+    `Es ${zuViel ? (d === 1 ? "ist 1 " + NAME[a][0] + " zu viel" : "sind " + d + " " + NAME[a][1] + " zu viel") : (d === 1 ? "fehlt 1 " + NAME[a][0] : "fehlen " + d + " " + NAME[a][1])}.`]);
+}
+// Übungsrunde: eine Zahl legen, „Prüfen“ meldet das Ergebnis
+if (Runde.aktiv) Runde.verbinde({ id: "geheimschrift-legen", oben: 160,
+  neueAufgabe(n) { stufe = n; neu(); fehlversuche = 0; Runde.gestartet(`gg-${stufe}-${auf.wert}${auf.basis ? "-" + auf.basis : ""}`); },
+  hilfe(an) { T.S.classList.toggle("hilfen-aus", !an); zeichne(); } });
+else neu();
+</script>
+</body>
+</html>

@@ -13,6 +13,10 @@ Die Seiten sollen nicht in Suchmaschinen erscheinen. Jede neue HTML-Seite bekomm
 
 Für alle Tafelbilder gelten die Regeln in [GESTALTUNG.md](GESTALTUNG.md): eine Aufgabe, ein Blickpunkt, höchstens zwei Kinderknöpfe, Einstellungen im Lehrkraftmenü (Zahnrad).
 
+## Zahlenraum bis 100 und bis 1000
+
+Die Tafelbilder in `mathe/zahlenraum-100/` (Hundertertafel, SEP 3) nutzen dieselben Bausteine wie die zum Zahlenraum bis 1000 (`mathe/zahlenraum-1000/gemeinsam/tafel.js` und `tafel.css`). Damit sich die Einstellungen beider Themen nicht vermischen, setzt jede Seite im Zahlenraum bis 100 vor `tafel.js` die Zeile `window.TAFEL_PREFIX = "z100-";`.
+
 ## Aufgaben-Pakete (iPad)
 
 Bauauftrag: [auftraege/aufgaben-pakete.md](auftraege/aufgaben-pakete.md).

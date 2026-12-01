@@ -10,6 +10,10 @@
    "titel": "Runden"
   },
   {
+   "pfad": "mathe/zahlenraum-100",
+   "titel": "Zahlenraum bis 100"
+  },
+  {
    "pfad": "mathe/zahlenraum-1000",
    "titel": "Zahlenraum bis 1000"
   },

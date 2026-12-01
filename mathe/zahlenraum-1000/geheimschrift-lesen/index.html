@@ -6,7 +6,7 @@
 <!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
 <meta name="robots" content="noindex, nofollow">
 <title>Geheimschrift lesen – Zahlenraum bis 1000</title>
-<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026112802">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120101">
 <link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
@@ -32,7 +32,7 @@ table.anz{border-collapse:separate;border-spacing:8px 0}
 .gross .gl{color:var(--soft);margin-right:20px}
 .aktionen{position:absolute;left:40px;top:822px;display:flex;gap:16px;align-items:center}
 .aktionen .zaehler{font-size:24px;color:var(--soft);font-weight:700;margin-left:10px}
-.satz{position:absolute;left:40px;top:712px;width:1520px}
+.satz{position:absolute;left:40px;top:712px;width:990px}
 .satz .streifen{font-size:27px}
 .legende{position:absolute;right:40px;top:104px;display:flex;gap:22px;align-items:center;font-size:22px;font-weight:700;color:var(--soft)}
 .legende span{display:flex;align-items:center;gap:8px}
@@ -63,7 +63,7 @@ window.HINWEISE = {
 };
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
-<script src="../gemeinsam/tafel.js?v=2026112802"></script>
+<script src="../gemeinsam/tafel.js?v=2026120101"></script>
 <script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
 <script>
 const T = Tafel, S = T.buehne();
@@ -85,7 +85,7 @@ const zaehler = T.el("span", "zaehler"); akt.append(zaehler); akt.style.left = "
 T.kinderknoepfe(loesKn, weiterKn);
 [weiterKn, nochKn, zaehler].forEach(x => x.dataset.runde = "aus");
 T.menue.aufgabe(nochKn);
-const satz = T.streifen(T.blk(40, 712, 1520, 0, "satz"));
+const satz = T.streifen(T.blk(40, 712, 990, 0, "satz"));
 const melde = (art, text) => { satz.className = "streifen" + (art ? " " + art : ""); satz.innerHTML = Array.isArray(text) ? text.map(t => `<p>${t}</p>`).join("") : text; };
 
 // ---------- Aufgaben ----------

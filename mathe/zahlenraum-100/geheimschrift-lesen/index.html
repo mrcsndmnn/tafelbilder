@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Geheimschrift lesen – Zahlenraum bis 100</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120101">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.gsfeld{position:absolute;left:40px;top:176px;width:1520px;height:330px;background:#fff;overflow:hidden}
+.gsfeld.blitz{box-shadow:none}
+.reihe{position:absolute;inset:0;display:flex;align-items:flex-end;align-content:center;justify-content:center;gap:16px 46px;padding:12px 30px;flex-wrap:wrap}
+.gruppe-gs{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.gruppe-gs.h{gap:10px}
+.gruppe-gs .fuenf{display:flex;gap:10px;align-items:flex-end}
+.gruppe-gs .fuenf+.fuenf{margin-left:18px}
+.zu{position:absolute;inset:0;display:grid;place-items:center;font-size:150px;font-weight:700;color:#cfd6d1}
+.gsfeld{--s:18px}
+.streu .gs{position:absolute}
+/* Lösung */
+.loesung{position:absolute;left:40px;top:520px;width:1520px;height:180px;display:flex;align-items:center;justify-content:center;gap:60px}
+table.anz{border-collapse:separate;border-spacing:8px 0}
+.anz th{width:150px;height:52px;color:#fff;font-size:26px;border-radius:12px 12px 0 0}
+.anz th.h{background:var(--H)} .anz th.z{background:var(--Z)} .anz th.e{background:var(--E)}
+.anz td{height:92px;text-align:center;font-size:60px;font-weight:700;border:3px solid #cfd6d1;border-top:none;border-radius:0 0 12px 12px;background:#fff}
+.anz td.leer{color:#cfd6d1}
+.anz td.viel{background:var(--hellgelb)}
+.gross{font-size:120px;font-weight:700;line-height:1}
+.gross .gl{color:var(--soft);margin-right:20px}
+.aktionen{position:absolute;left:40px;top:822px;display:flex;gap:16px;align-items:center}
+.aktionen .zaehler{font-size:24px;color:var(--soft);font-weight:700;margin-left:10px}
+.satz{position:absolute;left:40px;top:712px;width:990px}
+.satz .streifen{font-size:27px}
+.legende{position:absolute;right:40px;top:104px;display:flex;gap:22px;align-items:center;font-size:22px;font-weight:700;color:var(--soft)}
+.legende span{display:flex;align-items:center;gap:8px}
+.legende{--s:5.5px;--bw:1.2px;align-items:flex-end}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ "titel": "Geheimschrift lesen",
+ "farben": "**Farben** färbt das Material: Zehner rot, Einer blau.",
+ "teile": [
+  {
+   "h": "Worum geht es?",
+   "text": "Die Geheimschrift ist die gezeichnete Form des Dienes-Materials: Ein Einer ist ein Kästchen, ein Zehner sind 10 Kästchen übereinander. Die Kinder lesen, welche Zahl bis 100 dort „geheim“ geschrieben steht."
+  },
+  {
+   "h": "So geht es",
+   "punkte": [
+    "Die Kinder zählen Zehner und Einer und nennen die Zahl im Satz: „Das sind 4 Zehner und 3 Einer. Das ist 43.“",
+    "**Lösung** zeigt die Anzahl in der Stellenwerttafel und die Zahl.",
+    "**Blitz**: Die Geheimschrift ist nur 3 Sekunden zu sehen (Fünfer-Gruppen helfen).",
+    "**Nächste Zahl** – eine Runde hat 10 Zahlen.",
+    "**Satzmuster**: Fünfer-Gruppen bei Zehnern und Einern und das Satzmuster im Streifen."
+   ]
+  },
+  {
+   "h": "Stufen",
+   "punkte": [
+    "● Geordnet: erst Zehner, dann Einer. Keine Null.",
+    "●● Geordnet, auch mit Null (z. B. 40 – keine Einer!).",
+    "●●● Durcheinander: Die Zeichen liegen verstreut im Feld, auch einstellige Zahlen."
+   ]
+  },
+  {
+   "h": "Experten-Modus",
+   "text": "Mit **Experten-Modus** kommen in Stufe ●●● auch mehr als 9 Einer vor. Dann muss gebündelt werden (13 Einer = 1 Zehner und 3 Einer). Erst einschalten, wenn das Bündeln im Unterricht behandelt wurde."
+  }
+ ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script>window.TAFEL_PREFIX = "z100-";   // eigene Einstellungen für den Zahlenraum bis 100</script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120101"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script>
+const T = Tafel, S = T.buehne();
+const RUNDE = 10;
+let stufe = 1, blitz = T.laden("gs-blitz", false), experte = T.laden("gs-experte", false), anz = null, nr = 0, offen = false, vorher = [];
+
+const sWahl = T.stufen(v => { stufe = v; start(); }, "gs-lesen-stufe"); stufe = sWahl.wert;
+const bKn = T.schalter("Blitz (3 Sek.)", blitz, v => { blitz = v; T.merken("gs-blitz", v); zeige(); });
+T.kopf({ titel: "Geheimschrift lesen", onNeu: () => start(), onHilfen: () => { if (anz && stufe < 3 && (!blitz || offen)) zeichneFeld(); } });
+const eKn = T.schalter("Experten-Modus", experte, v => { experte = v; T.merken("gs-experte", v); start(); });
+T.leiste(sWahl, bKn, eKn);
+S.appendChild(T.el("div", "legende", '<span><i class="gs-z"></i>Zehner</span><span><i class="gs-e"></i>Einer</span>'));
+
+const feld = T.blk(40, 176, 1520, 330, "gsfeld"); feld.style.position = "absolute"; feld.setAttribute("role", "img");
+const loes = T.blk(40, 520, 1520, 180, "loesung"); loes.setAttribute("aria-live", "polite");
+const akt = T.blk(40, 822, 0, 0, "aktionen");
+const loesKn = T.knopf("Lösung", () => loesung(), "haupt"), weiterKn = T.knopf("Nächste Zahl →", () => weiter()), nochKn = T.knopf("Noch mal zeigen", () => zeige());
+const zaehler = T.el("span", "zaehler"); akt.append(zaehler); akt.style.left = "44px"; akt.style.top = "830px";
+T.kinderknoepfe(loesKn, weiterKn);
+[weiterKn, nochKn, zaehler].forEach(x => x.dataset.runde = "aus");
+T.menue.aufgabe(nochKn);
+const satz = T.streifen(T.blk(40, 712, 990, 0, "satz"));
+const melde = (art, text) => { satz.className = "streifen" + (art ? " " + art : ""); satz.innerHTML = Array.isArray(text) ? text.map(t => `<p>${t}</p>`).join("") : text; };
+
+// ---------- Aufgaben ----------
+// anz = { h, z, e } Anzahl der Zeichen; wert = Zahl
+function neueAufgabe() {
+  for (let v = 0; v < 500; v++) {
+    // Zahlenraum bis 100: nur Zehner und Einer
+    const h = 0; let z = T.zufall(1, 9), e = T.zufall(1, 9);
+    if (stufe === 2 && Math.random() < .4) e = 0;
+    if (stufe === 3) {
+      if (experte && Math.random() < .5) { e = T.zufall(10, 15); z = T.zufall(1, 8); }   // bündeln nötig (nur Experten-Modus)
+      else if (Math.random() < .3) e = 0;
+      else if (Math.random() < .2) z = 0;
+    }
+    const wert = z * 10 + e;
+    if (wert < 1 || wert > 99 || vorher.includes(wert)) continue;
+    vorher.push(wert); if (vorher.length > 12) vorher.shift();
+    return { h, z, e, wert };
+  }
+}
+const zeichen = (art, n) => {
+  // Fünfer-Gruppen als Zählhilfe (nur mit „Hilfen“)
+  const eins = `<i class="gs gs-${art}"></i>`;
+  if (!T.hilfen() || art === "h") return `<div class="gruppe-gs ${art}">${eins.repeat(n)}</div>`;
+  let s = ""; for (let i = 0; i < n; i += 5) s += `<span class="fuenf">${eins.repeat(Math.min(5, n - i))}</span>`;
+  return `<div class="gruppe-gs">${s}</div>`;
+};
+// Rechtecke ohne Überlappung verteilen (Hunderter zuerst, sie brauchen am meisten Platz)
+function streue(a, s, B, Hh, rand) {
+  const masse = { h: [10 * s, 10 * s], z: [s, 10 * s], e: [s, s] };
+  for (let versuch = 0; versuch < 40; versuch++) {
+    const liste = [], ok = ["h", "z", "e"].every(art => {
+      for (let i = 0; i < a[art]; i++) {
+        const [w, h] = masse[art]; let gefunden = false;
+        for (let t = 0; t < 400 && !gefunden; t++) {
+          const x = Math.random() * (B - w), y = Math.random() * (Hh - h);
+          if (liste.every(r => x + w + rand <= r.x || r.x + r.w + rand <= x || y + h + rand <= r.y || r.y + r.h + rand <= y)) { liste.push({ art, x, y, w, h }); gefunden = true; }
+        }
+        if (!gefunden) return false;
+      }
+      return true;
+    });
+    if (ok) return liste;
+  }
+  return null;
+}
+function zeichneFeld() {
+  feld.classList.remove("streu");
+  feld.setAttribute("aria-label", `Geheimschrift: ${anz.z} Zehner, ${anz.e} Einer`);
+  if (stufe < 3) { feld.innerHTML = `<div class="reihe">${anz.h ? zeichen("h", anz.h) : ""}${anz.z ? zeichen("z", anz.z) : ""}${anz.e ? zeichen("e", anz.e) : ""}</div>`; return; }
+  // durcheinander: Material ohne Überlappung frei im Feld verteilen
+  feld.classList.add("streu");
+  const S0 = 18, B = 1480, Hh = 290, rand = 14, platz = streue(anz, S0, B, Hh, rand);
+  if (!platz) { feld.classList.remove("streu"); feld.innerHTML = `<div class="reihe">${anz.h ? zeichen("h", anz.h) : ""}${anz.z ? zeichen("z", anz.z) : ""}${anz.e ? zeichen("e", anz.e) : ""}</div>`; return; }
+  const html = platz.map(r => `<i class="gs gs-${r.art}" style="left:${(20 + r.x).toFixed(0)}px;top:${(18 + r.y).toFixed(0)}px"></i>`).join("");
+  feld.innerHTML = html;
+}
+function zeige() {
+  T.stop(); zeichneFeld();
+  if (blitz && !offen) { feld.classList.add("blitz"); T.nach(3000, () => { feld.classList.remove("blitz"); feld.innerHTML = '<div class="zu">?</div>'; }); }
+}
+function start() { nr = 0; weiter(); }
+function weiter() {
+  if (nr >= RUNDE) { nr = 0; }
+  nr++; anz = neueAufgabe(); offen = false;
+  loes.innerHTML = ""; loesKn.disabled = false; nochKn.hidden = !blitz;
+  zaehler.textContent = `Zahl ${nr} von ${RUNDE}`; weiterKn.textContent = nr >= RUNDE ? "Neue Runde" : "Nächste Zahl →";
+  melde("muster hilfe", "Das sind … Zehner und … Einer. Das ist …");
+  zeige();
+}
+function loesung() {
+  if (offen) return; offen = true; T.stop(); feld.classList.remove("blitz"); zeichneFeld(); loesKn.disabled = true;
+  const z = n => `<td class="${n ? (n > 9 ? "viel" : "") : "leer"}">${n}</td>`;
+  loes.innerHTML = `<table class="anz" aria-label="Anzahl: ${anz.z} Zehner, ${anz.e} Einer"><tr><th class="z">Z</th><th class="e">E</th></tr><tr>${z(anz.z)}${z(anz.e)}</tr></table>
+    <div class="gross zahl"><span class="gl">=</span>${T.zahlHTML(anz.wert)}</div>`;
+  const teile = [`Das sind ${anz.z} Zehner und ${anz.e} Einer.`];
+  if (anz.e > 9) teile.push(`${anz.e} Einer sind 1 Zehner und ${anz.e - 10} Einer. Das ist ${anz.wert}.`);
+  else teile.push(`Das ist ${anz.wert}.` + (anz.z === 0 ? " Es gibt keine Zehner: Die Zahl ist einstellig." : anz.e === 0 ? " Es gibt keine Einer: Die Null steht an der Einerstelle." : ""));
+  melde("ok", teile);
+}
+// Übungsrunde: genau eine Zahl, die Lehrkraft prüft (Lösung zeigt die Zahl)
+if (Runde.aktiv) {
+  blitz = false;
+  Runde.verbinde({ id: "geheimschrift-lesen", oben: 92,
+    neueAufgabe(n) { stufe = n; nr = 0; weiter(); Runde.gestartet(`gl-${stufe}-${anz.wert}`); },
+    hilfe(an) { T.S.classList.toggle("hilfen-aus", !an); if (anz) zeichneFeld(); } });
+} else start();
+</script>
+</body>
+</html>
