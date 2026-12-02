@@ -121,6 +121,9 @@ const kaefer = T.el("div", "kaefer", T.KAEFER); q.box.appendChild(kaefer);
 const re = T.blk(740, 120, 820);
 const satzBox = T.blk(740, 590, 820), satz = T.streifen(satzBox);
 T.kopf({ titel: "Wege mit dem Marienkäfer", onNeu: () => neu() });
+// nach dem Lösen: Knopf für die Kinder zur nächsten Aufgabe
+const weiterKn = T.knopf("Neue Aufgabe", () => neu(), "haupt"); weiterKn.dataset.runde = "aus"; weiterKn.hidden = true;
+T.kinderknoepfe(weiterKn);
 
 // ---------- Hilfen ----------
 const setzeKaefer = n => { const m = q.mitte(n); kaefer.style.left = m.x - 30 - 7 + "px"; kaefer.style.top = m.y - 30 - 9 + "px"; };
@@ -145,7 +148,7 @@ function aufgabe() {
 
 // ---------- Ablauf ----------
 function neu() {
-  T.stop(); laeuft = false; vermutung = null; eingabe = [];
+  T.stop(); laeuft = false; vermutung = null; eingabe = []; weiterKn.hidden = true;
   if (modus === "rechen") return neuRechen();
   const a = aufgabe(); start = a.st; befehle = a.l; ziel = a.e;
   const s = T.pos(start).s;
@@ -208,11 +211,11 @@ async function los(liste) {
   }
   laeuft = false;
   if (modus === "wohin") {
-    if (vermutung === n) { T.melde(satz, "ok", [`${T.lob()} Der Käfer ist bei ${n}.`, ...saetze]); T.fertig(rf === 0); }
+    if (vermutung === n) { T.melde(satz, "ok", [`${T.lob()} Der Käfer ist bei ${n}.`, ...saetze]); T.fertig(rf === 0); weiterKn.hidden = false; }
     else if (vermutung) rf++, T.melde(satz, "noch", [`Noch nicht. Der Käfer ist bei ${n}.`, ...saetze]);
     else T.melde(satz, "", [`Der Käfer ist bei ${n}.`, ...saetze]);
   } else {
-    if (n === ziel) { T.melde(satz, "ok", [`${T.lob()} Der Käfer ist an der Fahne.`, ...saetze]); T.fertig(rf === 0); }
+    if (n === ziel) { T.melde(satz, "ok", [`${T.lob()} Der Käfer ist an der Fahne.`, ...saetze]); T.fertig(rf === 0); weiterKn.hidden = false; }
     else rf++, T.melde(satz, "noch", [`Noch nicht. Der Käfer ist bei ${n}. Die Fahne ist bei ${ziel}.`, ...saetze]);
   }
 }
@@ -371,7 +374,7 @@ async function laufeRechen() {
   const tipp = re.querySelector(".auftrag"); if (tipp && rw.selbst) tipp.remove();
   satzBox.style.top = 120 + re.offsetHeight + 14 + "px";
   T.melde(satz, "ok", [`${T.lob()} Der Käfer ist bei ${n}.`, ...saetze, ...hinweise, rechnung(a, true)]);
-  T.fertig(rf === 0);
+  T.fertig(rf === 0); weiterKn.hidden = false;
 }
 // Übungsrunde: ★ Wohin läuft der Käfer?, ★★ Finde den Weg, ★★★ Rechenweg
 if (!T.runde({ id: "wege", neu: s => { modus = ["wohin", "weg", "rechen"][s - 1] || "wohin"; stufe = Math.min(s, 2); rf = 0; neu(); return `wege-${modus}-${start}-${ziel}-${Date.now() % 1000}`; } })) neu();

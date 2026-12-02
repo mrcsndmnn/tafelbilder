@@ -74,7 +74,8 @@ const q = T.quadrat(T.blk(44, 262), { zelle: 56, onTap: n => tippe(n) });
 const re = T.blk(700, 186, 860);
 const satzBox = T.blk(700, 640, 860), satz = T.streifen(satzBox);
 const hinweisKn = T.knopf("Nächster Hinweis", () => { offen = Math.min(3, offen + 1); zeigeKarten(); }, "haupt");
-T.kinderknoepfe(hinweisKn);
+const weiterKn = T.knopf("Neues Rätsel", () => neu(), "haupt"); weiterKn.dataset.runde = "aus";
+T.kinderknoepfe(hinweisKn, weiterKn);
 T.kopf({ titel: "Zahlendetektiv", onNeu: () => { modusWahl.setze("loesen"); modus = "loesen"; neu(); } });
 
 // ---------- Hinweise ----------
@@ -93,9 +94,10 @@ function zeigeKarten() {
       const auf = i < offen || geloest;
       if (auf) re.appendChild(T.el("div", "hkarte", `<span class="nr">${i + 1}</span>${h}`));   // nur aufgedeckte Hinweise (R8)
     });
-    hinweisKn.hidden = false; hinweisKn.disabled = offen >= 3 || geloest;
+    // gelöst: statt „Nächster Hinweis“ führt „Neues Rätsel“ zur nächsten Aufgabe
+    hinweisKn.hidden = geloest; hinweisKn.disabled = offen >= 3; weiterKn.hidden = !geloest;
   } else {
-    hinweisKn.hidden = true;
+    hinweisKn.hidden = true; weiterKn.hidden = true;
     re.appendChild(T.el("p", "auftrag", gewaehlt ? "Lies vor:" : "Tippe deine Geheimzahl an."));
     re.appendChild(T.el("p", "rolle hilfe", "Antwortkind: Lies die Hinweise vor. Fragekind: Rate die Zahl."));
     if (gewaehlt) {
