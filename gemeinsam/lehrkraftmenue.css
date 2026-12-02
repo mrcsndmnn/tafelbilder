@@ -8,6 +8,13 @@
 .lkm-zahnrad:hover{border-color:#5d6862;color:#1d2320}
 .lkm-zahnrad[aria-expanded="true"]{background:#eef1ef;color:#1d2320}
 .lkm-zahnrad:focus-visible,.lkm-schublade :focus-visible{outline:4px solid #2f7d4f;outline-offset:2px}
+/* Haus oben links: zurück zur Übersichtsseite */
+.lkm-haus{position:absolute;left:10px;top:10px;width:44px;height:44px;border-radius:50%;border:2px solid #b9c2bc;background:#fff;color:#5d6862;
+  display:grid;place-items:center;z-index:60;text-decoration:none;touch-action:manipulation}
+.lkm-haus svg{width:24px;height:24px}
+.lkm-haus:hover{border-color:#5d6862;color:#1d2320}
+.lkm-haus:focus-visible{outline:4px solid #2f7d4f;outline-offset:2px}
+@media print{.lkm-haus{display:none}}
 .lkm-schublade{position:absolute;top:0;right:0;width:440px;height:100%;background:#fff;border-left:2px solid #d5ddd7;z-index:59;
   transform:translateX(102%);transition:transform .25s ease;display:flex;flex-direction:column;font-family:var(--font,"Andika","Segoe UI",sans-serif);color:#1d2320;
   visibility:hidden}

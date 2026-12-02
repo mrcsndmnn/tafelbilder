@@ -39,7 +39,7 @@
 .tb.gewaehlt{border-color:var(--wahl);box-shadow:0 0 0 6px #d9c8ef}
 .tb.weg{visibility:hidden}
 </style>
-<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026112803">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
 </head>
 <body>
 <div id="fit"><div id="stage"></div></div>
@@ -50,7 +50,7 @@ window.HINWEISE = {
  teile: [
   { h: "Worum geht es?", text: "Uhrzeiten lesen, einstellen und sprechen: „Es ist halb drei.“ Mit großer Analoguhr zum Ziehen." },
   { h: "Modus", punkte: [
-    "**Ablesen**: Die Uhr zeigt eine Zeit. „Wie spät ist es?“ – die Klasse antwortet, **Auflösen** zeigt die Zeit in Worten und digital.",
+    "**Ablesen**: Die Uhr zeigt eine Zeit. „Wie spät ist es?“ – die Klasse antwortet, **Lösung** (unten rechts, für die Kinder) oder **Auflösen** im Menü zeigt die Zeit in Worten und digital.",
     "**Einstellen**: „Stell halb drei ein.“ Ein Kind zieht den roten Minutenzeiger (der Stundenzeiger läuft mit) oder den schwarzen Stundenzeiger. Die Knöpfe ±5 Min. und ±1 Std. gehen auch. **Prüfen** sagt, ob es stimmt.",
     "**Tagesablauf**: Vier Bilder aus dem Tag (Aufstehen, Frühstück …) den Uhren zuordnen: Bild antippen, dann die Uhr antippen. **Prüfen**." ] },
   { h: "Niveau", punkte: ["★ volle und halbe Stunden, ★★ dazu Viertel nach und Viertel vor, ★★★ in Fünf-Minuten-Schritten. Schalter **Minuten genau** (nur ★★★) für jede Minute.",
@@ -64,7 +64,7 @@ window.HINWEISE = {
 <script src="../../gemeinsam/bilder.js?v=2026112301"></script>
 <script src="../../gemeinsam/uhr.js?v=2026112301"></script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
-<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026112803"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
 <script src="../../gemeinsam/spiele.js?v=2026112803"></script>
 <script>
 const V = Spiele, S = V.buehne(), U = Uhr;
@@ -81,7 +81,8 @@ zeile.append(mWahl, nWahl, gKn); modus = mWahl.wert;
 const uhrBox = V.el("div", "grossuhr"); S.appendChild(uhrBox);
 const panel = V.el("div", "panel"); panel.setAttribute("aria-live", "polite"); S.appendChild(panel);
 const tagU = V.el("div", "tag-uhren"), tagB = V.el("div", "tag-bilder"); S.append(tagU, tagB);
-const pruefKn = V.knopf("Prüfen", () => pruefen(), "haupt");
+// Kinderknopf: beim Ablesen „Lösung“ (zeigt die Zeit in Worten und digital), sonst „Prüfen“
+const pruefKn = V.knopf("Prüfen", () => modus === "ablesen" ? aufloesen() : pruefen(), "haupt");
 const aufKn = V.knopf("Auflösen", () => aufloesen());
 const r = V.rahmen({ id: "uhr-werkstatt", titel: "Uhr-Werkstatt", satz: "Es ist …", onWeiter: () => neu(), onNeu: () => neu(), onHilfe: () => zeigePanel(), extra: [V.kind(pruefKn), aufKn] });
 
@@ -136,7 +137,7 @@ function schiebe(dm, dh) {
 function neu() {
   V.stop(); offen = false; uhrBox.classList.remove("ok");
   [uhrBox, panel].forEach(e => e.hidden = modus === "tag"); [tagU, tagB].forEach(e => e.hidden = modus !== "tag");
-  pruefKn.hidden = modus === "ablesen"; aufKn.hidden = modus === "tag";
+  pruefKn.textContent = modus === "ablesen" ? "Lösung" : "Prüfen"; aufKn.hidden = modus === "tag";
   pruefKn.disabled = aufKn.disabled = false;
   if (modus === "tag") return tagNeu();
   let z; do { z = U.zeit(niveau, Math.random, genau); } while (z.h === ziel.h && z.m === ziel.m);
@@ -165,7 +166,7 @@ function zeigeEinstellung() { const el = panel.querySelector("#ist"); if (el && 
 function aufloesen() {
   if (modus === "ablesen") { offen = true; zeigePanel(); const t = "Es ist " + U.textSilben(ziel.h, ziel.m) + "."; r.satz(t); V.sprich(V.ohne(t)); }
   else { ist = { ...ziel }; zeichneUhr(ist, true); offen = true; uhrBox.classList.add("ok"); r.satz("Es ist " + U.textSilben(ziel.h, ziel.m) + "."); }
-  aufKn.disabled = true;
+  aufKn.disabled = true; if (modus === "ablesen") pruefKn.disabled = true;
 }
 function pruefen() {
   if (modus === "tag") return tagPruefen();

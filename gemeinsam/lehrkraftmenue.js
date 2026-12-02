@@ -3,7 +3,7 @@
    Lehrkraftmenue.baue({ buehne, titel, beschreibung, aufgabe: [el], hilfen: [el],
                          steuerung: { neu, loesung, zuruecksetzen }, hinweise: { teile }, start: "../" })
    liefert { aufgabe(...el), hilfe(...el), steuer(text, fn), oeffnen(), schliessen(), zahnrad, schublade }.
-   Geschlossen nur ein Zahnrad oben rechts. Die Schublade schließt über Zahnrad, × oder Esc –
+   Geschlossen nur ein Zahnrad oben rechts und ein kleines Haus oben links (zurück zur Übersichtsseite). Die Schublade schließt über Zahnrad, × oder Esc –
    nicht durch Antippen der Bühne. In der Übungsrunde ist alles ausgeblendet (data-runde="aus").
    ===================================================================== */
 (function () {
@@ -11,6 +11,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const HAUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" d="M3.5 11.2 12 4l8.5 7.2M6 9.3V20h4.5v-5.5h3V20H18V9.3"/></svg>';
   const ZAHNRAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
 
   function baue({ buehne, titel = "", beschreibung = "", aufgabe = [], hilfen = [], steuerung = {}, hinweise = null, start = "../", startText = "Zur Startseite" }) {
@@ -55,6 +56,12 @@
     rad.addEventListener("click", () => obj.offen() ? obj.schliessen() : obj.oeffnen());
     zu.addEventListener("click", () => obj.schliessen());
     document.addEventListener("keydown", e => { if (e.key === "Escape" && obj.offen()) { e.preventDefault(); obj.schliessen(); } });
+    // Haus oben links: direkt zurück zur Übersichtsseite des Themas (nicht in der Übungsrunde)
+    if (start) {
+      const haus = el("a", "lkm-haus", HAUS); haus.href = start; haus.dataset.runde = "aus";
+      haus.setAttribute("aria-label", startText); haus.title = startText;
+      S.append(haus); obj.haus = haus;
+    }
     S.append(sch, rad);
     window.Lehrkraftmenue.aktiv = obj;
     return obj;

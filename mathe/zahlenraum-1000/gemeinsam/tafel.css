@@ -161,5 +161,5 @@ body{margin:0;background:var(--room);color:var(--ink);font-family:var(--font);ov
 @media (prefers-reduced-motion: reduce){.wackelt{animation:none}}
 
 /* Leiste mit Elementen für die Kinder, wenn alles andere im Lehrkraftmenü liegt */
-.ruhig .leiste.kind-leiste{top:20px;right:110px}
+.ruhig .leiste.kind-leiste{top:20px;right:110px;left:72px}   /* links Platz für das Haus */
 .ruhig .leiste.kind-leiste .trenner{display:none}

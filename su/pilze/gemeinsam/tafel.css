@@ -130,4 +130,4 @@ svg .tap{cursor:pointer}
 }
 
 /* Mit Lehrkraftmenü: Auftragszeile rückt in die obere Zeile, die Leiste zeigt nur Kinder-Elemente */
-.lkm-ruhig .zeile2{top:20px;right:110px}
+.lkm-ruhig .zeile2{top:20px;right:110px;left:72px}   /* links Platz für das Haus */
