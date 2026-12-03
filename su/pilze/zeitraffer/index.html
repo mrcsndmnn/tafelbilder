@@ -53,7 +53,7 @@ window.HINWEISE = {
 <script src="../../../gemeinsam/silben.js"></script>
 <script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
 <script src="../gemeinsam/tafel.js?v=2026112803"></script>
-<script src="../gemeinsam/bilder.js"></script>
+<script src="../gemeinsam/bilder.js?v=2026120302"></script>
 <script>
 const P = Pilz, S = P.buehne();
 const VERB = ["fal-len", "kei-men", "wach-sen", "wach-sen", "wach-sen", "rei-fen"];
@@ -79,7 +79,7 @@ griff.setAttribute("aria-label", "Zeit"); griff.setAttribute("aria-valuemin", "1
 
 function setze(neu) {
   t = Math.max(0, Math.min(5, neu));
-  gross.innerHTML = P.entwicklung(t);
+  P.entwicklungSetze(gross, t);
   griff.style.left = TX + t * schritt + "px"; spur.firstChild.style.width = t * schritt + "px";
   const k = Math.round(t);
   if (k !== stufe) {

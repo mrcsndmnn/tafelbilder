@@ -2,7 +2,7 @@
    Pilze – selbst gezeichnete Bilder (SVG) im Stil des Pilzbilds:
    schwarze Konturen, weiche Farben. Keine Dateien nötig.
    Pilz.pilz({...})      Pilz in vielen Varianten (Lamellen, Röhren, Fliegenpilz …)
-   Pilz.entwicklung(t)   Querschnitt Spore → Pilz, t von 0 (Stufe 1) bis 5 (Stufe 6)
+   Pilz.entwicklung(t)   Querschnitt Spore → Pilz, t von 0 (Stufe 1) bis 5 (Stufe 6), mit Bildern aus bilder/zeitraffer-*.webp
    Pilz.bild("wald")     weitere kleine Bilder (Wald, Pilzbox, Regen …)
    ===================================================================== */
 (function () {
@@ -123,38 +123,56 @@
     ["M286 204 q-10 24 4 44 q12 16 36 18", 1.3], ["M122 230 q-30 30 -20 56", 1.38], ["M200 248 q20 16 50 12", 1.45], ["M300 222 q30 -6 52 12", 1.5],
     ["M58 242 q-20 10 -40 4", 1.55], ["M252 268 q-20 10 -40 22", 1.6], ["M160 270 q-30 6 -46 24", 1.62], ["M330 262 q20 10 34 26", 1.66]];
   const STRANG = [["M200 172 q-2 26 -8 48", 2.3], ["M200 174 q16 20 32 26", 2.4], ["M200 176 q-20 16 -40 18", 2.5]];
-  // Maßstab des Pilzes je Zeit
-  const gr = t => t < 2.4 ? 0 : t < 3 ? .18 * (t - 2.4) / .6 : t < 4 ? .18 + .18 * (t - 3) : .36 + .18 * clamp(t - 4);
-  P.entwicklung = (t, label) => {
-    t = clamp(t, 0, 5);
-    let g = `<rect x="0" y="0" width="400" height="300" fill="#f6fbff"/>
-      <path d="M0 172 Q100 166 200 171 Q300 176 400 169 L400 300 L0 300 Z" fill="#8b5a33"/>
-      <g fill="#6f4426" opacity=".5"><circle cx="40" cy="210" r="6"/><circle cx="350" cy="236" r="7"/><circle cx="260" cy="290" r="5"/><circle cx="90" cy="282" r="5"/><circle cx="150" cy="236" r="4"/></g>`;
-    // Hyphen (wachsen als Linien)
+  // Bilder (mit einer Bild-KI erzeugt, liegen in gemeinsam/bilder/): Boden im Querschnitt und der Pilz in drei Größen.
+  // Sporen und Pilzfäden werden darüber gezeichnet, damit sie beim Schieben wachsen.
+  const BILD = "../gemeinsam/bilder/zeitraffer-";
+  const BODEN = 152;                      // Grenze Gras/Erde im Bild (viewBox 400 × 300)
+  const PILZE = [["pilz-knopf", .498], ["pilz-jung", .894], ["pilz-reif", .9]];   // Datei, Breite/Höhe
+  // Höhe des Pilzes je Zeit (0 bis 150) und Deckkraft der drei Bilder (Überblenden)
+  const hoehe = t => t < 2.4 ? 0 : t < 3 ? 62 * (t - 2.4) / .6 : t < 4 ? 62 + 38 * (t - 3) : 100 + 50 * clamp(t - 4);
+  const deck = t => { const a = clamp((t - 3.65) / .25), b = clamp((t - 4.5) / .2); return [1 - a, a * (1 - b), b]; };
+  // die veränderlichen Teile eines Zeitpunkts
+  function teile(t) {
     const linie = (d, t0, dauer) => { const f = clamp((t - t0) / dauer); return f <= 0 ? "" :
       `<path d="${d}" pathLength="1" stroke-dasharray="${f.toFixed(3)} 1" fill="none" stroke-linecap="round"/>`; };
     const alle = KEIM.map(([d, t0]) => linie(d, t0, .5)).join("") + NETZ.map(([d, t0]) => linie(d, t0, .45)).join("") + STRANG.map(([d, t0]) => linie(d, t0, .6)).join("");
-    if (alle) g += `<g stroke="#c9a227" stroke-width="7">${alle}</g><g stroke="#fbf3c4" stroke-width="3.5">${alle}</g>`;
-    // Sporen: fallen (t 0 … 0.8), liegen dann auf der Erde
+    let faeden = alle ? `<g transform="translate(0 ${BODEN - 172})"><g stroke="#5a3a1e" stroke-width="7.5" opacity=".55">${alle}</g><g stroke="#fbf3c4" stroke-width="4">${alle}</g></g>` : "";
+    // Sporen: fallen (t 0 … 0.8) auf die Erde und vergehen, wenn der Pilz wächst
+    let sporen = "";
     const fall = P.bewegt || t > 0 ? clamp(t / .8) : 0, e = 1 - (1 - fall) ** 2;
     SP.forEach(([x, y0], i) => {
-      const y = y0 + (171 - y0) * e;
-      if (fall < 1) g += `<path d="M${x} ${y - 26} v14" stroke="#9aa39e" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>`;
-      if (t < 3.2 || i % 2) g += `<circle cx="${x}" cy="${y.toFixed(1)}" r="5.5" fill="#e9e4d4" stroke="#4a4a4a" stroke-width="1.8" opacity="${t > 2.4 ? clamp(3.2 - t).toFixed(2) : 1}"/>`;
+      const y = y0 - 30 + (BODEN - 2 - (y0 - 30)) * e;
+      if (fall < 1) sporen += `<path d="M${x} ${y - 26} v14" stroke="#6b7a8a" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>`;
+      if (t < 3.2 || i % 2) sporen += `<circle cx="${x}" cy="${y.toFixed(1)}" r="6" fill="#efe6cf" stroke="${K}" stroke-width="2" opacity="${t > 2.4 ? clamp(3.2 - t).toFixed(2) : 1}"/>`;
     });
-    // Pilz (wächst aus dem Myzel)
-    const s = gr(t);
-    if (s > 0) {
-      const reif = t >= 4.5;
-      g += `<g transform="translate(200 172) scale(${s.toFixed(3)}) translate(-150 -340)">${P.pilzG({ form: "kuppel", hut: "#d9a066", boden: false, unterseite: reif ? "lamellen" : null })}</g>`;
-      if (t > 4.6) {
-        const o = clamp((t - 4.6) / .4), rand = 172 - (340 - 162) * s;
-        g += `<g fill="#6b6b6b" opacity="${o.toFixed(2)}">${[[176, 14], [196, 32], [216, 10], [226, 40], [182, 50], [246, 26], [160, 40], [206, 60]].map(([x, dy]) => `<circle cx="${x}" cy="${(rand + 18 + dy).toFixed(1)}" r="3.6"/>`).join("")}</g>`;
-      }
+    // Pilz: Größe und Überblenden der drei Bilder
+    const h = hoehe(t), op = deck(t), pilze = PILZE.map(([, v], k) => {
+      const w = h * v; return { x: 200 - w / 2, y: BODEN + 6 - h, w, h, op: h > 0 ? op[k] : 0 };
+    });
+    // reifer Pilz streut Sporen aus
+    if (t > 4.6 && h > 0) {
+      const o = clamp((t - 4.6) / .4), unter = BODEN + 6 - h * .52, w = h * .9;
+      sporen += `<g fill="#6b6b6b" opacity="${o.toFixed(2)}">${[[-.32, 8], [-.18, 24], [-.06, 6], [.1, 30], [.22, 12], [.3, 26], [-.26, 38], [.16, 44]].map(([dx, dy]) => `<circle cx="${(200 + dx * w).toFixed(1)}" cy="${(unter + dy).toFixed(1)}" r="3.6"/>`).join("")}</g>`;
     }
-    g += `<path d="M0 172 Q100 166 200 171 Q300 176 400 169" fill="none" stroke="${K}" stroke-width="4"/>`;
+    return { faeden, sporen, pilze };
+  }
+  const bild = (k, p) => `<image class="pilz${k}" href="${BILD}${PILZE[k][0]}.webp" x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" width="${p.w.toFixed(1)}" height="${p.h.toFixed(1)}" opacity="${p.op.toFixed(2)}" preserveAspectRatio="none"/>`;
+  P.entwicklung = (t, label) => {
+    const d = teile(clamp(t, 0, 5));
+    const g = `<image href="${BILD}boden.webp" x="0" y="0" width="400" height="300" preserveAspectRatio="none"/>
+      <g class="faeden">${d.faeden}</g>${d.pilze.map((p, k) => bild(k, p)).join("")}<g class="sporen">${d.sporen}</g>`;
     return svg("0 0 400 300", g, label);
   };
+  // Für den Zeitraffer: dasselbe Bild nur nachführen (die Bilder bleiben stehen, nichts flackert)
+  P.entwicklungSetze = (el, t) => {
+    const s = el.querySelector("svg"); if (!s || !s.querySelector(".faeden")) { el.innerHTML = P.entwicklung(t); return; }
+    const d = teile(clamp(t, 0, 5));
+    s.querySelector(".faeden").innerHTML = d.faeden; s.querySelector(".sporen").innerHTML = d.sporen;
+    d.pilze.forEach((p, k) => { const b = s.querySelector(".pilz" + k);
+      b.setAttribute("x", p.x.toFixed(1)); b.setAttribute("y", p.y.toFixed(1)); b.setAttribute("width", p.w.toFixed(1)); b.setAttribute("height", p.h.toFixed(1)); b.setAttribute("opacity", p.op.toFixed(2)); });
+  };
+  // Bilder vorab laden
+  ["boden"].concat(PILZE.map(p => p[0])).forEach(n => { const i = new Image(); i.src = BILD + n + ".webp"; });
 
   // ---------------- Weitere Bilder ----------------
   const baum = (x, y, s = 1, farbe = "#4f9a3a") => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-9" y="-10" width="18" height="70" fill="#8a5a33" stroke="${K}" stroke-width="3.5"/>
