@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
 .qtitel{font-size:26px;font-weight:700;color:var(--soft)}
-.kaefer{position:absolute;width:32px;height:32px;z-index:3;pointer-events:none;transition:left .28s ease-in-out,top .28s ease-in-out;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.kaefer{position:absolute;width:46px;height:46px;z-index:3;pointer-events:none;transition:left .28s ease-in-out,top .28s ease-in-out;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .kaefer svg{width:100%;height:100%}
 .auftrag{font-size:30px;font-weight:700;margin:0 0 14px;line-height:1.3}
 .karten{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;min-height:96px}
@@ -136,7 +136,7 @@ const weiterKn = T.knopf("Neue Aufgabe", () => neu(), "haupt"); weiterKn.dataset
 T.kinderknoepfe(weiterKn);
 
 // ---------- Hilfen ----------
-const setzeKaefer = n => { const m = q.mitte(n); kaefer.style.left = m.x - 30 - 7 + "px"; kaefer.style.top = m.y - 30 - 9 + "px"; };
+const setzeKaefer = n => { const m = q.mitte(n); kaefer.style.left = m.x - 30 - 16 + "px"; kaefer.style.top = m.y - 30 - 20 + "px"; };
 // bei einer neuen Aufgabe springt der Käfer direkt auf den Start (ohne Gleiten)
 const kaeferAuf = n => { kaefer.style.transition = "none"; setzeKaefer(n); kaefer.getBoundingClientRect(); kaefer.style.transition = ""; };
 const karte = (ri, k) => `<div class="karte">${k > 1 ? `<span class="mal">${k} ×</span>` : ""}<span>${T.R[ri].pfeil}</span></div>`;
