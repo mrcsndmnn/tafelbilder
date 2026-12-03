@@ -6,6 +6,8 @@
 (function () {
   "use strict";
   const T = {};
+  // Ordner der Tierbilder, relativ zu dieser Datei (wird auch aus dem Zahlenraum bis 100 geladen)
+  const TIERE_PFAD = document.currentScript ? new URL("tiere/", document.currentScript.src).href : "tiere/";
 
   // ---------------- Datenmodell ----------------
   T.pos = n => { const k = n - 1; return { s: Math.floor(k / 100), r: Math.floor((k % 100) / 10), c: k % 10 }; };
@@ -406,6 +408,41 @@
     <line x1="20" y1="13" x2="20" y2="37.5" stroke="#1d2320" stroke-width="2.5"/>
     <circle cx="13" cy="21" r="3" fill="#1d2320"/><circle cx="27" cy="21" r="3" fill="#1d2320"/>
     <circle cx="12.5" cy="30" r="2.6" fill="#1d2320"/><circle cx="27.5" cy="30" r="2.6" fill="#1d2320"/></svg>`;
+
+  // ---------------- Tiere (Spielfigur, z. B. in „Wege“) ----------------
+  // Bilder liegen in gemeinsam/tiere/ (mit der Bild-KI von Canva erzeugt, freigestellt).
+  // art/er: Artikel und Fürwort für Sätze wie „Der Panda ist bei 47.“ / „Wohin läuft er?“
+  // Neues Tier: Bild nach tiere/ legen und hier eine Zeile ergänzen.
+  T.TIERE = [
+    { id: "kaefer", name: "Marienkäfer", kurz: "Käfer", art: "der", er: "er", svg: T.KAEFER },
+    { id: "panda",  name: "Panda",       kurz: "Panda", art: "der", er: "er", bild: "panda.webp" },
+  ];
+  T.tierHTML = t => t.svg || `<img src="${TIERE_PFAD}${t.bild}" alt="" draggable="false">`;
+  // „der Panda“ / „Der Panda“
+  T.tierName = (t, gross) => (gross ? t.art[0].toUpperCase() + t.art.slice(1) : t.art) + " " + t.kurz;
+  // Kinderknopf mit dem gewählten Tier; Antippen öffnet die Auswahl. Bleibt auch mit Lehrkraftmenü auf der Bühne.
+  T.tierWahl = (onChange, key = "tier") => {
+    let tier = T.TIERE.find(t => t.id === T.laden(key, "kaefer")) || T.TIERE[0];
+    const w = T.el("div", "tierwahl"); w.dataset.kind = "1";
+    const kn = T.knopf(""); kn.classList.add("tierknopf"); kn.setAttribute("aria-haspopup", "true"); kn.setAttribute("aria-expanded", "false");
+    const liste = T.el("div", "tierliste"); liste.setAttribute("role", "group"); liste.setAttribute("aria-label", "Tier wählen"); liste.hidden = true;
+    const zu = () => { liste.hidden = true; kn.setAttribute("aria-expanded", "false"); };
+    const knoepfe = T.TIERE.map(t => {
+      const b = T.knopf(T.tierHTML(t)); b.classList.add("tierknopf"); b.setAttribute("aria-label", t.name); b.title = t.name;
+      b.addEventListener("click", () => { zu(); if (t !== tier) { tier = t; T.merken(key, t.id); zeige(); onChange(t); } });
+      liste.appendChild(b); return b;
+    });
+    const zeige = () => {
+      kn.innerHTML = T.tierHTML(tier); kn.setAttribute("aria-label", "Tier: " + tier.name + " (ändern)"); kn.title = "Tier ändern";
+      knoepfe.forEach((b, i) => b.setAttribute("aria-pressed", T.TIERE[i] === tier));
+    };
+    kn.addEventListener("click", () => { const auf = liste.hidden; liste.hidden = !auf; kn.setAttribute("aria-expanded", auf); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") zu(); });
+    document.addEventListener("pointerdown", e => { if (!w.contains(e.target)) zu(); });
+    w.append(kn, liste); zeige();
+    w.tier = () => tier;
+    return w;
+  };
 
   window.Tafel = T;
 })();

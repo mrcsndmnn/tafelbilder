@@ -6,7 +6,7 @@
 <!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
 <meta name="robots" content="noindex, nofollow">
 <title>Wege mit dem Marienkäfer – Zahlenraum bis 1000</title>
-<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120201">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120301">
 <link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
 <link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
 <style>
@@ -90,6 +90,13 @@ window.HINWEISE = {
    ]
   },
   {
+   "h": "Tier wählen",
+   "punkte": [
+    "Oben links zeigt ein Knopf die Spielfigur. Antippen öffnet die Auswahl (Marienkäfer, Panda). Die Sätze passen sich an: „Der Panda ist bei 47.“",
+    "Die Wahl bleibt gespeichert, auch für das andere Tafelbild „Wege“. In der Übungsrunde ist der Knopf ausgeblendet."
+   ]
+  },
+  {
    "h": "Stufen",
    "punkte": [
     "**●** ein Befehl mit ← → ↑ ↓. **●●** zwei Befehle. **●●●** auch schräge Richtungen.",
@@ -100,22 +107,25 @@ window.HINWEISE = {
 };
 </script>
 <script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
-<script src="../gemeinsam/tafel.js?v=2026120101"></script>
+<script src="../gemeinsam/tafel.js?v=2026120301"></script>
 <script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
 <script>
 const T = Tafel, S = T.buehne();
 let rf = 0, modus = "wohin", stufe = 1, start = 0, ziel = 0, befehle = [], eingabe = [], vermutung = null, laeuft = false;
 
 // ---------- Aufbau ----------
-const modusWahl = T.gruppe("", [{ wert: "wohin", text: "Wohin läuft der Käfer?" }, { wert: "weg", text: "Finde den Weg" }, { wert: "rechen", text: "Rechenweg" }], "wohin",
+const modusWahl = T.gruppe("", [{ wert: "wohin", text: "Wohin läuft das Tier?" }, { wert: "weg", text: "Finde den Weg" }, { wert: "rechen", text: "Rechenweg" }], "wohin",
   v => { modus = v; neu(); }, "wege-modus");
 const stufenWahl = T.stufen(v => { stufe = v; neu(); }, "wege-stufe");
 modus = modusWahl.wert; stufe = stufenWahl.wert;
-T.leiste(modusWahl, stufenWahl, T.knopf("Neue Aufgabe", () => { T.stop(); neu(); }));
+// Tier (Spielfigur): Kinderknopf oben links, die Wahl wird gemerkt
+const tierWahl = T.tierWahl(t => { tier = t; kaefer.innerHTML = T.tierHTML(t); kaefer.classList.toggle("bild", !t.svg); if (!laeuft && !(modus === "rechen" && rw.geloest)) baueRechts(); });
+let tier = tierWahl.tier();
+T.leiste(modusWahl, stufenWahl, T.knopf("Neue Aufgabe", () => { T.stop(); neu(); }), tierWahl);
 
 const lepo = T.leporello(T.blk(58, 170), { onTap: s => { if (modus === "rechen" && rw.selbst && !rw.geloest && !laeuft) { q.zeigeQuadrat(s); lepo.setze(s); } } });
 const q = T.quadrat(T.blk(60, 256), { zelle: 60, onTap: n => tippe(n) });
-const kaefer = T.el("div", "kaefer", T.KAEFER); q.box.appendChild(kaefer);
+const kaefer = T.el("div", "kaefer" + (tier.svg ? "" : " bild"), T.tierHTML(tier)); q.box.appendChild(kaefer);
 
 const re = T.blk(740, 182, 820);
 const satzBox = T.blk(740, 590, 820), satz = T.streifen(satzBox);
@@ -160,7 +170,7 @@ function baueRechts() {
   re.innerHTML = "";
   if (modus === "rechen") { baueRechen(); satzBox.style.top = 182 + re.offsetHeight + 18 + "px"; return; }
   if (modus === "wohin") {
-    re.appendChild(T.el("p", "auftrag", `Der Käfer startet bei ${start}. Wohin läuft er? Tippe das Feld an.`));
+    re.appendChild(T.el("p", "auftrag", `${T.tierName(tier, true)} startet bei ${start}. Wohin läuft ${tier.er}? Tippe das Feld an.`));
     re.appendChild(T.el("div", "karten", befehle.map(b => karte(b.ri, b.k)).join("")));
     const z = T.el("div", "zeile"); z.appendChild(T.knopf("Los", () => los(befehle), "haupt")); re.appendChild(z);
   } else {
@@ -210,12 +220,12 @@ async function los(liste) {
   }
   laeuft = false;
   if (modus === "wohin") {
-    if (vermutung === n) { T.melde(satz, "ok", [`${T.lob()} Der Käfer ist bei ${n}.`, ...saetze]); T.fertig(rf === 0); weiterKn.hidden = false; }
-    else if (vermutung) rf++, T.melde(satz, "noch", [`Noch nicht. Der Käfer ist bei ${n}.`, ...saetze]);
-    else T.melde(satz, "", [`Der Käfer ist bei ${n}.`, ...saetze]);
+    if (vermutung === n) { T.melde(satz, "ok", [`${T.lob()} ${T.tierName(tier, true)} ist bei ${n}.`, ...saetze]); T.fertig(rf === 0); weiterKn.hidden = false; }
+    else if (vermutung) rf++, T.melde(satz, "noch", [`Noch nicht. ${T.tierName(tier, true)} ist bei ${n}.`, ...saetze]);
+    else T.melde(satz, "", [`${T.tierName(tier, true)} ist bei ${n}.`, ...saetze]);
   } else {
-    if (n === ziel) { T.melde(satz, "ok", [`${T.lob()} Der Käfer ist an der Fahne.`, ...saetze]); T.fertig(rf === 0); weiterKn.hidden = false; }
-    else rf++, T.melde(satz, "noch", [`Noch nicht. Der Käfer ist bei ${n}. Die Fahne ist bei ${ziel}.`, ...saetze]);
+    if (n === ziel) { T.melde(satz, "ok", [`${T.lob()} ${T.tierName(tier, true)} ist an der Fahne.`, ...saetze]); T.fertig(rf === 0); weiterKn.hidden = false; }
+    else rf++, T.melde(satz, "noch", [`Noch nicht. ${T.tierName(tier, true)} ist bei ${n}. Die Fahne ist bei ${ziel}.`, ...saetze]);
   }
 }
 // =====================================================================
@@ -315,7 +325,7 @@ function baueRechen() {
             T.schalter("Selbst tippen", rw.selbst, v => { rw.selbst = v; T.merken("wege-selbst", v); neu(); }));
   if (rw.umgekehrt) {
     const sq = T.pos(a.t).s !== T.pos(a.n).s ? ` (im ${T.pos(a.t).s + 1}. Quadrat)` : "";
-    re.appendChild(T.el("div", "rw-aufgabe", `Wie kommt der Käfer von ${a.n} zur Fahne bei ${a.t}${sq}?`));
+    re.appendChild(T.el("div", "rw-aufgabe", `Wie kommt ${T.tierName(tier)} von ${a.n} zur Fahne bei ${a.t}${sq}?`));
     // Beschreibungen: richtig, Zehner/Einer vertauscht, falsche Richtung
     const richtig = kurzText(a), opt = [{ t: richtig, ok: true }];
     const kand = [kurzText({ ...a, z: a.e, e: a.z }), kurzText({ ...a, dz: -a.dz, de: -a.de }), kurzText({ ...a, z: a.z + 1 }), kurzText({ ...a, e: a.e + 1 })];
@@ -372,7 +382,7 @@ async function laufeRechen() {
   re.querySelectorAll(".rw-antworten .knopf:not(.richtig), .rw-beschr .knopf:not(.richtig)").forEach(k => k.remove());
   const tipp = re.querySelector(".auftrag"); if (tipp && rw.selbst) tipp.remove();
   satzBox.style.top = 182 + re.offsetHeight + 18 + "px";
-  T.melde(satz, "ok", [`${T.lob()} Der Käfer ist bei ${n}.`, ...saetze, ...hinweise, rechnung(a, true)]);
+  T.melde(satz, "ok", [`${T.lob()} ${T.tierName(tier, true)} ist bei ${n}.`, ...saetze, ...hinweise, rechnung(a, true)]);
   T.fertig(rf === 0); weiterKn.hidden = false;
 }
 // Übungsrunde: ★ Wohin läuft der Käfer?, ★★ Finde den Weg, ★★★ Rechenweg

@@ -163,3 +163,13 @@ body{margin:0;background:var(--room);color:var(--ink);font-family:var(--font);ov
 /* Leiste mit Elementen für die Kinder, wenn alles andere im Lehrkraftmenü liegt */
 .ruhig .leiste.kind-leiste{top:20px;right:110px;left:72px}   /* links Platz für das Haus */
 .ruhig .leiste.kind-leiste .trenner{display:none}
+
+/* Tierwahl (Spielfigur, z. B. „Wege“): Kinderknopf mit dem Tier, Antippen öffnet die Auswahl darunter */
+.tierwahl{position:relative}
+.knopf.tierknopf{width:64px;height:64px;min-height:64px;padding:4px;border-radius:14px}
+.tierknopf svg,.tierknopf img{width:100%;height:100%;object-fit:contain;display:block}
+.tierliste{position:absolute;left:0;top:74px;z-index:30;display:flex;gap:10px;padding:10px;background:#fff;
+  border:3px solid var(--ink);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.tierliste[hidden]{display:none}
+.tierliste .knopf.tierknopf{width:80px;height:80px}
+.kaefer img{width:100%;height:100%;object-fit:contain;display:block}
