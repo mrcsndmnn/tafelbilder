@@ -105,7 +105,11 @@
     pantherpilz: { name: "der Pan-ther-pilz", o: { form: "flach", hut: "#9a7350", punkte: "#fbf7ec", stiel: "#fbfaf4", ring: true, stielForm: "knolle" } },
     knollenblaetterpilz: { name: "der Knol-len-blät-ter-pilz", o: { form: "flach", hut: "#c9d6a6", stiel: "#f4f6ea", ring: true, stielForm: "knolle", unterseite: "lamellen", unten: "#fbfbf3" } },
   };
-  P.art = (k, extra) => P.pilz(Object.assign({}, P.ARTEN[k].o, extra || {}, { label: P.ohne(P.ARTEN[k].name) }));
+  // Pilzarten als Bilddatei (bilder/art-<schlüssel>.webp, siehe bilder/QUELLEN.md); ohne Datei oder mit Zusatz-Optionen wird gezeichnet
+  const ART_BILD = ["champignon", "steinpilz", "pfifferling", "marone", "fliegenpilz", "pantherpilz", "knollenblaetterpilz"];
+  P.art = (k, extra) => (!extra && ART_BILD.includes(k))
+    ? svg("0 0 300 300", `<image href="../gemeinsam/bilder/art-${k}.webp" x="0" y="0" width="300" height="300"/>`, P.ohne(P.ARTEN[k].name))
+    : P.pilz(Object.assign({}, P.ARTEN[k].o, extra || {}, { label: P.ohne(P.ARTEN[k].name) }));
 
   // ---------------- Entwicklung: Spore → Pilz (Querschnitt) ----------------
   P.STUFEN = [
@@ -237,6 +241,11 @@
       <path d="M40 158 Q150 110 262 64 M110 128 l-8 -34 M160 108 l-4 -36 M206 88 l2 -24 M120 124 l20 30 M170 104 l26 24" stroke="${K}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
   ["hut", "stiel", "myzel"].forEach(k => { B[k] = () => P.pilzG({ hut: "#c98a4a", erde: true, unterseite: "lamellen", teil: k }); });
   const VB = { pilz: "0 20 300 340", hut: "0 0 300 404", stiel: "0 0 300 404", myzel: "0 0 300 404", fruchtkoerper: "0 0 300 404" };
-  P.bild = (k, label) => svg(VB[k] || "0 0 300 300", B[k] ? B[k]() : "", label);
+  // Bildkarten als Bilddatei (bilder/karte-<schlüssel>.webp, siehe bilder/QUELLEN.md); alle anderen Schlüssel werden gezeichnet
+  const KARTE_BILD = ["pilzbox", "erde", "spruehflasche", "wald", "moos", "baumstamm", "laub", "regen", "schatten", "sonne",
+    "wasser", "korb", "ernten", "flaum", "blatt", "lamellen", "roehren", "sporen"];
+  P.bild = (k, label) => KARTE_BILD.includes(k)
+    ? svg("0 0 300 300", `<image href="../gemeinsam/bilder/karte-${k}.webp" x="0" y="0" width="300" height="300"/>`, label)
+    : svg(VB[k] || "0 0 300 300", B[k] ? B[k]() : "", label);
   P.hatBild = k => !!B[k];
 })();
