@@ -416,6 +416,11 @@
   T.TIERE = [
     { id: "kaefer", name: "Marienkäfer", kurz: "Käfer", art: "der", er: "er", svg: T.KAEFER },
     { id: "panda",  name: "Panda",       kurz: "Panda", art: "der", er: "er", bild: "panda.webp" },
+    { id: "loewe",  name: "Löwe",        kurz: "Löwe",  art: "der", er: "er", bild: "loewe.webp" },
+    { id: "zebra",  name: "Zebra",       kurz: "Zebra", art: "das", er: "es", bild: "zebra.webp" },
+    { id: "schildkroete", name: "Schildkröte", kurz: "Schildkröte", art: "die", er: "sie", bild: "schildkroete.webp" },
+    { id: "maulwurf", name: "Maulwurf",  kurz: "Maulwurf", art: "der", er: "er", bild: "maulwurf.webp" },
+    { id: "eisbaer", name: "Eisbär",     kurz: "Eisbär", art: "der", er: "er", bild: "eisbaer.webp" },
   ];
   T.tierHTML = t => t.svg || `<img src="${TIERE_PFAD}${t.bild}" alt="" draggable="false">`;
   // „der Panda“ / „Der Panda“
