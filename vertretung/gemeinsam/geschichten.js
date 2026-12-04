@@ -122,7 +122,12 @@
   const anfang = (i, n) => i === 0 ? "Zu-erst" : i === n - 1 ? "Zum Schluss" : MITTE[(i - 1) % MITTE.length];
   // Bilder einer Geschichte für eine Anzahl: kurz (3) oder die ersten n
   const auswahl = (g, n) => n <= 3 ? g.kurz.slice(0, n) : g.bilder.slice(0, Math.min(n, g.bilder.length)).map((_, i) => i);
-  const svg = (g, i) => `<svg viewBox="0 0 300 220" aria-hidden="true">${g.bilder[i].s()}</svg>`;
+  // Bilder als Datei (gemeinsam/bilder/geschichte-<id>-<nr>.webp, siehe bilder/QUELLEN.md); Geschichten ohne Dateien werden gezeichnet
+  const MIT_BILD = ["kakao", "ball", "blume", "schneemann", "morgen"];
+  const BASIS = document.currentScript && document.currentScript.src ? new URL("bilder/", document.currentScript.src).href : "";
+  const svg = (g, i) => BASIS && MIT_BILD.includes(g.id)
+    ? `<svg viewBox="0 0 300 220" aria-hidden="true"><image href="${BASIS}geschichte-${g.id}-${i + 1}.webp" x="0" y="0" width="300" height="220" preserveAspectRatio="xMidYMid slice"/></svg>`
+    : `<svg viewBox="0 0 300 220" aria-hidden="true">${g.bilder[i].s()}</svg>`;
 
   window.GESCHICHTEN = { liste: G, anfang, auswahl, svg, kind };
 })();
