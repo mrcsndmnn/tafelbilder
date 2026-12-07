@@ -1,0 +1,75 @@
+/* =====================================================================
+   Das ß – gemeinsame Gestaltung der Tafelbilder (Bühne 1600 × 900)
+   Regeln: GESTALTUNG.md (eine Karte in der Mitte, Kinderknöpfe unten rechts,
+   Zahnrad oben rechts, weiß, eine Schriftfarbe, Rückmeldung nur als Rahmen)
+   ===================================================================== */
+@font-face{font-family:"Andika";src:url("../../../fonts/Andika-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url("../../../fonts/Andika-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{
+  --room:#dfe5e0; --ink:#1d2320; --soft:#5d6862; --line:#b9c2bc; --field:#f3f6f2;
+  --ok:#2f7d4f; --ok-bg:#e8f5ec; --noch:#a85a00; --noch-bg:#fff3e0;
+  --font:"Andika","Comic Sans MS","Segoe UI",sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--room:#141816;color-scheme:dark}}
+:root[data-theme="dark"]{--room:#141816;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--room);color:var(--ink);font-family:var(--font);margin:0;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;
+  user-select:none;-webkit-user-select:none}
+#fit{position:relative;width:100%;height:100%}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 6px 30px rgba(0,0,0,.18);transform-origin:0 0;overflow:hidden}
+.runde-modus body{padding:0!important}
+.runde-modus #stage{border-radius:0;box-shadow:none}
+
+/* Arbeitsauftrag: eine Zeile oben links (neben dem Haus) */
+.auftrag{position:absolute;left:84px;top:22px;right:120px;font-size:30px;line-height:1.3;color:var(--ink)}
+
+/* Karte in der Mitte */
+.karte{position:absolute;background:#fff;border:3px solid var(--line);border-radius:28px;display:grid;place-items:center;padding:18px;transition:border-color .2s, background .2s}
+.karte img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.karte.ok{border-color:var(--ok);background:var(--ok-bg)}
+.karte.noch{border-color:var(--noch);background:var(--noch-bg)}
+.karte.verdeckt{border-style:dashed;color:var(--line);font-size:220px;font-weight:700}
+.karte.neu{animation:auf .35s ease-out}
+@keyframes auf{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+
+/* Wort unter der Karte */
+.wort{position:absolute;left:0;width:100%;text-align:center;font-size:104px;font-weight:700;line-height:1.1;letter-spacing:.02em}
+.wort .m{text-decoration:underline;text-decoration-thickness:7px;text-underline-offset:12px}
+.wort .v{position:relative;display:inline-block}
+.wort .v.lang::after{content:"";position:absolute;left:4%;right:4%;bottom:-6px;height:8px;background:var(--ink);border-radius:4px}
+.wort .v.kurz::after{content:"";position:absolute;left:50%;bottom:-16px;width:18px;height:18px;margin-left:-9px;background:var(--ink);border-radius:50%}
+.wort .luecke{display:inline-block;min-width:1.3ch;border:5px dashed var(--line);border-radius:16px;margin:0 6px;padding:0 10px;line-height:1}
+.wort .luecke.ok{border-style:solid;border-color:var(--ok)}
+
+/* Antwortkarten (Teil der Aufgabe, keine Knöpfe) */
+.antworten{position:absolute;left:0;width:100%;display:flex;justify-content:center;gap:36px}
+.antwort{font-family:var(--font);font-size:72px;font-weight:700;min-width:170px;height:150px;padding:0 34px;border:3px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:22px;touch-action:manipulation}
+.antwort:hover{background:var(--field)}
+.antwort:focus-visible{outline:5px solid var(--ok);outline-offset:3px}
+.antwort.ok{border-color:var(--ok);background:var(--ok-bg)}
+.antwort.noch{border-color:var(--noch);background:var(--noch-bg)}
+.antwort:disabled{cursor:default}
+
+/* Rückmeldung unter der Aufgabe */
+.rueck{position:absolute;left:0;width:100%;text-align:center;font-size:34px;min-height:44px}
+.rueck.ok{color:var(--ok)}
+.rueck.noch{color:var(--noch)}
+
+/* Knöpfe (Kinder unten rechts über Lehrkraftmenue.kinder, Rest im Menü) */
+.knopf{font-family:var(--font);font-size:21px;min-height:52px;border-radius:12px;border:2px solid var(--ink);padding:8px 18px;background:#fff;color:var(--ink);cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;touch-action:manipulation;line-height:1.1}
+.knopf:hover{background:var(--field)}
+.knopf[aria-pressed="true"]{background:var(--ok-bg);border-color:var(--ok)}
+.knopf.haupt{background:var(--ink);color:#fff}
+.knopf:disabled{opacity:.4;cursor:not-allowed}
+.knopf:focus-visible{outline:4px solid var(--ok);outline-offset:2px}
+
+/* Satzstreifen */
+.satz{position:absolute;border:2px solid var(--ink);border-radius:14px;display:flex;align-items:center;padding:0 28px;font-size:36px;line-height:1.25;background:#fff}
+.satz b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:7px}
+
+@media (prefers-reduced-motion: reduce){.karte,.karte.neu{animation:none;transition:none}}

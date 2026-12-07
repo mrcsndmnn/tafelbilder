@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>s, ss oder ß? – Das ß</title>
+<link rel="stylesheet" href="../gemeinsam/eszett.css?v=2026120701">
+<style>
+.wort{top:470px}
+.antworten{top:640px}
+.antwort{width:180px}
+.rueck{top:812px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body class="tafel">
+<div id="fit"><div id="stage">
+  <div class="auftrag" id="auftrag">Welcher Buchstabe fehlt? s, ss oder ß?</div>
+  <div class="wort" id="wort"></div>
+  <div class="antworten" id="antworten">
+    <button class="antwort" type="button" data-t="s">s</button>
+    <button class="antwort" type="button" data-t="ss">ss</button>
+    <button class="antwort" type="button" data-t="ß">ß</button>
+  </div>
+  <div class="rueck" id="rueck" aria-live="polite"></div>
+</div></div>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/eszett.js?v=2026120701"></script>
+<script>
+{
+const E = Eszett, S = E.buehne();
+let auswahl = "alle", stapel = [], wort = null, fehler = 0, geloest = false, vokalHilfe = false;
+const karte = E.karte(620, 90, 360);
+const wortEl = document.getElementById("wort"), antw = document.getElementById("antworten"), rueck = document.getElementById("rueck");
+const pool = () => E.W.filter(x => x.i >= 0 && (auswahl === "alle" || x.k !== "s"));
+const hilfeVokal = x => vokalHilfe && x.k !== "s" && !x.zwielaut ? (x.lang ? "lang" : "kurz") : null;
+
+function zeichneWort() { wortEl.innerHTML = E.wortHtml(wort, { luecke: geloest ? "ok" : true, vokal: hilfeVokal(wort) }); }
+function naechste(w) {
+  if (!w) { if (!stapel.length) stapel = E.mischen(pool()); w = stapel.pop(); }
+  wort = w; fehler = 0; geloest = false;
+  E.zeige(karte, wort); zeichneWort(); E.rueck(rueck, null);
+  antw.querySelectorAll("button").forEach(b => { b.disabled = false; E.status(b, null); });
+}
+const GRUND = { "ß": "Langer Laut – dann ß.", "ss": "Kurzer Laut – dann ss.", "s": "Hier summt das s." };
+antw.addEventListener("click", e => {
+  const b = e.target.closest(".antwort"); if (!b || !wort || geloest) return;
+  if (b.dataset.t === wort.k) {
+    geloest = true; E.status(b, "ok"); E.status(karte, "ok"); zeichneWort();
+    E.rueck(rueck, "ok", GRUND[wort.k]); antw.querySelectorAll("button").forEach(x => x.disabled = true);
+    Runde.fertig({ ohneFehler: fehler === 0 });
+  } else {
+    fehler++; E.status(b, "noch"); b.disabled = true;
+    E.rueck(rueck, "noch", "Sprich das Wort noch einmal langsam.");
+  }
+});
+
+const weiter = E.knopf("Weiter", () => naechste(), "haupt"); weiter.dataset.runde = "aus";
+E.kinder(weiter);
+const hv = E.schalter("Lang oder kurz zeigen (Strich / Punkt)", an => { vokalHilfe = an; if (wort) zeichneWort(); });
+E.menue({
+  titel: "s, ss oder ß?",
+  beschreibung: "Lückenwörter: Zu jedem Bild fehlt der s-Laut. Die Kinder tippen s, ss oder ß.",
+  aufgabe: [E.gruppe("Wörter", [["alle", "Mit s, ss und ß"], ["ohneS", "Nur ss und ß"]], auswahl, v => { auswahl = v; stapel = []; naechste(); })],
+  hilfen: [hv],
+  steuerung: { neu: () => naechste(), loesung: () => { geloest = true; zeichneWort(); } }
+});
+if (Runde.aktiv) Runde.verbinde({ id: "luecke",
+  neueAufgabe(niveau, aus) {
+    auswahl = niveau >= 2 ? "alle" : "ohneS";
+    const frei = pool().filter(x => !(aus || []).includes("luecke-" + x.id)); const w = E.mischen(frei.length ? frei : pool())[0];
+    naechste(w); Runde.gestartet("luecke-" + w.id);
+  },
+  hilfe(an) { hv.setze(an); vokalHilfe = an; if (wort) zeichneWort(); } });
+else naechste();
+}
+</script>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+Hinweise.einbauen({
+ titel: "s, ss oder ß?",
+ teile: [
+  { h: "So geht es", punkte: [
+    "Das Kind benennt das Bild, spricht das Wort langsam und tippt den fehlenden Buchstaben.",
+    "Richtig: Der Buchstabe erscheint in der Lücke. Sonst wird die Karte ausgegraut und das Kind versucht es noch einmal.",
+    "**Weiter** holt das nächste Wort." ] },
+  { h: "Hilfe", punkte: [
+    "**Lang oder kurz zeigen**: Strich unter dem langen Selbstlaut, Punkt unter dem kurzen – wie im Tafelbild „Lang oder kurz?“.",
+    "Bei Maus und Haus steht ein Zwielaut (au). Dort wird nichts markiert." ] },
+ ]
+});
+</script>
+</body>
+</html>

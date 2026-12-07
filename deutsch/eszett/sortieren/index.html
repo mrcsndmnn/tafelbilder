@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>In welchen Korb? – Das ß</title>
+<link rel="stylesheet" href="../gemeinsam/eszett.css?v=2026120701">
+<style>
+/* Eine Karte oben in der Mitte, links und rechts je ein Korb */
+.korb{position:absolute;top:400px;width:400px;height:440px;border:4px solid transparent;border-radius:28px;cursor:pointer;display:flex;flex-direction:column;align-items:center;background:none;padding:0;font-family:var(--font);color:var(--ink)}
+.korb img{width:320px;height:320px;object-fit:contain;pointer-events:none}
+.korb b{font-size:72px;line-height:1}
+.korb .zahl{font-size:24px;color:var(--soft);min-height:30px}
+.korb.ziel{border-color:var(--line);background:var(--field)}
+.korb:focus-visible{outline:5px solid var(--ok);outline-offset:3px}
+#k1{left:90px}#k2{left:1110px}
+#karte{transition:left .35s ease, top .35s ease, transform .35s ease, opacity .35s}
+#karte.weg{transform:scale(.25);opacity:0}
+.wort{top:528px;font-size:84px}
+.rueck{top:650px}
+.fertig{position:absolute;left:0;width:100%;top:220px;text-align:center;font-size:60px;font-weight:700}
+@media (prefers-reduced-motion: reduce){#karte{transition:none}}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body class="tafel">
+<div id="fit"><div id="stage">
+  <div class="auftrag" id="auftrag">Ziehe die Karte in den richtigen Korb.</div>
+  <button class="korb" id="k1" type="button" data-k="ß"><img src="../gemeinsam/bilder/spiel-korb-1.webp" alt=""><b>ß</b><span class="zahl"></span></button>
+  <button class="korb" id="k2" type="button" data-k="x"><img src="../gemeinsam/bilder/spiel-korb-2.webp" alt=""><b id="k2t">kein ß</b><span class="zahl"></span></button>
+  <div class="wort" id="wort" hidden></div>
+  <div class="rueck" id="rueck" aria-live="polite"></div>
+  <div class="fertig" id="fertig" hidden>Alle Karten sind sortiert.</div>
+</div></div>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/eszett.js?v=2026120701"></script>
+<script>
+{
+const E = Eszett, S = E.buehne();
+const HOME = { x: 600, y: 110, g: 400 };
+let modus = "a", stapel = [], wort = null, fehler = 0, zeigeWort = false, sperre = false;
+const zahl = { "ß": 0, x: 0 };
+const karte = E.karte(HOME.x, HOME.y, HOME.g); karte.id = "karte";
+const koerbe = [...document.querySelectorAll(".korb")], rueck = document.getElementById("rueck"), wortEl = document.getElementById("wort"), fertigEl = document.getElementById("fertig");
+const passt = (korb, w) => (korb.dataset.k === "ß") === (w.k === "ß");
+
+function satz() { return modus === "a" ? E.W : E.W.filter(x => x.k !== "s"); }
+function zaehle() { koerbe.forEach(k => k.querySelector(".zahl").textContent = zahl[k.dataset.k] ? zahl[k.dataset.k] + (zahl[k.dataset.k] === 1 ? " Karte" : " Karten") : ""); }
+function heim() { E.setze(karte, HOME.x, HOME.y); }
+function naechste(w) {
+  wort = w || stapel.pop(); fehler = 0; sperre = false;
+  karte.classList.remove("weg"); heim(); E.zeige(karte, wort); karte.hidden = false;
+  wortEl.hidden = !zeigeWort; wortEl.innerHTML = E.wortHtml(wort);
+  E.rueck(rueck, null); fertigEl.hidden = true; nochmal.hidden = true;
+}
+function mischen() {
+  stapel = E.mischen(satz()); zahl["ß"] = 0; zahl.x = 0; zaehle();
+  document.getElementById("k2t").textContent = modus === "a" ? "kein ß" : "ss";
+  naechste();
+}
+function ablegen(korb) {
+  if (!wort || sperre) return;
+  koerbe.forEach(k => k.classList.remove("ziel"));
+  if (passt(korb, wort)) {
+    sperre = true; E.status(karte, "ok"); E.rueck(rueck, "ok");
+    const r = korb.offsetLeft + 200 - HOME.g / 2; E.setze(karte, r, 420); karte.classList.add("weg");
+    zahl[korb.dataset.k]++; zaehle();
+    if (Runde.aktiv) { Runde.fertig({ ohneFehler: fehler === 0 }); return; }
+    setTimeout(() => { if (stapel.length) naechste(); else { wort = null; karte.hidden = true; wortEl.hidden = true; E.rueck(rueck, null); fertigEl.hidden = false; nochmal.hidden = false; } }, 900);
+  } else {
+    fehler++; heim(); E.status(karte, "noch");
+    E.rueck(rueck, "noch", "Sprich das Wort noch einmal: " + wort.w);
+  }
+}
+E.ziehbar(karte, {
+  start: () => !sperre,
+  bewege: (x, y) => koerbe.forEach(k => k.classList.toggle("ziel", ueber(k, x, y))),
+  ende: (x, y, los) => { const k = koerbe.find(k => ueber(k, x, y)); if (los && k) ablegen(k); else { koerbe.forEach(k => k.classList.remove("ziel")); heim(); } }
+});
+function ueber(k, x, y) { const cx = x + HOME.g / 2, cy = y + HOME.g / 2; return cx > k.offsetLeft && cx < k.offsetLeft + k.offsetWidth && cy > k.offsetTop - 80 && cy < k.offsetTop + k.offsetHeight; }
+koerbe.forEach(k => k.addEventListener("click", () => ablegen(k)));
+
+const nochmal = E.knopf("Noch einmal", mischen, "haupt"); nochmal.dataset.runde = "aus";
+E.kinder(nochmal);
+const hilfeWort = E.schalter("Wort unter der Karte zeigen", an => { zeigeWort = an; wortEl.hidden = !an || !wort; });
+E.menue({
+  titel: "In welchen Korb?",
+  beschreibung: "Eine Karte nach der anderen in den richtigen Korb ziehen (oder den Korb antippen).",
+  aufgabe: [E.gruppe("Körbe", [["a", "ß oder kein ß"], ["b", "ß oder ss"]], modus, v => { modus = v; mischen(); })],
+  hilfen: [hilfeWort],
+  steuerung: { neu: mischen }
+});
+// Übungsrunde: eine Karte je Aufgabe (Niveau 1: ß oder kein ß · ab Niveau 2: ß oder ss)
+if (Runde.aktiv) Runde.verbinde({ id: "sortieren",
+  neueAufgabe(niveau, aus) {
+    modus = niveau >= 2 ? "b" : "a"; document.getElementById("k2t").textContent = modus === "a" ? "kein ß" : "ss";
+    const frei = satz().filter(x => !(aus || []).includes("sortieren-" + x.id)); const w = E.mischen(frei.length ? frei : satz())[0];
+    naechste(w); Runde.gestartet("sortieren-" + w.id);
+  },
+  hilfe(an) { hilfeWort.setze(an); zeigeWort = an; wortEl.hidden = !an || !wort; } });
+else mischen();
+}
+</script>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+Hinweise.einbauen({
+ titel: "In welchen Korb?",
+ teile: [
+  { h: "So geht es", punkte: [
+    "Das Kind benennt die Karte laut und zieht sie in einen Korb. Antippen des Korbs geht auch.",
+    "Passt die Karte, fliegt sie in den Korb und die nächste kommt. Sonst springt sie zurück.",
+    "Unter den Körben steht, wie viele Karten schon darin liegen." ] },
+  { h: "Körbe", punkte: [
+    "**ß oder kein ß**: alle 24 Karten, auch Wörter mit s und ss.",
+    "**ß oder ss**: nur die 18 Wörter mit ß und ss – hier entscheidet der lange oder kurze Laut." ] },
+ ]
+});
+</script>
+</body>
+</html>

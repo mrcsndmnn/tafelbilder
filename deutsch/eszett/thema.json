@@ -1,0 +1,36 @@
+{
+ "titel": "Das ß",
+ "fach": "Deutsch",
+ "tafelbilder": [
+  {
+   "id": "sortieren",
+   "titel": "In welchen Korb?",
+   "pfad": "sortieren/",
+   "runde": true,
+   "niveaus": [1, 2],
+   "dauerSek": 30,
+   "pruefung": "auto",
+   "svg": "<path d=\"M6 22h14l-2 14H8z\"/><path d=\"M24 22h14l-2 14H26z\"/><path d=\"M9 22 Q13 12 17 22M27 22 Q31 12 35 22\"/>"
+  },
+  {
+   "id": "luecke",
+   "titel": "s, ss oder ß?",
+   "pfad": "luecke/",
+   "runde": true,
+   "niveaus": [1, 2],
+   "dauerSek": 30,
+   "pruefung": "auto",
+   "svg": "<path d=\"M4 30h8M32 30h8\"/><rect x=\"15\" y=\"12\" width=\"14\" height=\"20\" rx=\"3\" stroke-dasharray=\"3 3\"/>"
+  },
+  {
+   "id": "lang-kurz",
+   "titel": "Lang oder kurz?",
+   "pfad": "lang-kurz/",
+   "runde": true,
+   "niveaus": [1],
+   "dauerSek": 25,
+   "pruefung": "auto",
+   "svg": "<path d=\"M6 18h18\"/><circle cx=\"34\" cy=\"18\" r=\"3\" fill=\"currentColor\"/><path d=\"M6 30h32\"/>"
+  }
+ ]
+}

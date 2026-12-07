@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Herr Eszett geht spazieren – Das ß</title>
+<link rel="stylesheet" href="../gemeinsam/eszett.css?v=2026120701">
+<style>
+/* Herr Eszett links, verdeckte Karte in der Mitte, Satzstreifen unten */
+.figur{position:absolute;left:110px;top:200px;width:330px;height:470px}
+.figur img{width:100%;height:100%;object-fit:contain}
+.satz{left:110px;top:730px;width:1180px;height:120px}
+.sammlung{position:absolute;left:110px;top:130px;width:1380px;display:grid;grid-template-columns:repeat(6,1fr);gap:22px 26px}
+.sammlung figure{margin:0;text-align:center}
+.sammlung img{width:100%;aspect-ratio:1;object-fit:contain;border:3px solid var(--line);border-radius:20px;padding:10px;background:#fff}
+.sammlung figcaption{font-size:30px;font-weight:700}
+.sammlung .m{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+#karte{cursor:pointer}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body class="tafel">
+<div id="fit"><div id="stage">
+  <div class="auftrag" id="auftrag">Hör zu: Was sieht Herr Eszett?</div>
+  <div class="figur"><img id="figur" src="../gemeinsam/bilder/figur-eszett-winkt.webp" alt="Herr Eszett"></div>
+  <div class="satz" id="satz" aria-live="polite"></div>
+  <div class="sammlung" id="sammlung" hidden></div>
+</div></div>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/eszett.js?v=2026120701"></script>
+<script>
+{
+const E = Eszett, S = E.buehne();
+// Geschichte: [Wort-ID oder null, Satz mit … an der Stelle des Wortes]
+const G = [
+  [null, "Das ist Herr Eszett. Er hat lange Beine und macht lange Schritte."],
+  ["fuss", "Zuerst zieht er die Schuhe aus. Er wackelt mit dem nackten …"],
+  ["strasse", "Dann läuft er los, über die …"],
+  ["grossmutter", "Da winkt ihm jemand zu. Es ist seine …"],
+  ["giesskanne", "Sie gießt die Blumen mit der …"],
+  ["blumenstrauss", "Sie schenkt Herrn Eszett einen bunten …"],
+  ["floss", "Am See liegt ein kleines …"],
+  ["strauss", "Darauf sitzt ein großer Vogel. Es ist ein …"],
+  ["fussball", "Zusammen spielen sie mit dem …"],
+  ["grillspiess", "Am Abend grillt die Oma für jeden einen …"],
+  ["kloss", "Herr Eszett isst lieber einen dicken …"],
+  ["sosse", "Darüber gießt er viel braune …"],
+  ["griessbrei", "Zum Nachtisch gibt es süßen …"],
+  [null, "Herr Eszett ist satt und froh. Alle seine Wörter haben ein ß."]
+];
+let schritt = 0, stufe = 0;   // stufe: 0 verdeckt · 1 Bild · 2 Wort
+let wortHilfe = false;
+const karte = E.karte(560, 150, 480); karte.id = "karte";
+const satz = document.getElementById("satz"), figur = document.getElementById("figur"), sammlung = document.getElementById("sammlung");
+
+function zeichne() {
+  const [id, text] = G[schritt], x = id && E.by(id), ende = schritt === G.length - 1;
+  figur.src = E.pfad(!x ? "figur-eszett-winkt" : "figur-eszett");
+  karte.hidden = !x || ende; sammlung.hidden = !ende; figur.parentNode.hidden = ende; satz.hidden = false;
+  document.getElementById("auftrag").textContent = ende ? "Das hat Herr Eszett gesehen." : x ? (stufe === 0 ? "Was sieht Herr Eszett? Tippe auf die Karte." : stufe === 1 ? "Sprich das Wort." : "Sprich den Satz nach.") : "Hör zu.";
+  if (x) {
+    if (stufe === 0) E.verdecke(karte); else if (!karte.querySelector("img")) E.zeige(karte, x);
+    satz.innerHTML = "<span>" + (stufe === 2 ? E.esc(text.replace(" …", " ")) + "<b>" + E.wortHtml(x, { markiere: wortHilfe }) + "</b>." : E.esc(text)) + "</span>";
+  } else satz.textContent = text;
+  if (ende) sammlung.innerHTML = G.filter(g => g[0]).map(g => { const w = E.by(g[0]); return `<figure><img src="${w.bild}" alt=""><figcaption>${E.wortHtml(w, { markiere: wortHilfe })}</figcaption></figure>`; }).join("");
+  weiter.textContent = ende ? "Von vorn" : "Weiter";
+}
+function vor() {
+  if (G[schritt][0] && stufe < 2) { stufe++; if (stufe === 1) E.zeige(karte, E.by(G[schritt][0])); }
+  else if (schritt < G.length - 1) { schritt++; stufe = 0; }
+  else { schritt = 0; stufe = 0; }
+  zeichne();
+}
+function zurueck() { if (stufe > 0) { stufe = 0; } else if (schritt > 0) { schritt--; stufe = G[schritt][0] ? 2 : 0; if (stufe) E.zeige(karte, E.by(G[schritt][0])); } zeichne(); }
+karte.addEventListener("click", () => { if (stufe < 2) vor(); });
+
+const weiter = E.knopf("Weiter", vor, "haupt");
+E.kinder(weiter);
+const m = E.menue({
+  titel: "Herr Eszett geht spazieren",
+  beschreibung: "Einstieg: Bildergeschichte mit zwölf ß-Wörtern. Jede Karte wird erst aufgedeckt und benannt, dann erscheint der ganze Satz.",
+  hilfen: [E.schalter("ß unterstreichen", an => { wortHilfe = an; zeichne(); })],
+  steuerung: { zuruecksetzen: () => { schritt = 0; stufe = 0; zeichne(); } }
+});
+m.steuer("Einen Schritt zurück", zurueck);
+zeichne();
+}
+</script>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+Hinweise.einbauen({
+ titel: "Herr Eszett geht spazieren",
+ teile: [
+  { h: "So geht es", punkte: [
+    "Satz vorlesen, Kinder raten. **Weiter** (oder Antippen der Karte) deckt das Bild auf: Die Kinder benennen es.",
+    "Noch einmal **Weiter**: Der Satz wird mit dem Wort vervollständigt und im Chor nachgesprochen.",
+    "Am Ende stehen alle zwölf Wörter auf einen Blick: gemeinsam sprechen, lange Laute mit den Armen „ziehen“." ] },
+  { h: "Idee", punkte: [
+    "Herr Eszett hat lange Beine: Nach einem **langen** Laut kommt das ß. Lange Schritte beim Sprechen machen.",
+    "„Großmutter“ zeigt die Oma: Die Kinder sagen oft „Oma“ – dann nach dem langen Wort fragen.",
+    "Hilfe **ß unterstreichen** erst einschalten, wenn die Kinder das Wort selbst gesprochen haben." ] },
+ ]
+});
+</script>
+</body>
+</html>

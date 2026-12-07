@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>So schreibe ich ß – Das ß</title>
+<link rel="stylesheet" href="../gemeinsam/eszett.css?v=2026120701">
+<style>
+.pad{position:absolute;left:470px;top:100px;width:660px;height:660px;border:3px solid var(--line);border-radius:28px;background:#fff;touch-action:none;overflow:hidden}
+.pad svg,.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.pad canvas{cursor:crosshair}
+#spur{stroke-dasharray:1200;stroke-dashoffset:0}
+#spur.lauf{animation:schreib 3.2s ease-in-out}
+@keyframes schreib{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+.zeichen{display:none}
+.hilfe .zeichen{display:inline}
+@media (prefers-reduced-motion: reduce){#spur.lauf{animation:none}}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body class="tafel">
+<div id="fit"><div id="stage">
+  <div class="auftrag" id="auftrag">Fahre das ß mit dem Finger nach.</div>
+  <div class="pad" id="pad">
+    <svg viewBox="0 0 400 400" aria-label="Vierlinien-Lineatur mit ß zum Nachspuren">
+      <rect x="20" y="170" width="360" height="100" fill="#f3f6f2"/>
+      <g stroke="#b9c2bc" stroke-width="2"><line x1="20" y1="70" x2="380" y2="70"/><line x1="20" y1="170" x2="380" y2="170"/><line x1="20" y1="350" x2="380" y2="350"/></g>
+      <line x1="20" y1="270" x2="380" y2="270" stroke="#5d6862" stroke-width="3"/>
+      <path d="M150 270 L150 125 C150 62 258 60 258 120 C258 158 222 172 204 175 C268 180 288 214 284 238 C279 278 232 284 202 268" fill="none" stroke="#e3e7e4" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="spur" d="M150 270 L150 125 C150 62 258 60 258 120 C258 158 222 172 204 175 C268 180 288 214 284 238 C279 278 232 284 202 268" fill="none" stroke="#1d2320" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="zeichen">
+        <circle cx="150" cy="270" r="14" fill="#1d2320"/><circle cx="150" cy="270" r="6" fill="#fff"/>
+        <g fill="#1d2320" font-size="28" font-weight="700" font-family="Andika,sans-serif"><text x="112" y="205">1</text><text x="270" y="98">2</text><text x="298" y="236">3</text></g>
+        <g fill="none" stroke="#1d2320" stroke-width="3" stroke-linecap="round"><path d="M126 230 V180 M118 192 L126 180 L134 192"/><path d="M226 66 Q252 64 264 84 M254 72 L264 84 L250 86"/><path d="M300 254 Q296 278 276 290 M290 290 L276 290 L280 276"/></g>
+      </g>
+    </svg>
+    <canvas id="cv" width="1320" height="1320"></canvas>
+  </div>
+</div></div>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/eszett.js?v=2026120701"></script>
+<script>
+{
+const E = Eszett, S = E.buehne();
+const pad = document.getElementById("pad"), cv = document.getElementById("cv"), cx = cv.getContext("2d"), spur = document.getElementById("spur");
+let stift = null, farbe = "#1d2320";
+const punkt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * cv.width, (e.clientY - r.top) / r.height * cv.height]; };
+cv.addEventListener("pointerdown", e => {
+  e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  stift = punkt(e); cx.lineWidth = 30; cx.lineCap = cx.lineJoin = "round"; cx.strokeStyle = cx.fillStyle = farbe;
+  cx.beginPath(); cx.arc(stift[0], stift[1], 15, 0, 7); cx.fill();
+});
+cv.addEventListener("pointermove", e => { if (!stift) return; const p = punkt(e); cx.beginPath(); cx.moveTo(stift[0], stift[1]); cx.lineTo(p[0], p[1]); cx.stroke(); stift = p; });
+["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => stift = null));
+const loeschen = () => cx.clearRect(0, 0, cv.width, cv.height);
+const vorschreiben = () => { spur.classList.remove("lauf"); void spur.getBoundingClientRect(); spur.classList.add("lauf"); };
+
+E.kinder(E.knopf("Vorschreiben", vorschreiben), E.knopf("Löschen", loeschen, "haupt"));
+E.menue({
+  titel: "So schreibe ich ß",
+  beschreibung: "Schreibspur in der Vierlinien-Lineatur. Das ß reicht von der Grundlinie bis in die Oberlänge.",
+  aufgabe: [E.gruppe("Stift", [["#1d2320", "Schwarz"], ["#5d6862", "Grau"]], farbe, v => farbe = v)],
+  hilfen: [E.schalter("Startpunkt, Zahlen und Pfeile", an => pad.classList.toggle("hilfe", an))],
+  steuerung: { zuruecksetzen: loeschen }
+});
+}
+</script>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+Hinweise.einbauen({
+ titel: "So schreibe ich ß",
+ teile: [
+  { h: "So geht es", punkte: [
+    "**Vorschreiben** zeigt die Bewegung langsam. Dazu sprechen: „Unten anfangen, hoch bis oben, oben ein kleiner Bauch, unten ein großer Bauch.“",
+    "Dann fährt ein Kind mit dem Finger oder Stift nach. **Löschen** macht die Fläche wieder frei.",
+    "Vorher in der Luft, auf dem Rücken des Partners oder im Sand üben." ] },
+  { h: "Hilfe", punkte: [
+    "**Startpunkt, Zahlen und Pfeile** zeigt den Startpunkt (schwarzer Punkt) und die Reihenfolge der Bewegung.",
+    "Die Form ist eine Druckschrift-Form. Bitte mit der Schreibweise im Arbeitsheft der Klasse vergleichen." ] },
+ ]
+});
+</script>
+</body>
+</html>

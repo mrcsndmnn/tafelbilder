@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Wundertüte – Das ß</title>
+<link rel="stylesheet" href="../gemeinsam/eszett.css?v=2026120701">
+<style>
+#tuete{position:absolute;left:560px;top:130px;width:480px;height:480px;border:0;background:none;padding:0;cursor:pointer;border-radius:28px}
+#tuete img{width:100%;height:100%;object-fit:contain}
+#tuete:focus-visible{outline:5px solid var(--ok);outline-offset:4px}
+#tuete.wackel img{animation:wackel .45s 2}
+@keyframes wackel{0%,100%{transform:none}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion: reduce){#tuete.wackel img{animation:none}}
+.wort{top:600px}
+.antworten{top:600px}
+.rueck{top:770px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body class="tafel">
+<div id="fit"><div id="stage">
+  <div class="auftrag" id="auftrag"></div>
+  <button id="tuete" type="button" aria-label="In die Wundertüte greifen"><img id="tueteBild" src="../gemeinsam/bilder/spiel-tuete-zu.webp" alt=""></button>
+  <div class="wort" id="wort" hidden></div>
+  <div class="antworten" id="antworten" hidden>
+    <button class="antwort" type="button" data-a="ja">ß</button>
+    <button class="antwort" type="button" data-a="nein">kein ß</button>
+  </div>
+  <div class="rueck" id="rueck" aria-live="polite"></div>
+</div></div>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/eszett.js?v=2026120701"></script>
+<script>
+{
+const E = Eszett, S = E.buehne();
+let modus = "ss", stapel = [], wort = null, markiere = false;
+const tuete = document.getElementById("tuete"), tBild = document.getElementById("tueteBild");
+const wortEl = document.getElementById("wort"), antw = document.getElementById("antworten"), rueck = document.getElementById("rueck"), auftrag = document.getElementById("auftrag");
+const karte = E.karte(560, 120, 460); karte.hidden = true;
+
+function zurTuete() {
+  wort = null; karte.hidden = true; wortEl.hidden = true; antw.hidden = true; tuete.hidden = false;
+  tBild.src = E.pfad("spiel-tuete-zu"); E.rueck(rueck, null);
+  auftrag.textContent = "Tippe auf die Wundertüte.";
+  wortKnopf.hidden = true; weiter.hidden = true;
+}
+function ziehen() {
+  if (!stapel.length) stapel = E.mischen(modus === "ss" ? E.W.filter(x => x.k === "ß") : E.W);
+  wort = stapel.pop();
+  tBild.src = E.pfad("spiel-tuete-auf"); tuete.classList.remove("wackel"); void tuete.offsetWidth; tuete.classList.add("wackel");
+  setTimeout(() => {
+    tuete.hidden = true; karte.hidden = false; E.zeige(karte, wort);
+    auftrag.textContent = modus === "ss" ? "Was ist das? Sprich das Wort." : "Was ist das? Hörst du ein ß?";
+    antw.hidden = modus === "ss"; antw.querySelectorAll("button").forEach(b => { b.disabled = false; E.status(b, null); });
+    wortKnopf.hidden = false; weiter.hidden = false;
+  }, E.bewegt === false ? 0 : 700);
+}
+function zeigeWort() { if (!wort) return; antw.hidden = true; wortEl.hidden = false; wortEl.innerHTML = E.wortHtml(wort, { markiere }); }
+antw.addEventListener("click", e => {
+  const b = e.target.closest(".antwort"); if (!b || !wort) return;
+  const ok = (b.dataset.a === "ja") === (wort.k === "ß");
+  E.status(b, ok ? "ok" : "noch"); E.status(karte, ok ? "ok" : "noch");
+  E.rueck(rueck, ok ? "ok" : "noch", ok ? null : "Sprich das Wort noch einmal langsam.");
+  if (ok) antw.querySelectorAll("button").forEach(x => x.disabled = true);
+});
+tuete.addEventListener("click", ziehen);
+
+const wortKnopf = E.knopf("Wort", zeigeWort), weiter = E.knopf("Weiter", zurTuete, "haupt");
+E.kinder(wortKnopf, weiter);
+E.menue({
+  titel: "Wundertüte",
+  beschreibung: "Aus der Tüte kommt eine Bildkarte. Die Kinder benennen sie – im Modus „Gemischt“ entscheiden sie zusätzlich, ob sie ein ß hören.",
+  aufgabe: [E.gruppe("Karten in der Tüte", [["ss", "Nur ß-Wörter"], ["mix", "Gemischt: Hörst du ß?"]], modus, v => { modus = v; stapel = []; zurTuete(); })],
+  hilfen: [E.schalter("ß im Wort unterstreichen", an => { markiere = an; if (!wortEl.hidden) zeigeWort(); })],
+  steuerung: { neu: () => { stapel = []; zurTuete(); } }
+});
+zurTuete();
+}
+</script>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+Hinweise.einbauen({
+ titel: "Wundertüte",
+ teile: [
+  { h: "So geht es", punkte: [
+    "Ein Kind tippt auf die Tüte. Eine Karte springt heraus, die Klasse benennt sie.",
+    "**Wort** zeigt das geschriebene Wort. **Weiter** legt die Karte weg, die Tüte ist wieder zu.",
+    "Jede Karte kommt nur einmal, bis die Tüte leer ist. Danach wird neu gemischt." ] },
+  { h: "Modus „Gemischt“", punkte: [
+    "Auch Wörter mit ss und s sind in der Tüte. Die Kinder tippen **ß** oder **kein ß**.",
+    "Gut als digitale Fortsetzung des Fühlsäckchens mit echten Gegenständen." ] },
+ ]
+});
+</script>
+</body>
+</html>

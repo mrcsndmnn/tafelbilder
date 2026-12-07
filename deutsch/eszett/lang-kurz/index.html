@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Lang oder kurz? – Das ß</title>
+<link rel="stylesheet" href="../gemeinsam/eszett.css?v=2026120701">
+<style>
+.wort{top:470px}
+.antworten{top:640px}
+.antwort{min-width:300px;font-size:56px}
+.antwort i{display:block;background:var(--ink);border-radius:6px;flex:none}
+.rueck{top:812px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body class="tafel">
+<div id="fit"><div id="stage">
+  <div class="auftrag" id="auftrag">Klingt der Selbstlaut lang oder kurz?</div>
+  <div class="wort" id="wort"></div>
+  <div class="antworten" id="antworten">
+    <button class="antwort" type="button" data-a="lang"><i style="width:90px;height:12px"></i>lang</button>
+    <button class="antwort" type="button" data-a="kurz"><i style="width:24px;height:24px;border-radius:50%"></i>kurz</button>
+  </div>
+  <div class="rueck" id="rueck" aria-live="polite"></div>
+</div></div>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/eszett.js?v=2026120701"></script>
+<script>
+{
+const E = Eszett, S = E.buehne();
+let stapel = [], wort = null, fehler = 0, geloest = false, markiere = false;
+const karte = E.karte(620, 90, 360);
+const wortEl = document.getElementById("wort"), antw = document.getElementById("antworten"), rueck = document.getElementById("rueck");
+// Nur Wörter mit ß oder ss und einfachem Selbstlaut (ie zählt als langes i), ohne Zwielaut
+const pool = () => E.W.filter(x => (x.k === "ß" || x.k === "ss") && !x.zwielaut);
+
+function zeichneWort() {
+  wortEl.innerHTML = geloest ? E.wortHtml(wort, { vokal: wort.lang ? "lang" : "kurz", markiere: true }) : E.wortHtml(wort, { markiere });
+}
+function naechste(w) {
+  if (!w) { if (!stapel.length) stapel = E.mischen(pool()); w = stapel.pop(); }
+  wort = w; fehler = 0; geloest = false;
+  E.zeige(karte, wort); zeichneWort(); E.rueck(rueck, null);
+  antw.querySelectorAll("button").forEach(b => { b.disabled = false; E.status(b, null); });
+}
+antw.addEventListener("click", e => {
+  const b = e.target.closest(".antwort"); if (!b || !wort || geloest) return;
+  if ((b.dataset.a === "lang") === wort.lang) {
+    geloest = true; E.status(b, "ok"); E.status(karte, "ok"); zeichneWort();
+    E.rueck(rueck, "ok", wort.lang ? "Lang – darum ß." : "Kurz – darum ss.");
+    antw.querySelectorAll("button").forEach(x => x.disabled = true);
+    Runde.fertig({ ohneFehler: fehler === 0 });
+  } else {
+    fehler++; E.status(b, "noch");
+    E.rueck(rueck, "noch", "Sprich das Wort noch einmal ganz langsam.");
+  }
+});
+
+const weiter = E.knopf("Weiter", () => naechste(), "haupt"); weiter.dataset.runde = "aus";
+E.kinder(weiter);
+const hm = E.schalter("ß und ss unterstreichen", an => { markiere = an; if (wort) zeichneWort(); });
+E.menue({
+  titel: "Lang oder kurz?",
+  beschreibung: "Die Kinder hören auf den Selbstlaut vor dem s-Laut. Nach dem Lösen erscheinen Strich (lang) oder Punkt (kurz) und die Regel: lang → ß, kurz → ss.",
+  hilfen: [hm],
+  steuerung: { neu: () => naechste(), loesung: () => { geloest = true; zeichneWort(); } }
+});
+if (Runde.aktiv) Runde.verbinde({ id: "lang-kurz",
+  neueAufgabe(niveau, aus) {
+    const frei = pool().filter(x => !(aus || []).includes("lang-kurz-" + x.id)); const w = E.mischen(frei.length ? frei : pool())[0];
+    naechste(w); Runde.gestartet("lang-kurz-" + w.id);
+  },
+  hilfe(an) { hm.setze(an); markiere = an; if (wort) zeichneWort(); } });
+else naechste();
+}
+</script>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+Hinweise.einbauen({
+ titel: "Lang oder kurz?",
+ teile: [
+  { h: "So geht es", punkte: [
+    "Das Wort langsam sprechen. Bei einem **langen** Laut einen großen Schritt machen, bei einem **kurzen** einen kleinen Hüpfer.",
+    "Dann **lang** oder **kurz** antippen. Richtig: Strich oder Punkt erscheint unter dem Selbstlaut, dazu die Regel.",
+    "Wörter: alle ß- und ss-Wörter ohne Zwielaut (Blumenstrauß und Strauß fehlen deshalb)." ] },
+  { h: "Hinweis", punkte: [
+    "„ie“ in Gießkanne, Grillspieß und Grießbrei gilt als langes i und wird ganz unterstrichen." ] },
+ ]
+});
+</script>
+</body>
+</html>
