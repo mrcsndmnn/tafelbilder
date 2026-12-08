@@ -160,7 +160,7 @@ a.runde-knopf:focus-visible{outline:4px solid #2f7d4f;outline-offset:2px}
 <script src="gemeinsam/inhalte.js?v=2026112301"></script>
 <script src="gemeinsam/bilder.js?v=2026112301"></script>
 <script src="../gemeinsam/silben.js"></script>
-<script src="gemeinsam/spiele.js?v=2026112801"></script>
+<script src="gemeinsam/spiele.js?v=2026120801"></script>
 <script>
 const V = Spiele, B = SPIELBILDER, SP = V.SPIELE, sitz = V.sitzung;
 const svg = id => `<svg viewBox="0 0 200 200" aria-hidden="true">${B[id]()}</svg>`;
@@ -207,7 +207,7 @@ let auswahl = V.ablauf().filter(x => WAEHLBAR.includes(x) && V.passt(x, V.klasse
 // Vorschläge: je Platz eine Liste von Möglichkeiten – genommen wird die erste, die zur gewählten Klasse passt
 const VORSCHLAEGE = [
   ["Deutsch-Stunde", [["blitzlesen"], ["bildergeschichte"]]],
-  ["Mathe-Stunde", [["einmaleins-rakete", "rechen-bingo"], ["uhr-werkstatt"]]],
+  ["Mathe-Stunde", [["einmaleins-rakete", "additions-rakete", "rechen-bingo"], ["uhr-werkstatt"]]],
   ["Mathe-Stunde mit Bingo", [["rechen-bingo"], ["uhr-werkstatt"]]],
   ["SU-Stunde", [["wer-wohnt-wo"], ["was-fehlt", "wer-bin-ich"]]],
   ["Spiele 45 Minuten", [["versteckt", "wer-bin-ich"], ["reime", "wimmelbild"], ["gluecksrad"]]],

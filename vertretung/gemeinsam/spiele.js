@@ -29,6 +29,7 @@
     blitzlesen: { titel: "Blitzlesen", pfad: "deutsch/blitzlesen/", bild: "blitz", art: "Deutsch", fach: "deutsch", nr: "D5", gen: "lesen-schreiben", niveau: "★–★★★" },
     "rechen-bingo": { titel: "Rechen-Bingo", pfad: "mathe/rechen-bingo/", bild: "bingo", art: "Mathe", fach: "mathe", nr: "M3", gen: "bingo", niveau: "★–★★★" },
     "einmaleins-rakete": { titel: "Einmaleins-Rakete", pfad: "mathe/einmaleins-rakete/", bild: "rakete", art: "Mathe", fach: "mathe", nr: "M4", gen: "rechnen", niveau: "★★–★★★" },
+    "additions-rakete": { titel: "Additions-Rakete", pfad: "mathe/additions-rakete/", bild: "rakete", art: "Mathe", fach: "mathe", nr: "M5", gen: "rechnen", niveau: "★–★★★" },
     "uhr-werkstatt": { titel: "Uhr-Werkstatt", pfad: "mathe/uhr-werkstatt/", bild: "uhr", art: "Mathe", fach: "mathe", nr: "M9", gen: "uhrzeit", niveau: "★–★★★" },
     "wer-wohnt-wo": { titel: "Wer wohnt wo?", pfad: "su/wer-wohnt-wo/", bild: "wald", art: "Sachunterricht", fach: "su", nr: "S1", niveau: "★–★★★" },
   };

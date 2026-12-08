@@ -139,6 +139,20 @@
    "pruefung": "auto"
   },
   {
+   "id": "additions-rakete",
+   "titel": "Additions-Rakete",
+   "pfad": "mathe/additions-rakete/",
+   "svg": "<path d=\"M22 4 C30 12 30 26 26 32 H18 C14 26 14 12 22 4 Z\"/><path d=\"M18 32 L13 39 M26 32 L31 39\"/><path d=\"M22 14 V24 M17 19 H27\"/>",
+   "runde": true,
+   "niveaus": [
+    1,
+    2,
+    3
+   ],
+   "dauerSek": 30,
+   "pruefung": "auto"
+  },
+  {
    "id": "uhr-werkstatt",
    "titel": "Uhr-Werkstatt",
    "pfad": "mathe/uhr-werkstatt/",

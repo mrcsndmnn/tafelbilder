@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Additions-Rakete – Vertretungsbaukasten</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../../gemeinsam/spiele.css?v=2026112803">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.wahlzeile{position:absolute;left:24px;right:24px;top:92px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.wahlzeile .glabel{font-size:22px;font-weight:700;color:var(--soft)}
+.wahlzeile .feld{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700}
+.wahlzeile input{width:96px;height:52px;font:inherit;font-size:26px;text-align:center;border:3px solid #9aa39e;border-radius:12px;background:#fff;color:var(--ink)}
+.wahlzeile input:focus-visible{outline:4px solid var(--ok);outline-offset:2px}
+.wahlzeile .trenn{flex-basis:100%;height:0}
+.wahlzeile .hinweis{flex-basis:100%;font-size:18px;color:var(--soft);font-weight:400}
+.bahn{position:absolute;top:172px;width:160px;height:556px;border-radius:24px;background:#f3f5f4;overflow:hidden;border:3px solid #9aa39e}
+.bahn.k{left:60px} .bahn.l{left:1380px}
+.bahn .stufe{position:absolute;left:12px;right:12px;height:0;border-top:2px dashed #cfd6d1}
+.bahn .ziel{position:absolute;top:8px;left:0;right:0;text-align:center}
+.bahn .ziel svg{width:70px;height:70px}
+.bahn .rakete{position:absolute;left:25px;width:110px;height:110px;transition:bottom .7s cubic-bezier(.3,1.4,.5,1)}
+.bahn .rakete svg{width:110px;height:110px}
+.bahn .wer{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6px;font-size:24px;font-weight:700;color:#1d2320;background:rgba(255,255,255,.85);margin:0 10px;border-radius:12px;padding:2px 0}
+.bahn .wer svg{width:36px;height:36px}
+.bahn .zaehl{position:absolute;top:80px;left:0;right:0;text-align:center;font-size:20px;font-weight:700;color:var(--soft)}
+.bahn.sieg{box-shadow:0 0 0 8px #f7c52b}
+.mitte{position:absolute;left:290px;width:1020px;top:172px;height:556px;border:5px solid var(--ink);border-radius:30px;background:#fffdf3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.mitte .rechnung{font-size:170px;font-weight:700;line-height:1;white-space:nowrap}
+.mitte .ergebnis{font-size:120px;font-weight:700;color:var(--ok);line-height:1;min-height:120px}
+.mitte .ergebnis.zu{color:#cfd6d1}
+/* Hilfe: Zwanzigerfeld (bis 20) – erster Summand blau, zweiter rot, Fünfer-Lücken */
+.mitte .punktfeld{display:flex;flex-direction:column;gap:6px}
+.mitte .punktfeld div{display:flex;gap:6px}
+.mitte .punktfeld i{width:30px;height:30px;border-radius:50%;border:2px solid #cfd6d1;display:block;box-sizing:border-box}
+.mitte .punktfeld i.a{background:#4f86d6;border-color:#4f86d6}
+.mitte .punktfeld i.b{background:#d0473f;border-color:#d0473f}
+.mitte .punktfeld i.f{margin-left:16px}
+.mitte .tipp{font-size:30px;color:var(--soft);font-weight:700}
+.mitte.mit-hilfe{gap:10px}
+.mitte.mit-hilfe .rechnung{font-size:120px}
+.mitte.mit-hilfe .ergebnis{font-size:84px;min-height:84px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Additions-Rakete",
+ teile: [
+  { h: "Worum geht es?", text: "Plusaufgaben automatisieren als Spiel „Klasse gegen Lehrkraft“: Zwei Raketen fliegen um die Wette – die der Klasse (Stern) und die der Lehrkraft (Eule)." },
+  { h: "So geht es", punkte: [
+    "Eine Aufgabe erscheint. Alle denken still nach, auf ein Zeichen antwortet die Klasse im Chor: „8 plus 5 ist 13.“",
+    "**✓ Richtig**: Die Rakete der Klasse steigt eine Stufe. **✗ Noch nicht**: Die Rakete der Lehrkraft steigt. Danach wird die Lösung gezeigt.",
+    "Wer zuerst oben ist, gewinnt und bekommt einen Punkt oben in der Kopfleiste (Stern oder Eule). **Weiter** startet ein neues Spiel." ] },
+  { h: "Im Lehrkraftmenü", punkte: [
+    "**Zahlenraum von … bis …**: Alle Ergebnisse liegen in diesem Bereich (z. B. von 10 bis 20). Die Zahlen in der Aufgabe sind nie größer als das Ergebnis. Schnellwahl: bis 10, bis 20, bis 100.",
+    "**Runden bis zum Sieg**: Wie viele richtige Antworten die Rakete bis nach oben braucht (1 bis 20). Eine Änderung startet ein neues Spiel.",
+    "**Hilfe**: bis 20 ein Zwanzigerfeld (erste Zahl blau, zweite rot) und ein Tipp zum Zehnerübergang („Erst bis zur 10: 8 + 2 + 3“), bei größeren Zahlen ein Tipp „Erst die Zehner, dann die Einer“." ] },
+  { h: "Passendes Arbeitsblatt", punkte: ["Generator **G-M3/M4 Rechenblätter**: Päckchen und Rechenmauern."] },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../gemeinsam/inhalte.js?v=2026112301"></script>
+<script src="../../gemeinsam/bilder.js?v=2026112301"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../../gemeinsam/spiele.js?v=2026120801"></script>
+<script>
+const V = Spiele, S = V.buehne();
+const HOEHE = 440;   // Flughöhe der Rakete in Pixeln (von der Startlinie bis zum Ziel)
+// Einstellungen gelten nur in diesem Tab und starten passend zum Niveau der Startseite
+const STD_BIS = { 1: 10, 2: 20, 3: 100 }[V.niveau()] || 20;
+let von = V.sitzung.hol("add-von", 0), bis = V.sitzung.hol("add-bis", STD_BIS), runden = V.sitzung.hol("add-runden", 10);
+let stand = { k: 0, l: 0 }, auf = null, offen = false, vorbei = false, letzte = "";
+
+// ---------- Einstellungen (landen im Lehrkraftmenü) ----------
+const zeile = V.el("div", "wahlzeile"); S.appendChild(zeile);
+const zahl = (wert, min, max, aria) => { const i = V.el("input"); i.type = "number"; i.min = min; i.max = max; i.step = 1; i.value = wert; i.inputMode = "numeric"; i.setAttribute("aria-label", aria); i.addEventListener("focus", () => i.select()); return i; };
+const vonIn = zahl(von, 0, 999, "Zahlenraum von"), bisIn = zahl(bis, 2, 1000, "Zahlenraum bis"), rundenIn = zahl(runden, 1, 20, "Runden bis zum Sieg");
+const feld = (text, ...el) => { const f = V.el("label", "feld"); f.append(text, ...el); return f; };
+zeile.append(V.el("span", "glabel", "Zahlenraum"), feld("von", vonIn), feld("bis", bisIn));
+[10, 20, 100].forEach(n => zeile.appendChild(V.knopf("bis " + n, () => { vonIn.value = 0; bisIn.value = n; uebernimmZahlenraum(); })));
+zeile.append(V.el("div", "trenn"), V.el("span", "glabel", "Runden bis zum Sieg"), feld("", rundenIn));
+[5, 10, 15].forEach(n => zeile.appendChild(V.knopf(String(n), () => { rundenIn.value = n; uebernimmRunden(); })));
+const hinweisZR = V.el("div", "hinweis"); zeile.appendChild(hinweisZR);
+const ganz = (x, min, max, std) => { const n = Math.round(Number(x)); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : std; };
+// geaendert = das Feld, das gerade bearbeitet wurde; passt „von“ nicht zu „bis“, wird das andere Feld nachgezogen
+function uebernimmZahlenraum(geaendert) {
+  let a = ganz(vonIn.value, 0, 999, von), b = ganz(bisIn.value, 2, 1000, bis);   // kleinste Aufgabe: 1 + 1
+  if (a > b) { if (geaendert === bisIn) a = b; else b = Math.max(2, a); }
+  von = a; bis = b; vonIn.value = a; bisIn.value = b;
+  V.sitzung.setz("add-von", a); V.sitzung.setz("add-bis", b);
+  zeigeZR(); if (auf && !vorbei) naechste();          // neue Aufgabe im neuen Zahlenraum, Spielstand bleibt
+}
+function uebernimmRunden() {
+  runden = ganz(rundenIn.value, 1, 20, 10); rundenIn.value = runden; V.sitzung.setz("add-runden", runden);
+  baueStufen(); neu();                                // andere Rundenzahl: neues Spiel
+}
+const zeigeZR = () => { hinweisZR.textContent = `Alle Ergebnisse liegen zwischen ${Math.max(2, von)} und ${bis}.`; };
+[vonIn, bisIn].forEach(i => { i.addEventListener("change", () => uebernimmZahlenraum(i)); i.addEventListener("keydown", e => { if (e.key === "Enter") uebernimmZahlenraum(i); }); });
+rundenIn.addEventListener("change", uebernimmRunden); rundenIn.addEventListener("keydown", e => { if (e.key === "Enter") uebernimmRunden(); });
+zeigeZR();
+
+// ---------- Raketenbahnen ----------
+const bahn = (wer, bild, name) => {
+  const b = V.el("div", "bahn " + wer, `<div class="ziel">${V.bild(wer === "k" ? "stern" : "eule")}</div><div class="stufen"></div>` +
+    `<div class="rakete">${V.bild("rakete")}</div><div class="zaehl"></div><div class="wer">${V.bild(bild)}${name}</div>`);
+  S.appendChild(b); return b;
+};
+const bK = bahn("k", "stern", "Klasse"), bL = bahn("l", "eule", "Lehrkraft");
+const schritt = () => HOEHE / runden;
+function baueStufen() {
+  [bK, bL].forEach(b => { b.querySelector(".stufen").innerHTML = runden > 20 ? "" :
+    Array.from({ length: runden }, (_, i) => `<div class="stufe" style="bottom:${70 + (i + 1) * schritt()}px"></div>`).join(""); });
+}
+const zeigeRaketen = () => {
+  [[bK, stand.k, "Klasse"], [bL, stand.l, "Lehrkraft"]].forEach(([b, n, name]) => {
+    b.querySelector(".rakete").style.bottom = 48 + n * schritt() + "px";
+    b.querySelector(".zaehl").textContent = `${n} / ${runden}`;
+    b.setAttribute("aria-label", `${name}: ${n} von ${runden}`);
+  });
+};
+
+const mitte = V.el("div", "mitte"); mitte.setAttribute("aria-live", "polite"); S.appendChild(mitte);
+const richtigKn = V.knopf("✓ Richtig", () => werte(true), "haupt");
+const falschKn = V.knopf("✗ Noch nicht", () => werte(false));
+const loesKn = V.knopf("Lösung", () => { offen = true; zeige(); r.satz(auf.satz); V.sprich(auf.sprich); });
+const r = V.rahmen({ id: "additions-rakete", titel: "Additions-Rakete", satz: "… plus … ist …", onWeiter: () => naechste(), onNeu: () => neu(), onHilfe: () => zeige(),
+  extra: [V.kind(richtigKn), V.kind(falschKn), loesKn] });
+
+// ---------- Aufgaben ----------
+// Ergebnis s liegt zwischen von und bis, beide Summanden mindestens 1 (also nie größer als s)
+function neueAufgabe() {
+  const unten = Math.max(2, von);
+  for (let v = 0; v < 50; v++) {
+    const s = V.zufall(unten, bis), a = V.zufall(1, s - 1), b = s - a;
+    const zeige = `${a} + ${b}`;
+    if (zeige === letzte && bis - unten > 1) continue;
+    letzte = zeige;
+    return { zeige, erg: s, a, b, satz: `${a} plus ${b} ist ${s}.`, sprich: `${a} plus ${b} ist ${s}.` };
+  }
+}
+function tipp() {
+  const { a, b, erg } = auf;
+  if (erg <= 20) {   // Zehnerübergang: erst bis zur 10
+    if (a < 10 && erg > 10 && b > 10 - a) return `Tipp: Erst bis zur 10: ${a} + ${10 - a} + ${b - (10 - a)}`;
+    return "";
+  }
+  const z = b - b % 10, e = b % 10;   // erst die Zehner, dann die Einer
+  if (z && e) return `Tipp: Erst die Zehner, dann die Einer: ${a} + ${z} + ${e}`;
+  if ((a % 10) + e >= 10 && e) return `Tipp: Erst bis zum Zehner: ${a} + ${10 - a % 10} + ${e - (10 - a % 10)}`;
+  return "";
+}
+function punktfeld() {
+  if (auf.erg > 20) return "";
+  let h = '<div class="punktfeld" aria-hidden="true">';
+  for (let z = 0; z < 2; z++) {
+    h += "<div>";
+    for (let i = 0; i < 10; i++) { const n = z * 10 + i; h += `<i class="${n < auf.a ? "a" : n < auf.erg ? "b" : ""}${i === 5 ? " f" : ""}"></i>`; }
+    h += "</div>";
+  }
+  return h + "</div>";
+}
+function zeige() {
+  if (!auf) return;
+  mitte.classList.toggle("mit-hilfe", r.hilfe);
+  mitte.innerHTML = `<div class="rechnung">${auf.zeige} =</div><div class="ergebnis${offen ? "" : " zu"}">${offen ? auf.erg : "?"}</div>` +
+    (r.hilfe ? punktfeld() + `<div class="tipp">${tipp()}</div>` : "");
+}
+
+// ---------- Ablauf ----------
+function naechste() {
+  if (vorbei) { neu(); return; }
+  V.stop(); auf = neueAufgabe(); offen = false; zeige();
+  richtigKn.disabled = falschKn.disabled = false; loesKn.disabled = false;
+  r.satz("… plus … ist …");
+}
+function werte(ok) {
+  if (!auf || richtigKn.disabled) return;
+  richtigKn.disabled = falschKn.disabled = true;
+  stand[ok ? "k" : "l"]++; zeigeRaketen();
+  offen = true; zeige(); r.satz(auf.satz);
+  if (ok) V.klang("richtig"); else V.sprich(auf.sprich);
+  if (Runde.aktiv) { V.fertig(ok); return; }
+  const sieger = stand.k >= runden ? "k" : stand.l >= runden ? "l" : null;
+  if (sieger) { vorbei = true; V.punkt(sieger); (sieger === "k" ? bK : bL).classList.add("sieg");
+    V.nach(900, () => sieger === "k" ? V.lob("Die Ra-ke-te der Klas-se ist o-ben!") : V.noch("Die Eu-le war schnel-ler. Noch ei-ne Run-de?")); return; }
+  V.nach(1600, naechste);
+}
+function neu() { V.stop(); stand = { k: 0, l: 0 }; vorbei = false; bK.classList.remove("sieg"); bL.classList.remove("sieg"); zeigeRaketen(); naechste(); }
+baueStufen();
+// Übungsrunde: eine Aufgabe je Kind (★ bis 10, ★★ bis 20, ★★★ bis 100); die Lehrkraft tippt richtig oder falsch
+if (!V.runde({ id: "additions-rakete", neu: n => { von = 0; bis = { 1: 10, 2: 20, 3: 100 }[n] || 20; naechste(); return "ar-" + auf.zeige; },
+  knoepfe: [richtigKn, falschKn, loesKn], hilfe: an => { r.setzeHilfe(an); zeige(); } })) neu();
+</script>
+</body>
+</html>
