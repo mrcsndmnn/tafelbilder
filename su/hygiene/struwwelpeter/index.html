@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Hilf dem Struwwelpeter! – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+#kind{position:absolute;left:590px;top:96px;width:421px;height:760px;overflow:visible}
+#kind .spot{fill:transparent;cursor:pointer}
+#kind .ring{fill:none;stroke:var(--ink);stroke-width:5;stroke-dasharray:10 8}
+#kind .ring.ok{stroke:var(--ok);stroke-dasharray:none}
+.werkzeug{width:150px;height:150px;border:3px solid var(--line);border-radius:16px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}
+.werkzeug img{width:110px;height:100px;object-fit:contain;pointer-events:none}
+.werkzeug .name{font-size:19px;font-weight:700;line-height:1.1;text-align:center;white-space:nowrap}
+.werkzeug.benutzt{opacity:.35}
+.ablage.links{left:24px;top:96px;width:352px;height:780px}
+.etikett{position:absolute;left:1090px;width:470px;min-height:64px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-size:28px;font-weight:700;
+  display:flex;align-items:center;padding:6px 14px;line-height:1.2}
+.etikett.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+#linien{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+#linien line{stroke:var(--ink);stroke-width:3;stroke-dasharray:4 6}
+.rm{position:absolute;left:1090px;top:740px;width:470px}
+.rm .streifen{font-size:28px}
+.vn{display:flex;gap:60px;justify-content:center;align-items:flex-end}
+.vn figure{margin:0;text-align:center;font-size:28px;font-weight:700}
+.vn img{height:600px;display:block}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Hilf dem Struwwelpeter!",
+ teile: [
+  { h: "Worum geht es?", text: "Einstieg in das Thema: Merkmale fehlender Pflege benennen und die passende Pflege zuordnen." },
+  { h: "So geht es", punkte: [
+    "**Entdecken:** Die Kinder tippen auf eine Stelle am Kind, die nicht gepflegt aussieht. Ein Kreis und ein Wortkärtchen erscheinen, z. B. „zerzauste Haare“.",
+    "**Pflegen:** Ein Werkzeug von links auf die passende Stelle ziehen (oder Werkzeug antippen, dann die Stelle). Die Stelle wird sauber.",
+    "Handy und Ball sind Ablenker: „Hilft das beim Pflegen?“",
+    "**Vorher – Nachher** im Menü stellt beide Bilder nebeneinander." ] },
+  { h: "Sprache", text: "Mit **Hilfen** erscheint das Satzmuster „Er muss sich die Haare kämmen.“ Nach jeder Pflege steht der passende Satz im Streifen rechts unten." },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+
+// Stellen am Bild (Koordinaten im Bild 504 × 909)
+const STELLEN = [
+  { k: "haare",    vor: "zer-zaus-te Haa-re",         nach: "ge-kämm-te Haa-re",       werkzeug: ["kamm", "haarbuerste"],
+    satz: "Er muss sich die Haa-re käm-men.", fertig: "Er kämmt sich die Haa-re.", formen: [["e", 250, 82, 150, 98]] },
+  { k: "gesicht",  vor: "Schmutz im Ge-sicht",          nach: "sau-be-res Ge-sicht",     werkzeug: ["waschlappen"],
+    satz: "Er muss sich das Ge-sicht wa-schen.", fertig: "Er wäscht sich das Ge-sicht.", formen: [["e", 250, 172, 100, 32]] },
+  { k: "zaehne",   vor: "gelb-li-che Zäh-ne",          nach: "wei-ße Zäh-ne",           werkzeug: ["zahnbuerste"],
+    satz: "Er muss sich die Zäh-ne put-zen.", fertig: "Er putzt sich die Zäh-ne.", formen: [["e", 250, 218, 46, 17]] },
+  { k: "kleidung", vor: "fle-cki-ge Klei-dung",         nach: "sau-be-re Klei-dung",     werkzeug: ["tshirt"],
+    satz: "Er muss sich fri-sche Sa-chen an-zie-hen.", fertig: "Er zieht sich fri-sche Sa-chen an.", formen: [["r", 102, 250, 300, 659]] },
+  { k: "haende",   vor: "schmut-zi-ge Hän-de",         nach: "sau-be-re Hän-de",        werkzeug: ["seife"],
+    satz: "Er muss sich die Hän-de wa-schen.", fertig: "Er wäscht sich die Hän-de.", formen: [["e", 72, 482, 46, 34], ["e", 432, 482, 46, 34]] },
+  { k: "naegel",   vor: "lan-ge, schmut-zi-ge Nä-gel", nach: "kur-ze, sau-be-re Nä-gel", werkzeug: ["nagelschere"],
+    satz: "Er muss sich die Nä-gel schnei-den.", fertig: "Er schnei-det sich die Nä-gel.", formen: [["e", 46, 526, 40, 26], ["e", 460, 520, 40, 26]] },
+];
+const WERKZEUGE = [
+  { k: "kamm", bild: "kamm", name: "der Kamm" }, { k: "haarbuerste", bild: "haarbuerste", name: "die Bürs-te" },
+  { k: "waschlappen", bild: "waschlappen", name: "der Wasch-lap-pen" }, { k: "zahnbuerste", bild: "zahnbuerste", name: "die Zahn-bürs-te" },
+  { k: "tshirt", bild: "tshirt-frisch", name: "das T-Shirt" }, { k: "seife", bild: "seife", name: "die Sei-fe" },
+  { k: "nagelschere", bild: "nagelschere", name: "die Na-gel-sche-re" }, { k: "handy", bild: "handy", name: "das Han-dy", ablenker: true },
+  { k: "ball", bild: "ball", name: "der Ball", ablenker: true },
+];
+const SK = 421 / 504, KX = 590, KY = 96;      // Maßstab und Lage des Bildes auf der Bühne
+const NS = "http://www.w3.org/2000/svg";
+const sv = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+
+// ---------- Bild: vorher unten, nachher darüber, nur in den gepflegten Stellen sichtbar ----------
+const svg = sv("svg", { id: "kind", viewBox: "0 0 504 909", role: "img", "aria-label": "Ein Kind, das sich lange nicht gepflegt hat" });
+const clip = sv("clipPath", { id: "sauber" }); const defs = sv("defs", {}); defs.appendChild(clip); svg.appendChild(defs);
+svg.appendChild(sv("image", { href: B + "kind-vorher.webp", width: 504, height: 909 }));
+svg.appendChild(sv("image", { href: B + "kind-nachher.webp", width: 504, height: 909, "clip-path": "url(#sauber)" }));
+const form = (f, cls) => f[0] === "e" ? sv("ellipse", { cx: f[1], cy: f[2], rx: f[3], ry: f[4], class: cls }) : sv("rect", { x: f[1], y: f[2], width: f[3], height: f[4], rx: 30, class: cls });
+const ringe = sv("g", {}); svg.appendChild(ringe);
+S.appendChild(svg);
+const linien = sv("svg", { id: "linien", viewBox: "0 0 1600 900", "aria-hidden": "true" }); S.appendChild(linien);
+
+const ablage = P.blk(24, 96, 352, 780, "ablage links");
+const rm = P.blk(1090, 740, 470, 0, "rm"); const streifen = P.streifen(rm);
+
+STELLEN.forEach((s, i) => {
+  s.y = 112 + i * 100;
+  s.spots = s.formen.map(f => { const e = form(f, "spot"); e.setAttribute("aria-label", "Stelle: " + P.ohne(s.vor)); e.setAttribute("tabindex", "0"); svg.appendChild(e); return e; });
+  s.ziele = s.spots.map(el => ({ el, s }));
+  s.spots.forEach(el => { el.addEventListener("click", () => entdecke(s)); el.addEventListener("keydown", e => { if (e.key === "Enter") entdecke(s); }); });
+  s.etikett = P.blk(1090, s.y, 470, 0, "etikett"); s.etikett.hidden = true;
+});
+const werkzeuge = WERKZEUGE.map((w, i) => {
+  const el = P.el("div", "werkzeug", `<img src="${B + w.bild}.webp" alt=""><span class="name hilfe">${P.w(w.name)}</span>`);
+  el.setAttribute("aria-label", P.ohne(w.name)); S.appendChild(el);
+  return Object.assign({ el, platz: i }, w);
+});
+function heim(w) { P.setze(w.el, 36 + (w.platz % 2) * 172, 104 + Math.floor(w.platz / 2) * 154); }
+
+// ---------- Entdecken ----------
+function entdecke(s) {
+  if (s.gefunden) return;
+  s.gefunden = true;
+  s.formen.forEach(f => ringe.appendChild(Object.assign(form(f, "ring"), { stelle: s.k })));
+  s.etikett.hidden = false; s.etikett.innerHTML = P.w(s.vor);
+  zeichneLinien();
+  if (P.hilfen()) P.melde(streifen, "", s.satz);
+}
+function zeichneLinien() {
+  linien.innerHTML = "";
+  STELLEN.filter(s => s.gefunden).forEach(s => {
+    const f = s.formen[s.formen.length - 1], fx = f[0] === "e" ? f[1] + f[3] : f[1] + f[3], fy = f[0] === "e" ? f[2] : f[2] + 40;
+    linien.appendChild(sv("line", { x1: KX + fx * SK, y1: KY + fy * SK, x2: 1090, y2: s.y + 32 }));
+  });
+}
+
+// ---------- Pflegen ----------
+let fehler = 0;
+const zieh = P.zieher({
+  ziele: () => STELLEN.filter(s => !s.sauber).flatMap(s => s.ziele), ablage, nah: 30,
+  lege(w, z) {
+    const s = z.s;
+    if (w.ablenker) { heim(w); fehler++; P.melde(streifen, "noch", ["Hilft das beim Pfle-gen?", "Nein! Da-mit pflegt man sich nicht."]); return; }
+    if (!s.werkzeug.includes(w.k)) { heim(w); fehler++; P.melde(streifen, "noch", "Das passt hier nicht. Pro-bie-re ein an-de-res Werk-zeug."); return; }
+    heim(w); entdecke(s); pflege(s);
+  },
+  zurueck(w) { heim(w); },
+});
+STELLEN.forEach(s => s.ziele.forEach(z => zieh.zielbar(z)));
+werkzeuge.forEach(w => zieh.ziehbar(w));
+
+function pflege(s) {
+  s.sauber = true;
+  const start = performance.now();
+  s.formen.forEach(f => {
+    const e = form(f, ""); clip.appendChild(e);
+    // sanftes Aufdecken: die Form wächst von der Mitte aus
+    if (f[0] === "e") P.anim(500, p => { p = Math.max(0, p); e.setAttribute("rx", f[3] * p); e.setAttribute("ry", f[4] * p); });
+  });
+  [...ringe.children].filter(r => r.stelle === s.k).forEach(r => r.classList.add("ok"));
+  s.etikett.classList.add("ok"); s.etikett.innerHTML = P.w(s.nach);
+  s.spots.forEach(el => el.setAttribute("aria-label", "gepflegt: " + P.ohne(s.nach)));
+  const fertig = STELLEN.every(x => x.sauber);
+  P.melde(streifen, "ok", fertig ? [s.fertig, "Su-per! Jetzt ist er ge-pflegt."] : s.fertig);
+  if (fertig) { P.fertig(fehler === 0); STELLEN.forEach(x => x.spots.forEach(el => el.style.cursor = "default")); }
+}
+
+function neu() {
+  zieh.abbrechen(); fehler = 0; clip.innerHTML = ""; ringe.innerHTML = ""; linien.innerHTML = "";
+  STELLEN.forEach(s => { s.gefunden = s.sauber = false; s.etikett.hidden = true; s.etikett.className = "etikett"; s.spots.forEach(el => { el.style.cursor = ""; el.setAttribute("aria-label", "Stelle: " + P.ohne(s.vor)); }); });
+  P.mischen(werkzeuge).forEach((w, i) => { w.platz = i; heim(w); });
+  P.melde(streifen, "", "");
+}
+
+// ---------- Vorher – Nachher ----------
+const vn = P.tafelauf({ x: 300, y: 60, w: 1000, h: 790 });
+vn.el.setAttribute("aria-label", "Vorher und nachher");
+vn.el.innerHTML = `<div class="vn"><figure><img src="${B}kind-vorher.webp" alt="Das Kind vorher: ungepflegt"><figcaption>${P.w("vor-her")}</figcaption></figure>
+  <figure><img src="${B}kind-nachher.webp" alt="Das Kind nachher: gepflegt"><figcaption>${P.w("nach-her")}</figcaption></figure></div>`;
+const vnKnopf = P.schalter("Vorher – Nachher", false, v => v ? vn.zeige() : vn.zu());
+vn.el.appendChild(P.knopf("Schließen", () => { vnKnopf.setze(false); vn.zu(); }));
+vn.el.lastChild.style.alignSelf = "center";
+
+P.kopf({ titel: "Hilf dem Struwwelpeter!", auftrag: "Was muss er pfle-gen? Zie-he das Werk-zeug an die Stel-le.", say: "Er muss sich die Haa-re käm-men.",
+  onNeu: neu, extra: [vnKnopf], woerter: ["käm-men", "wa-schen", "put-zen", "schnei-den", "an-zie-hen", "die Haa-re", "das Ge-sicht", "die Zäh-ne", "die Hän-de", "die Nä-gel"] });
+if (!P.runde({ id: "struwwelpeter", neu: () => neu() })) neu();
+</script>
+</body>
+</html>

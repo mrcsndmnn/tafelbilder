@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Wie oft ist regelmäßig? – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.spalte{position:absolute;top:96px;width:292px;height:548px;border:3px dashed var(--line);border-radius:16px;background:var(--feld)}
+.spalte .kopfz{position:absolute;left:0;right:0;top:0;height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:27px;font-weight:700;line-height:1.15;
+  border-bottom:3px solid var(--line);padding:0 8px}
+.taet{width:270px;height:72px;border:3px solid var(--ink);border-radius:12px;background:#fff;display:flex;align-items:center;gap:8px;padding:4px 8px;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.taet img{width:56px;height:56px;object-fit:contain;flex:none;pointer-events:none}
+.taet .t{font-size:23px;font-weight:700;line-height:1.12;white-space:normal}
+.taet .mk.pfeil{background:var(--nochrand);font-size:28px;width:48px;height:48px;right:-14px;top:-20px}
+.ablage.unten{left:24px;top:732px;width:1552px;height:152px}
+.rm{position:absolute;left:24px;top:652px;width:1552px}
+.geist{position:absolute;width:270px;height:80px;border:3px dashed var(--nochrand);border-radius:12px;pointer-events:none}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Wie oft ist regelmäßig?",
+ teile: [
+  { h: "Worum geht es?", text: "Die Häufigkeit von Pflegehandlungen einschätzen (Heft S. 4, Lösung S. 27)." },
+  { h: "So geht es", punkte: [
+    "Die Kinder schätzen zuerst und legen alle Karten in die Spalten. Es gibt dabei noch keine Rückmeldung.",
+    "**Prüfen** zeigt ✓ an den passenden Karten. Bei den anderen zeigt ein Pfeil, in welche Richtung die Karte wandern müsste. Abweichungen sind kein „falsch“, sondern ein Gesprächsanlass.",
+    "**Lösung zeigen** im Menü legt alle Karten in die Spalte aus dem Heft." ] },
+  { h: "Lösung (Heft S. 27)", punkte: [
+    "Zähne putzen, Hände waschen, Haare kämmen: **mehrmals am Tag** (S. 17: mindestens 2× täglich; S. 15; S. 11).",
+    "Unterwäsche (Unterhose und Socken) wechseln: **einmal am Tag** (S. 22).",
+    "Haare waschen: **einmal pro Woche** – alle 2–3 Tage gilt auch als passend (S. 11: 1–2× pro Woche).",
+    "Fingernägel schneiden: **einmal pro Woche** (S. 14)." ] },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+const SPALTEN = ["mehr-mals am Tag", "ein-mal am Tag", "al-le 2 bis 3 Ta-ge", "ein-mal pro Wo-che", "sel-te-ner"];
+const TAET = [
+  { k: "zaehne",  text: "Zäh-ne put-zen",                bild: "zahnbuerste", ok: [0] },
+  { k: "waesche", text: "Un-ter-wä-sche wech-seln", bild: "socken", ok: [1] },
+  { k: "haende",  text: "Hän-de wa-schen",               bild: "hw-3",        ok: [0] },
+  { k: "haare",   text: "Haa-re wa-schen",               bild: "duschgel",    ok: [3, 2], loes: 3 },
+  { k: "kaemmen", text: "Haa-re käm-men",                bild: "kamm",        ok: [0] },
+  { k: "naegel",  text: "Fin-ger-nä-gel schnei-den",     bild: "nagelschere", ok: [3] },
+];
+const SX = i => 24 + i * 312;
+
+const spalten = SPALTEN.map((t, i) => {
+  const el = P.blk(SX(i), 96, 292, 548, "spalte"); el.innerHTML = `<div class="kopfz">${P.w(t)}</div>`;
+  el.setAttribute("aria-label", "Spalte: " + P.ohne(t));
+  return { el, i, karten: [] };
+});
+const ablage = P.blk(24, 732, 1552, 152, "ablage unten");
+const rm = P.blk(24, 652, 1552, 0, "rm"); const streifen = P.streifen(rm); rm.hidden = true;
+const karten = TAET.map(t => {
+  const el = P.el("div", "taet", `<img src="${B + t.bild}.webp" alt=""><span class="t">${P.w(t.text)}</span>`); S.appendChild(el);
+  return Object.assign({ el, spalte: null, platz: 0 }, t);
+});
+let geprueft = false, pz = 0;
+
+const zieh = P.zieher({
+  ziele: () => spalten, ablage, nah: 10,
+  lege(k, sp) { raus(k); sp.karten.push(k); k.spalte = sp; ordne(); zurueck(); },
+  zurueck(k) { raus(k); k.spalte = null; ordne(); zurueck(); },
+});
+spalten.forEach(s => zieh.zielbar(s)); karten.forEach(k => zieh.ziehbar(k));
+function raus(k) { if (k.spalte) k.spalte.karten = k.spalte.karten.filter(x => x !== k); }
+function ordne() {
+  spalten.forEach(s => s.karten.forEach((k, j) => P.setze(k.el, SX(s.i) + 11, 186 + j * 76)));
+  karten.filter(k => !k.spalte).forEach(k => P.setze(k.el, 40 + k.platz * 256, 772));
+}
+// Jede Änderung nach dem Prüfen nimmt die Marken wieder weg
+function zurueck() { if (!geprueft) return; geprueft = false; karten.forEach(k => P.marke(k.el, null)); S.querySelectorAll(".geist").forEach(g => g.remove()); rm.hidden = true; }
+
+function pruefen() {
+  zurueck();
+  const offen = karten.filter(k => !k.spalte).length;
+  rm.hidden = false;
+  if (offen) { P.melde(streifen, "noch", "Le-ge erst al-le Kar-ten in ei-ne Spal-te."); return; }
+  geprueft = true; pz++;
+  let alle = true;
+  karten.forEach(k => {
+    if (k.ok.includes(k.spalte.i)) { P.marke(k.el, "ok"); return; }
+    alle = false; P.marke(k.el, "noch");
+    const m = k.el.querySelector(".mk"), ziel = k.loes ?? k.ok[0];
+    m.textContent = ziel < k.spalte.i ? "←" : "→"; m.classList.add("pfeil");
+    k.el.dataset.pruef = ziel < k.spalte.i ? "öfter" : "seltener";
+  });
+  P.melde(streifen, alle ? "ok" : "", alle ? "Su-per! Das passt zu un-se-rem Heft." : "Der Pfeil zeigt: öf-ter (←) o-der sel-te-ner (→). Was meint ihr?");
+  if (alle) P.fertig(pz === 1);
+}
+function loesung() {
+  zieh.abbrechen(); geprueft = false;
+  spalten.forEach(s => s.karten = []);
+  karten.forEach(k => { P.marke(k.el, null); const sp = spalten[k.loes ?? k.ok[0]]; sp.karten.push(k); k.spalte = sp; });
+  ordne(); pruefen();
+}
+function neu() {
+  zieh.abbrechen(); geprueft = true; zurueck();
+  spalten.forEach(s => s.karten = []);
+  P.mischen(karten).forEach((k, i) => { k.platz = i; k.spalte = null; });
+  ordne();
+}
+
+const lKnopf = P.knopf("Lösung zeigen", loesung);
+P.kopf({ titel: "Wie oft ist regelmäßig?", auftrag: "Wie oft machst du das? Le-ge je-de Kar-te in ei-ne Spal-te.", say: "Ich put-ze mir mehr-mals am Tag die Zäh-ne.",
+  onPruefen: pruefen, onNeu: neu, extra: [lKnopf] });
+if (!P.runde({ id: "wie-oft", neu: () => { pz = 0; neu(); } })) neu();
+</script>
+</body>
+</html>

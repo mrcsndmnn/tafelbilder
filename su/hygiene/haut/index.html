@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Haut als Schutzschild – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.text{position:absolute;left:36px;top:104px;width:830px;font-size:30px;line-height:1.2}
+.text p{margin:0 0 12px;min-height:72px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.luecke{display:inline-block;width:236px;height:70px;border:3px dashed var(--ink);border-radius:12px;background:var(--feld);vertical-align:middle}
+.luecke.voll{border-style:solid;border-color:var(--ok);background:var(--okbg)}
+.wort{width:224px;height:60px;font-size:28px}
+.wort.fest{border-color:var(--ok);background:var(--okbg);box-shadow:none}
+.wort.wackel{animation:wackel .4s}
+@keyframes wackel{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.ablage.unten{left:24px;top:776px;width:844px;height:108px}
+.rm{position:absolute;left:24px;top:688px;width:844px}
+.rm .streifen{font-size:30px;min-height:64px;padding:6px 16px}
+/* rechte Seite: außen – Mauer – innen */
+.aussen{position:absolute;left:900px;top:96px;width:676px;height:470px}
+.angreifer{position:absolute;width:120px;height:120px;transition:transform 1s ease,opacity 1s ease}
+.angreifer img{width:100%;height:100%;object-fit:contain}
+.bewegt .angreifer{animation:draengeln 1.6s ease-in-out infinite alternate}
+@keyframes draengeln{from{translate:0 0}to{translate:0 26px}}
+.abgeprallt .angreifer{transform:translateY(-200px) rotate(-25deg);opacity:0;animation:none}
+.mauer{position:absolute;left:900px;top:576px;width:676px;height:150px;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:1fr 1fr;gap:6px}
+.stein{border:3px solid #b5674d;border-radius:14px;background:#f3c6a8}
+.stein.loch{background:#fff;border-style:dashed;border-color:#8d9892}
+.stein.neu{animation:plopp .5s}
+@keyframes plopp{0%{transform:scale(.4)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.innen{position:absolute;left:900px;top:736px;width:676px;height:148px;border-radius:16px;background:#fbe9e1;display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:700;color:#8a4b37}
+.beschr{position:absolute;left:900px;top:96px;font-size:24px;font-weight:700;color:var(--soft)}
+.freund{position:absolute;width:96px;height:96px;opacity:0;transition:opacity .8s}
+.freund img{width:100%;height:100%;object-fit:contain}
+.sicher .freund{opacity:1}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Haut als Schutzschild",
+ teile: [
+  { h: "Worum geht es?", text: "Die Haut als Organ mit Schutzfunktion verstehen (Heft S. 7)." },
+  { h: "So geht es", punkte: [
+    "Links stehen fünf Sätze mit Lücken. Die Kinder ziehen die Wörter aus der Ablage in die Lücken.",
+    "Jedes richtige Wort bleibt liegen und schließt ein Loch in der Hautmauer rechts. Ein falsches Wort wackelt und springt zurück.",
+    "Ist die Mauer dicht, prallen Schmutz, Bakterien und Viren ab. Die freundlichen Hautbakterien bleiben auf der Haut: Sie gehören dazu und helfen beim Schützen." ] },
+  { h: "Hinweis", text: "Die Sätze sind eigene Formulierungen mit den fünf Wörtern aus dem Heft (Organ, Bakterien, gesund, regelmäßig, Gesicht). Bei Bedarf an den Wortlaut im Heft anpassen." },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+// Sätze: _ = Lücke
+const SAETZE = [
+  { k: "organ",  wort: "Or-gan",          vor: "Die Haut ist ein",               nach: "." },
+  { k: "bakt",   wort: "Bak-te-ri-en",    vor: "Sie schützt vor Schmutz und", nach: "." },
+  { k: "gesund", wort: "ge-sund",         vor: "Da-mit die Haut",                nach: "bleibt, pfle-gen wir sie." },
+  { k: "regel",  wort: "re-gel-mä-ßig",   vor: "Wir wa-schen uns",               nach: "." },
+  { k: "gesicht", wort: "Ge-sicht",       vor: "Hän-de und",                     nach: "wa-schen wir je-den Tag." },
+];
+const LOECHER = [1, 3, 4, 6, 10];   // Steine in der Mauer (0–15), die zu Beginn fehlen
+
+const text = P.blk(36, 110, 820, 0, "text");
+SAETZE.forEach(s => {
+  const p = P.el("p"); p.innerHTML = `<span>${P.w(s.vor)}</span>`;
+  s.luecke = P.el("span", "luecke"); s.luecke.setAttribute("aria-label", "Lücke"); p.appendChild(s.luecke);
+  if (s.nach !== ".") p.insertAdjacentHTML("beforeend", `<span>${P.w(s.nach)}</span>`); else s.luecke.insertAdjacentHTML("afterend", '<span style="margin-left:-6px">.</span>');
+  text.appendChild(p);
+});
+const rm = P.blk(24, 688, 844, 0, "rm"); const streifen = P.streifen(rm);
+const ablage = P.blk(24, 776, 844, 108, "ablage unten");
+
+// rechte Seite
+const beschr = P.blk(910, 100, 0, 0, "beschr"); beschr.innerHTML = P.w("au-ßen");
+const aussen = P.blk(900, 96, 676, 470, "aussen" + (P.bewegt ? " bewegt" : ""));
+const ANGR = [["keim-schmutz", 40, 300], ["keim-bakterie", 200, 250], ["keim-virus", 360, 300], ["keim-bakterie", 520, 250], ["keim-schmutz", 130, 110], ["keim-virus", 450, 100]];
+ANGR.forEach(([b, x, y], i) => { const a = P.el("div", "angreifer", `<img src="${B + b}.webp" alt="">`); P.setze(a, x, y); a.style.animationDelay = (i * .27) + "s"; aussen.appendChild(a); });
+aussen.setAttribute("role", "img"); aussen.setAttribute("aria-label", "Schmutz, Bakterien und Viren wollen in die Haut");
+const mauer = P.blk(900, 576, 676, 150, "mauer"); mauer.setAttribute("role", "img");
+const steine = Array.from({ length: 16 }, () => { const s = P.el("div", "stein"); mauer.appendChild(s); return s; });
+const innen = P.blk(900, 736, 676, 148, "innen"); innen.innerHTML = P.w("in-nen: dein Kör-per");
+const freunde = [[960, 520], [1240, 522], [1480, 520]].map(([x, y]) => { const f = P.el("div", "freund", `<img src="${B}keim-hautbakterie.webp" alt="">`); P.setze(f, x, y); S.appendChild(f); return f; });
+
+const karten = SAETZE.map(s => { const el = P.el("div", "karte wort", P.w(s.wort)); S.appendChild(el); return { el, s, platz: 0, fest: false }; });
+let fehler = 0;
+const zieh = P.zieher({
+  ziele: () => SAETZE.filter(s => !s.voll).map(s => s.ziel), ablage, nah: 30,
+  lege(k, z) {
+    if (k.s !== z.s) { heim(k); fehler++; k.el.classList.remove("wackel"); void k.el.offsetWidth; k.el.classList.add("wackel");
+      P.melde(streifen, "noch", "Lies den Satz noch ein-mal."); return; }
+    const r = P.rect(z.el); P.setze(k.el, r.x + 6, r.y + 5); k.el.style.width = k.el.style.fontSize = "";
+    k.fest = true; k.el.classList.add("fest"); z.s.voll = true; z.el.classList.add("voll");
+    k.el.setAttribute("aria-label", P.ohne(k.s.wort) + " – richtig");
+    schliesseLoch();
+  },
+  zurueck(k) { heim(k); },
+});
+karten.forEach(k => zieh.ziehbar(k));
+SAETZE.forEach(s => { s.ziel = { el: s.luecke, s }; zieh.zielbar(s.ziel); });
+function heim(k) { P.setze(k.el, 34 + k.platz * 166, 800); k.el.style.width = "160px"; k.el.style.fontSize = "24px"; }
+
+function schliesseLoch() {
+  const n = SAETZE.filter(s => s.voll).length, l = steine[LOECHER[n - 1]];
+  l.classList.remove("loch"); l.classList.add("neu");
+  if (n === SAETZE.length) {
+    aussen.classList.add("abgeprallt"); S.classList.add("sicher");
+    P.melde(streifen, "ok", "Die Mau-er ist dicht! Die Haut schützt uns.");
+    P.fertig(fehler === 0);
+  } else P.melde(streifen, "ok", "Rich-tig! Ein Loch ist zu.");
+}
+function neu() {
+  zieh.abbrechen(); fehler = 0;
+  SAETZE.forEach(s => { s.voll = false; s.luecke.classList.remove("voll"); });
+  steine.forEach((s, i) => { s.className = "stein" + (LOECHER.includes(i) ? " loch" : ""); });
+  aussen.classList.remove("abgeprallt"); S.classList.remove("sicher");
+  P.mischen(karten).forEach((k, i) => { k.platz = i; k.fest = false; k.el.classList.remove("fest", "wackel"); k.el.removeAttribute("aria-label"); heim(k); });
+  P.melde(streifen, "", "");
+}
+
+P.kopf({ titel: "Haut als Schutzschild", auftrag: "Zie-he die Wör-ter in die Lü-cken. Mach die Mau-er dicht!", say: "Die Haut ist ein Or-gan.",
+  onNeu: neu, woerter: SAETZE.map(s => s.wort) });
+if (!P.runde({ id: "haut", neu: () => neu() })) neu();
+</script>
+</body>
+</html>

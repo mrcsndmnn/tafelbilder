@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Hygiene und Körperpflege – Tafelbilder</title>
+<meta name="description" content="Interaktive Tafelbilder zum Sachunterricht-Thema Hygiene und Körperpflege.">
+<link rel="stylesheet" href="../../gemeinsam/zurueck.css">
+<link rel="stylesheet" href="../../gemeinsam/silben.css">
+<style>
+@font-face{font-family:"Andika";src:url("../../fonts/Andika-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url("../../fonts/Andika-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{
+  --bg:#f4f7f4; --card:#ffffff; --ink:#1d2320; --soft:#5d6862; --line:#d5ddd7; --accent:#2f7d4f; --su:#4f8a2f; --su-bg:#e9f3e1;
+  --font:"Andika","Segoe UI",system-ui,-apple-system,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#151a17; --card:#1f2622; --ink:#e8eee9; --soft:#a9b4ad; --line:#334039; --accent:#6cc28f; --su:#9bd07a; --su-bg:#24321d; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 56px}
+.zurueck-zeile{max-width:none;margin:0 0 20px}
+h1{font-size:clamp(30px,5vw,44px);margin:0 0 4px;line-height:1.15}
+.unter{margin:0;color:var(--soft);max-width:62ch}
+h2{font-size:26px;margin:36px 0 0;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:2px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}
+@media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+a.kachel{display:grid;grid-template-columns:64px 1fr;gap:6px 16px;align-items:start;text-decoration:none;color:inherit;background:var(--card);
+  border:2px solid var(--line);border-radius:16px;padding:18px;min-width:0;transition:border-color .15s,transform .15s}
+a.kachel:hover{border-color:var(--su);transform:translateY(-2px)}
+a.kachel:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sym{grid-row:span 3;width:64px;height:64px;border-radius:14px;background:var(--su-bg);display:grid;place-items:center;color:var(--su)}
+.sym svg{width:44px;height:44px}
+.nr{font-size:14px;font-weight:700;color:var(--su)}
+.kachel strong{font-size:21px;line-height:1.25}
+.kachel span.desc{color:var(--soft);font-size:16px}
+.legende{margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.legende{grid-template-columns:1fr}}
+.legende .box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 20px}
+.legende h3{margin:0 0 8px;font-size:19px}
+.beispiel{font-size:30px;font-weight:700;background:#fff;color:#1d2320;border-radius:10px;padding:4px 12px;display:inline-block;margin:4px 0 6px}
+.teile{display:flex;flex-wrap:wrap;gap:8px}
+.teile span{border:3px solid;border-radius:10px;padding:2px 12px;font-weight:700;color:#1d2320}
+footer{margin-top:44px;color:var(--soft);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:inherit}
+@media (prefers-reduced-motion: reduce){a.kachel{transition:none}a.kachel:hover{transform:none}}
+.zurueck-zeile{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+a.runde-knopf{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 18px 6px 12px;border:2px solid #2f7d4f;border-radius:12px;background:#e3f2e8;color:#1d2320;
+  font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+a.runde-knopf svg{width:30px;height:30px;color:#2f7d4f}
+a.runde-knopf:hover{background:#cfe9d8}
+a.runde-knopf:focus-visible{outline:4px solid #2f7d4f;outline-offset:2px}
+</style>
+<script src="../../gemeinsam/silben.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="zurueck-zeile"><a class="zurueck" href="../../"><span class="pfeil" aria-hidden="true">←</span> Übersicht</a><a class="runde-knopf" href="../../gemeinsam/uebungsrunde/?thema=su/hygiene"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M34 14 A13 13 0 0 0 10 16"/><path d="M10 9 V16 H17"/><path d="M10 30 A13 13 0 0 0 34 28"/><path d="M34 35 V28 H27"/><path d="M22 15.5 L24 20 L28.8 20.4 L25.2 23.6 L26.3 28.3 L22 25.8 L17.7 28.3 L18.8 23.6 L15.2 20.4 L20 20 Z" fill="currentColor" stroke-width="1.5"/></svg>Übungsrunde</a></div>
+  <header>
+    <h1>Hygiene und Körperpflege</h1>
+    <p class="unter">Sachunterricht · passend zum Arbeitsheft „Körperpflege – Klasse 2/3“ · nach Stunden geordnet</p>
+  </header>
+  <main id="gruppen"></main>
+  <section class="legende" aria-label="Legende">
+    <div class="box">
+      <h3>Silbenschrift</h3>
+      <div class="beispiel silben" id="bsp"></div>
+      <div style="color:var(--soft);font-size:16px">Silben abwechselnd blau und rot, jedes Wort beginnt blau, unter jeder Silbe ein Bogen. Auf jedem Tafelbild mit „Silben“ ein- und ausschaltbar.</div>
+    </div>
+    <div class="box">
+      <h3>Artikelfarben (im Menü einschaltbar)</h3>
+      <div class="teile">
+        <span style="border-color:#1f5fbf">● der</span><span style="border-color:#c8322c">● die</span><span style="border-color:#2f7d4f">● das</span>
+      </div>
+      <div style="color:var(--soft);font-size:16px;margin-top:6px">Kleiner Punkt vor dem Wort auf den Wortkarten.</div>
+    </div>
+  </section>
+  <footer>Alle Einstellungen (Stufe, Modus, Hilfen, Silben, Artikelfarben, Neu) liegen im Lehrkraftmenü hinter dem Zahnrad oben rechts. Das Haus oben links führt hierher zurück.
+    Tipp: Tafelbild öffnen und mit F11 auf Vollbild schalten. Gebaut für das Smartboard (Bühne 1600 × 900).<br><a href="../../impressum.html">Impressum</a> · <a href="../../datenschutz.html">Datenschutz</a></footer>
+</div>
+<script>
+const S = d => `<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const GRUPPEN = [
+  ["Stunde 1 – Mein Körper", [
+    ["struwwelpeter", "Hilf dem Struwwelpeter!", "Einstieg: Ungepflegte Stellen entdecken und mit dem passenden Werkzeug pflegen. Mit Vorher-Nachher.", S('<circle cx="22" cy="14" r="8"/><path d="M14 9 L10 4 M18 7 L17 2 M26 7 L27 2 M30 9 L34 4"/><path d="M12 40 C12 28 16 24 22 24 C28 24 32 28 32 40"/>')],
+    ["koerperteile", "Körperteile beschriften", "Wortkarten an den Körperumriss ziehen (7 oder 13 Karten). Modus „Was muss gepflegt werden?“.", S('<circle cx="22" cy="8" r="5"/><path d="M22 13 V28 M12 18 H32 M22 28 L15 40 M22 28 L29 40"/><path d="M34 10 H42"/>')],
+    ["wie-oft", "Wie oft ist regelmäßig?", "Tätigkeiten schätzen und in fünf Spalten legen: von mehrmals am Tag bis seltener.", S('<rect x="4" y="8" width="8" height="28" rx="2"/><rect x="18" y="8" width="8" height="28" rx="2"/><rect x="32" y="8" width="8" height="28" rx="2"/>')],
+    ["haut", "Haut als Schutzschild", "Lückentext füllen – jedes richtige Wort schließt die Hautmauer. Dann prallen die Keime ab.", S('<path d="M4 30 H40 M4 38 H40 M12 30 V38 M22 30 V38 M32 30 V38"/><circle cx="14" cy="14" r="5"/><circle cx="30" cy="12" r="5"/><path d="M14 22 V26 M30 20 V26" stroke-dasharray="2 3"/>')],
+  ]],
+];
+let nr = 0;
+document.getElementById("gruppen").innerHTML = GRUPPEN.map(([titel, liste]) => `<h2>${titel}</h2><div class="grid">` + liste.map(([pfad, t, text, sym]) => `
+  <a class="kachel" href="${pfad}/"><span class="sym">${sym}</span><span class="nr">Tafelbild ${++nr}</span><strong>${t}</strong><span class="desc">${text}</span></a>`).join("") + "</div>").join("");
+document.getElementById("bsp").innerHTML = silben("die Haa-re, das Ge-sicht");
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Körperteile beschriften – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+#koerper{position:absolute;left:590px;top:92px;width:421px;height:790px}
+#linien{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+#linien line{stroke:var(--ink);stroke-width:3;stroke-dasharray:3 6}
+#linien circle{fill:var(--ink)}
+.karte{width:240px;height:64px;font-size:26px}
+.feld{width:256px;height:76px}
+.ablage.links{left:16px;top:88px;width:262px;height:796px}
+.ablage.rechts{left:1322px;top:88px;width:262px;height:796px}
+.lob{position:absolute;left:1334px;top:560px;width:238px;text-align:center;font-size:28px;line-height:1.3}
+.pflege{position:absolute;display:flex;gap:6px;background:#fff;border:3px solid var(--ok);border-radius:12px;padding:4px;z-index:30}
+.pflege img{width:62px;height:62px;object-fit:contain}
+.kreis{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:4px dashed var(--ink);background:rgba(255,255,255,.35);cursor:pointer;z-index:20}
+.kreis[aria-pressed="true"]{border:6px solid var(--nochrand);background:rgba(217,130,43,.18)}
+.modus-pflege .karte,.modus-pflege .feld,.modus-pflege .ablage{visibility:hidden}
+.frage{position:absolute;left:1060px;top:380px;width:500px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Körperteile beschriften",
+ teile: [
+  { h: "Worum geht es?", text: "Körperteile benennen und überlegen, welche regelmäßig gepflegt werden müssen (Heft S. 2–3)." },
+  { h: "So geht es", punkte: [
+    "Wortkarten aus den Ablagen links und rechts an das passende Feld ziehen. Die Linie zeigt auf das Körperteil.",
+    "**Prüfen** zeigt ✓ oder ein oranges **?**.",
+    "Sind alle Karten richtig, zeigt ein Antippen der Karte ein passendes Pflege-Bild (z. B. bei den Haaren Kamm und Shampoo)." ] },
+  { h: "Einstellungen im Menü", punkte: [
+    "**Stufe 1:** 7 Karten (Haare, Gesicht, Arm, Hand, Bauch, Bein, Fuß). **Stufe 2:** alle 13 Karten.",
+    "**Was muss gepflegt werden?** Die Karten verschwinden, auf dem Körper erscheinen Kreise. Die Kinder tippen Körperteile an. Das Heft gibt keine feste Lösung vor: Gesprächsfrage „Warum?“.",
+    "**Artikelfarben** zeigt einen Punkt an den Karten: der blau, die rot, das grün." ] },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+const SK = 790 / 868, KX = 590, KY = 92;
+// Punkte im Bild (463 × 868); seite l/r = Feldspalte; leicht = in Stufe 1 dabei
+const TEILE = [
+  { k: "haare",   wort: "die Haa-re",          x: 225, y: 40,  s: "l", leicht: 1, pflege: ["kamm", "duschgel"] },
+  { k: "gesicht", wort: "das Ge-sicht",        x: 232, y: 138, s: "l", leicht: 1, pflege: ["waschlappen"] },
+  { k: "achsel",  wort: "die Ach-sel",         x: 152, y: 245, s: "l", pflege: ["deo", "duschgel"] },
+  { k: "brust",   wort: "die Brust",           x: 228, y: 295, s: "l", pflege: ["duschgel"] },
+  { k: "naegel",  wort: "die Fin-ger-nä-gel",  x: 16,  y: 498, s: "l", pflege: ["nagelschere", "nagelfeile"] },
+  { k: "bein",    wort: "das Bein",            x: 180, y: 700, s: "l", leicht: 1, pflege: ["duschgel"] },
+  { k: "fussn",   wort: "die Fuß-nä-gel",      x: 108, y: 852, s: "l", pflege: ["nagelschere"] },
+  { k: "arm",     wort: "der Arm",             x: 340, y: 320, s: "r", leicht: 1, pflege: ["duschgel"] },
+  { k: "bauch",   wort: "der Bauch",           x: 228, y: 410, s: "r", leicht: 1, pflege: ["duschgel", "handtuch"] },
+  { k: "hand",    wort: "die Hand",            x: 412, y: 452, s: "r", leicht: 1, pflege: ["seife"] },
+  { k: "finger",  wort: "der Fin-ger",         x: 450, y: 488, s: "r", pflege: ["seife"] },
+  { k: "intim",   wort: "der In-tim-be-reich", x: 228, y: 535, s: "r", pflege: ["duschgel"] },
+  { k: "fuss",    wort: "der Fuß",             x: 345, y: 835, s: "r", leicht: 1, pflege: ["duschgel", "handtuch"] },
+];
+let stufe = 1, pz = 0, modus = "beschriften";
+
+const bild = P.el("img"); bild.id = "koerper"; bild.src = B + "koerper.webp"; bild.draggable = false;
+bild.alt = "Umriss eines Kindes in Badekleidung"; S.appendChild(bild);
+const NS = "http://www.w3.org/2000/svg";
+const linien = document.createElementNS(NS, "svg"); linien.id = "linien"; linien.setAttribute("viewBox", "0 0 1600 900"); linien.setAttribute("aria-hidden", "true"); S.appendChild(linien);
+const abL = P.blk(16, 88, 262, 796, "ablage links"), abR = P.blk(1322, 88, 262, 796, "ablage rechts");
+const lob = P.blk(1334, 560, 238, 0, "lob"); lob.setAttribute("aria-live", "polite");
+const frage = P.blk(1060, 380, 500, 0, "frage"); const fStreifen = P.streifen(frage); frage.hidden = true;
+
+TEILE.forEach(t => {
+  t.px = KX + t.x * SK; t.py = KY + t.y * SK;
+  t.feld = P.el("div", "feld"); t.feld.setAttribute("aria-label", "Feld für " + P.ohne(t.wort).split(" ")[1]); S.appendChild(t.feld);
+  t.ziel = { el: t.feld, t, karte: null };
+  t.karte = { el: P.el("div", "karte", P.wa(t.wort)), t, ziel: null };
+  t.karte.el.addEventListener("click", () => { if (fertig) zeigePflege(t); });
+  S.appendChild(t.karte.el);
+  t.kreis = P.el("button", "kreis"); t.kreis.type = "button"; t.kreis.setAttribute("aria-pressed", "false"); t.kreis.setAttribute("aria-label", P.ohne(t.wort).split(" ")[1]);
+  P.setze(t.kreis, t.px, t.py); t.kreis.hidden = true; S.appendChild(t.kreis);
+  t.kreis.addEventListener("click", () => { const an = t.kreis.getAttribute("aria-pressed") !== "true"; t.kreis.setAttribute("aria-pressed", an);
+    P.melde(fStreifen, "", an ? [`${P.ohne(t.wort)}: Wa-rum muss man das pfle-gen?`] : ""); });
+});
+const aktiv = () => TEILE.filter(t => stufe > 1 || t.leicht);
+
+function aufbauen() {
+  linien.innerHTML = "";
+  ["l", "r"].forEach(seite => {
+    const l = aktiv().filter(t => t.s === seite), n = l.length, abst = Math.min(118, 720 / n);
+    l.forEach((t, i) => {
+      t.fx = seite === "l" ? 296 : 1052; t.fy = 92 + (796 - n * abst) / 2 + i * abst + (abst - 76) / 2;
+      P.setze(t.feld, t.fx, t.fy);
+      const x2 = seite === "l" ? t.fx + 256 : t.fx, y2 = t.fy + 38;
+      const ln = document.createElementNS(NS, "line"); ln.setAttribute("x1", t.px); ln.setAttribute("y1", t.py); ln.setAttribute("x2", x2); ln.setAttribute("y2", y2); linien.appendChild(ln);
+      const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", t.px); c.setAttribute("cy", t.py); c.setAttribute("r", 7); linien.appendChild(c);
+    });
+  });
+  TEILE.forEach(t => { const an = aktiv().includes(t); t.feld.hidden = t.karte.el.hidden = !an; });
+}
+
+const zieh = P.zieher({
+  ziele: () => aktiv().map(t => t.ziel), ablage: () => null, nah: 50,
+  lege(k, z) {
+    if (z.karte && z.karte !== k) heim(z.karte);
+    if (k.ziel) k.ziel.karte = null;
+    z.karte = k; k.ziel = z; P.setze(k.el, z.t.fx + 8, z.t.fy + 6); reset();
+  },
+  zurueck(k) { heim(k); reset(); },
+});
+zieh.ablageBar(abL); zieh.ablageBar(abR);
+TEILE.forEach(t => { zieh.zielbar(t.ziel); zieh.ziehbar(t.karte); });
+function heim(k) { if (k.ziel) k.ziel.karte = null; k.ziel = null; P.setze(k.el, k.ax, k.ay); }
+let fertig = false;
+function reset() { TEILE.forEach(t => P.marke(t.feld, null)); lob.innerHTML = ""; fertig = false; schliessePflege(); }
+
+function mischen() {
+  zieh.abbrechen(); pz = 0; aufbauen();
+  const l = P.mischen(aktiv()), h = Math.ceil(l.length / 2);
+  l.forEach((t, i) => {
+    const links = i < h, j = links ? i : i - h, n = links ? h : l.length - h, abst = Math.min(110, 740 / n);
+    t.karte.ax = links ? 27 : 1333; t.karte.ay = 100 + (780 - n * abst) / 2 + j * abst;
+    t.karte.el.classList.remove("fest"); t.karte.fest = false; heim(t.karte);
+  });
+  reset(); passe();
+}
+// lange Wörter verkleinern, bis sie auf die Karte passen
+function passe() { TEILE.forEach(t => { const e = t.karte.el, sw = e.querySelector(".sw"); e.style.fontSize = ""; let f = 26; while (sw.offsetWidth > e.clientWidth - 20 && f > 17) e.style.fontSize = (--f) + "px"; }); }
+
+function pruefen() {
+  if (modus !== "beschriften") return;
+  pz++; let alle = true;
+  aktiv().forEach(t => { const k = t.ziel.karte, ok = k && k.t === t; P.marke(t.feld, ok ? "ok" : k ? "noch" : null); if (!ok) alle = false; });
+  if (alle) {
+    fertig = true; lob.innerHTML = P.w(P.LOB) + " " + P.w("Tip-pe ei-ne Kar-te an.");
+    aktiv().forEach(t => { t.karte.fest = true; t.karte.el.classList.add("fest"); });
+    P.fertig(pz === 1);
+  }
+}
+
+// Pflege-Bilder zu einer fertigen Karte
+let pflegeEl = null;
+function schliessePflege() { if (pflegeEl) { pflegeEl.remove(); pflegeEl = null; } }
+function zeigePflege(t) {
+  const war = pflegeEl && pflegeEl.dataset.k === t.k; schliessePflege(); if (war) return;
+  pflegeEl = P.el("div", "pflege", t.pflege.map(b => `<img src="${B + b}.webp" alt="">`).join(""));
+  pflegeEl.dataset.k = t.k; pflegeEl.setAttribute("role", "img"); pflegeEl.setAttribute("aria-label", "Pflege für " + P.ohne(t.wort));
+  P.setze(pflegeEl, t.s === "l" ? t.fx - 18 - 76 * t.pflege.length : t.fx + 272, t.fy + 2); S.appendChild(pflegeEl);
+}
+
+// Modus „Was muss gepflegt werden?“
+function setzeModus(m) {
+  modus = m; schliessePflege();
+  S.classList.toggle("modus-pflege", m === "pflege");
+  linien.style.visibility = m === "pflege" ? "hidden" : "";
+  frage.hidden = m !== "pflege";
+  TEILE.forEach(t => { t.kreis.hidden = m !== "pflege" || !aktiv().includes(t); t.kreis.setAttribute("aria-pressed", "false"); });
+  P.melde(fStreifen, "", m === "pflege" ? "Tip-pe an: Was muss ge-pflegt wer-den?" : "");
+  kopf.auftrag(m === "pflege" ? "Was muss ge-pflegt wer-den? Tip-pe an." : AUFTRAG, m === "pflege" ? "Die Haa-re muss ich pfle-gen, weil …" : "Das sind die Haa-re.");
+  pruefKnopf.hidden = m === "pflege";
+}
+
+const stufenWahl = P.stufen(v => { stufe = v; mischen(); setzeModus(modus); }, "koerper-stufe", 2); stufe = stufenWahl.wert;
+const modusWahl = P.gruppe("Modus", [{ wert: "beschriften", text: "Beschriften" }, { wert: "pflege", text: "Was muss gepflegt werden?" }], "beschriften", v => setzeModus(v));
+const AUFTRAG = "Zie-he je-de Kar-te an das pas-sen-de Feld.";
+const kopf = P.kopf({ titel: "Körperteile beschriften", auftrag: AUFTRAG, say: "Das sind die Haa-re.", onPruefen: pruefen,
+  onNeu: () => { mischen(); setzeModus(modus); }, extra: [stufenWahl, modusWahl] });
+const pruefKnopf = S.querySelector(".lkm-kinder .knopf") || { hidden: false };
+if (!P.runde({ id: "koerperteile", neu: n => { stufe = Math.min(2, n); mischen(); } })) mischen();
+</script>
+</body>
+</html>
