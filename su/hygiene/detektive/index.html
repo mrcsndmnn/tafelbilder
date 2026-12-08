@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Hygiene-Detektive – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.szene{position:absolute;left:18px;top:100px;width:1240px;height:697px;border-radius:18px;overflow:hidden;border:3px solid var(--line);background:#fff}
+.szene.klasse{background:linear-gradient(#f6f1e7 0 168px,#fff 168px 540px,#dfe6ee 540px)}
+.szene > img.hg{position:absolute;left:0;width:1240px;pointer-events:none}
+.ding{position:absolute;cursor:pointer;border-radius:16px}
+.ding img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+.ding.gefunden::after{content:"";position:absolute;inset:-12px;border:6px solid #d23c2c;border-radius:50%;pointer-events:none}
+.ding.gut.gefunden::after{border-color:var(--ok)}
+.ding.tipp{animation:tipp .5s 3}
+@keyframes tipp{50%{box-shadow:0 0 0 12px rgba(255,210,63,.9);background:rgba(255,210,63,.45)}}
+.ding:focus-visible{outline:5px solid #2f7d4f}
+.zaehler{position:absolute;left:1276px;top:100px;width:306px;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 14px;font-size:30px;font-weight:700;text-align:center}
+.zaehler .lupe{font-size:34px}
+.infokarte{position:absolute;left:1276px;top:232px;width:306px;border:4px solid var(--ok);border-radius:18px;background:var(--okbg);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.infokarte.gut{border-color:#1f5fbf;background:#eaf2fb}
+.infokarte h3{margin:0;font-size:26px;color:var(--ok)}
+.infokarte.gut h3{color:#1f5fbf}
+.infokarte img{width:120px;height:110px;object-fit:contain;align-self:center}
+.infokarte p{margin:0;font-size:25px;font-weight:700;line-height:1.3}
+.fertig-text{position:absolute;left:18px;top:810px;width:1240px}
+.fertig-text .streifen{font-size:30px;min-height:64px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Hygiene-Detektive",
+ teile: [
+  { h: "Worum geht es?", text: "Hygienefehler im Alltag erkennen und richtiges Verhalten beschreiben." },
+  { h: "So geht es", punkte: [
+    "Zwei Szenen (im Menü): **Badezimmer** (7 Fehler) und **Klassenzimmer** (6 Fehler, dazu 2 Kinder, die alles richtig machen).",
+    "Die Kinder tippen einen Fehler an. Er wird rot eingekreist, rechts erscheint die Karte „So ist es richtig“. Kinder, die alles richtig machen, werden grün eingekreist.",
+    "**Tipp** lässt einen noch nicht gefundenen Fehler kurz aufleuchten.",
+    "Oben rechts zählt die Anzeige mit, z. B. „3 von 7 gefunden“." ] },
+  { h: "Sprache", text: "Mit **Hilfen** erscheint das Satzmuster „Das ist falsch: … Richtig ist: …“." },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+// x, y, w, h in Szenen-Pixeln (1240 × 697). gut: true = richtiges Verhalten (kein Fehler)
+const SZENEN = {
+  bad: { name: "Ba-de-zim-mer", hg: "szene-bad", hgTop: 0, dinge: [
+    { b: "bad-handtuch",        x: 370, y: 598, w: 170, h: 98,  t: "Das nas-se Hand-tuch hängt man zum Trock-nen auf." },
+    { b: "bad-wattestaebchen",  x: 34,  y: 470, w: 176, h: 200, t: "Wat-te-stäb-chen ge-hö-ren nicht ins Ohr. Oh-ren nur au-ßen mit ei-nem wei-chen Tuch put-zen." },
+    { b: "bad-waesche",         x: 236, y: 574, w: 116, h: 104, t: "Ge-tra-ge-ne So-cken und Un-ter-ho-sen kom-men in den Wä-sche-korb, nicht zur fri-schen Wä-sche.",
+      extra: { b: "bad-socke-unterhose", x: 238, y: 540, w: 112, h: 84 } },
+    { b: "bad-zahnbuerste",     x: 694, y: 452, w: 112, h: 78,  t: "Die Zahn-bürs-te ge-hört in den Zahn-putz-be-cher, nicht an die Toi-let-te." },
+    { b: "bad-seifenschale",    x: 270, y: 316, w: 124, h: 86,  t: "Am Wasch-be-cken muss im-mer Sei-fe sein. Die Sei-fen-scha-le ist leer!" },
+    { b: "bad-naegel",          x: 556, y: 512, w: 152, h: 174, t: "Fin-ger-nä-gel kurz schnei-den und sau-ber hal-ten." },
+    { b: "bad-haarbuerste",     x: 960, y: 500, w: 130, h: 114, t: "Die Haar-bürs-te ge-hört nicht in die Du-sche. Die Haa-re aus der Bürs-te ent-fer-nen." },
+  ] },
+  klasse: { name: "Klas-sen-zim-mer", hg: "szene-klasse", hgTop: 150, dinge: [
+    { b: "kz-niest-hand",        x: 20,   y: 470, w: 160, h: 188, t: "In die Arm-beu-ge nie-sen, nicht in die Hand." },
+    { b: "kz-popelt",            x: 190,  y: 466, w: 140, h: 196, t: "Nicht in der Na-se bo-hren. Lie-ber ein Ta-schen-tuch be-nut-zen." },
+    { b: "kz-flasche",           x: 340,  y: 488, w: 236, h: 172, t: "Je-des Kind trinkt aus sei-ner ei-ge-nen Fla-sche." },
+    { b: "kz-taschentuch",       x: 512,  y: 394, w: 84,  h: 78,  t: "Be-nutz-te Ta-schen-tü-cher so-fort in den Müll wer-fen." },
+    { b: "kz-verschwitzt",       x: 590,  y: 470, w: 150, h: 196, t: "Nach dem Sport ein fri-sches T‑Shirt an-zie-hen." },
+    { b: "bus-armbeuge",         x: 760,  y: 470, w: 128, h: 196, t: "Rich-tig so! Er niest in die Arm-beu-ge.", gut: true },
+    { b: "kz-schmutzige-haende", x: 900,  y: 466, w: 148, h: 196, t: "Nach der Pau-se und vor dem Es-sen: Hän-de wa-schen!" },
+    { b: "bus-taschentuch",      x: 1068, y: 470, w: 142, h: 192, t: "Rich-tig so! Sie putzt sich die Na-se mit ei-nem Ta-schen-tuch.", gut: true },
+  ] },
+};
+
+const szene = P.blk(18, 100, 1240, 697, "szene");
+const zaehler = P.blk(1276, 100, 306, 0, "zaehler"); zaehler.setAttribute("aria-live", "polite");
+const karte = P.blk(1276, 232, 306, 0, "infokarte"); karte.hidden = true; karte.setAttribute("aria-live", "polite");
+const ft = P.blk(18, 810, 1240, 0, "fertig-text"); const streifen = P.streifen(ft);
+let aktuell, fehlerAnz;
+
+function baue(key) {
+  aktuell = SZENEN[key]; szene.innerHTML = ""; szene.classList.toggle("klasse", key === "klasse");
+  const hg = P.el("img", "hg"); hg.src = B + aktuell.hg + ".webp"; hg.alt = ""; hg.style.top = aktuell.hgTop + "px"; szene.appendChild(hg);
+  aktuell.dinge.forEach(d => {
+    d.gefunden = false;
+    const mk = (b, x, y, w, h) => { const e = P.el("div", "ding" + (d.gut ? " gut" : "")); e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+      e.innerHTML = `<img src="${B + b}.webp" alt="">`; e.tabIndex = 0; e.setAttribute("role", "button"); e.setAttribute("aria-label", "Genau hinschauen");
+      e.addEventListener("click", () => finde(d)); e.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); finde(d); } });
+      szene.appendChild(e); return e; };
+    d.els = [mk(d.b, d.x, d.y, d.w, d.h)];
+    if (d.extra) d.els.push(mk(d.extra.b, d.extra.x, d.extra.y, d.extra.w, d.extra.h));
+  });
+  fehlerAnz = aktuell.dinge.filter(d => !d.gut).length;
+  karte.hidden = true; P.melde(streifen, "", ""); zaehle();
+}
+function zaehle() {
+  const n = aktuell.dinge.filter(d => !d.gut && d.gefunden).length;
+  zaehler.innerHTML = `<span class="lupe" aria-hidden="true">🔍</span> ${n} ${P.w("von")} ${fehlerAnz} ${P.w("ge-fun-den")}`;
+  return n;
+}
+function finde(d) {
+  d.els.forEach(e => { e.classList.add("gefunden"); e.classList.remove("tipp"); });
+  karte.hidden = false; karte.classList.toggle("gut", !!d.gut);
+  karte.innerHTML = `<h3>${P.w(d.gut ? "Das ist gut!" : "So ist es rich-tig:")}</h3><img src="${B + d.b}.webp" alt=""><p>${P.w(d.t)}</p>`;
+  if (d.gefunden) return; d.gefunden = true;
+  if (zaehle() === fehlerAnz && !d.gut) { P.melde(streifen, "ok", "Su-per, Hy-gi-e-ne-De-tek-tiv! Du hast al-le Feh-ler ge-fun-den."); P.fertig(true); }
+}
+function tipp() {
+  const offen = aktuell.dinge.filter(d => !d.gut && !d.gefunden); if (!offen.length) return;
+  const d = P.wahl(offen); d.els.forEach(e => { e.classList.remove("tipp"); void e.offsetWidth; e.classList.add("tipp"); });
+}
+const tippKnopf = P.knopf("Tipp", tipp);
+const wahl = P.gruppe("Szene", [{ wert: "bad", text: "Badezimmer" }, { wert: "klasse", text: "Klassenzimmer" }], "bad", v => baue(v), "detektive-szene");
+P.kopf({ titel: "Hygiene-Detektive", auftrag: "Fin-de die Feh-ler! Tip-pe sie an.", say: "Das ist falsch: … Rich-tig ist: …", onNeu: () => baue(wahl.wert), extra: [wahl] });
+Lehrkraftmenue.kinder(S, tippKnopf);
+if (!P.runde({ id: "detektive", neu: (n, aus) => { const k = aus.includes("detektive-bad") ? "klasse" : "bad"; wahl.setze(k); baue(k); return "detektive-" + k; } })) baue(wahl.wert);
+</script>
+</body>
+</html>

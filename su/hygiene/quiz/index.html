@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Abschlussquiz – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+#bild{position:absolute;left:90px;top:100px;width:434px;height:782px;pointer-events:none}
+.teil{width:217px;height:261px;border:4px solid #fff;border-radius:16px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--font);font-weight:700;cursor:pointer;transition:transform .7s ease-in,opacity .7s ease-in;box-shadow:inset 0 0 0 3px rgba(0,0,0,.15)}
+.teil .nr{font-size:64px;line-height:1}
+.teil .tn{font-size:26px;text-align:center;line-height:1.1}
+.teil.aktiv{outline:6px solid #ffd23f;outline-offset:-6px;z-index:3}
+.teil.weg{transform:translateY(900px) rotate(25deg);opacity:0;pointer-events:none}
+.teil:focus-visible{outline:5px solid #ffd23f}
+.silben .teil .s.a,.silben .teil .s.b{color:#fff}
+.panel{position:absolute;left:600px;top:100px;width:980px;height:640px;display:flex;flex-direction:column;gap:18px}
+.panel .kopfp{font-size:28px;font-weight:700;color:var(--soft);display:flex;gap:14px;align-items:center}
+.panel .frage{font-size:42px;font-weight:700;line-height:1.3;min-height:120px}
+.antw{display:flex;flex-direction:column;gap:14px}
+.antw button{font-family:var(--font);font-size:34px;font-weight:700;text-align:left;padding:14px 24px;min-height:88px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:18px}
+.antw button b{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:28px}
+.antw button.falsch{border-color:var(--nochrand);background:var(--nochbg);opacity:.7}
+.antw button.richtig{border-color:var(--ok);background:var(--okbg)}
+.start{font-size:40px;font-weight:700;line-height:1.35;color:var(--ink)}
+.punkte{position:absolute;left:600px;top:760px;display:flex;gap:18px}
+.team{border:3px solid var(--line);border-radius:16px;padding:8px 22px;font-size:30px;font-weight:700;background:#fff;min-width:240px}
+.team.dran{border-color:var(--ink);box-shadow:0 0 0 5px rgba(255,210,63,.6)}
+.team span{font-size:40px;margin-left:10px}
+.rm{position:absolute;left:600px;top:650px;width:980px}
+.rm .streifen{font-size:30px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Abschlussquiz",
+ teile: [
+  { h: "Worum geht es?", text: "Die ganze Einheit spielerisch wiederholen. Unter sechs Puzzleteilen steckt der gepflegte Struwwelpeter." },
+  { h: "So geht es", punkte: [
+    "Ein Kind wählt ein Puzzleteil. Jedes Teil steht für ein Thema (Körper, Produkte, Geruch, Hände, Ohren und Nase, Kleidung).",
+    "Dazu kommen 2 oder 3 Fragen (im Menü einstellbar) mit je drei Antworten. Eine falsche Antwort wird orange, dann wird neu überlegt.",
+    "Sind alle Fragen beantwortet, fällt das Teil weg.",
+    "**Zwei Teams** (im Menü): Die Teams wechseln sich ab. Ein Teil ohne Fehler bringt dem Team einen Punkt." ] },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+// Erste Antwort ist jeweils die richtige (wird gemischt).
+const TEILE = [
+  { n: "Kör-per", farbe: "#1f5fbf", fragen: [
+    ["Wie oft putzt du die Zäh-ne?", "min-des-tens 2-mal am Tag", "ein-mal in der Wo-che", "nur, wenn sie weh tun"],
+    ["Wie oft wech-selst du die Un-ter-wä-sche?", "je-den Tag", "je-de Wo-che", "je-den Mo-nat"],
+    ["Was schützt dei-nen Kör-per wie ein Schild vor Kei-men?", "die Haut", "die Haa-re", "die Nä-gel"] ] },
+  { n: "Pro-duk-te", farbe: "#2f7d4f", fragen: [
+    ["Wo-für ist Zahn-sei-de?", "für die Zahn-zwi-schen-räu-me", "für die Haa-re", "für die Fin-ger-nä-gel"],
+    ["Wo-mit schnei-dest du dei-ne Nä-gel?", "mit dem Na-gel-knip-ser", "mit der Zahn-bürs-te", "mit dem Kamm"],
+    ["Wo-für ist das De-o?", "ge-gen Schweiß-ge-ruch", "ge-gen Zahn-schmer-zen", "für nas-se Haa-re"] ] },
+  { n: "Ge-ruch", farbe: "#c8322c", fragen: [
+    ["Wer zer-legt den Schweiß, so-dass er stinkt?", "Bak-te-ri-en auf der Haut", "die Sei-fe", "das Was-ser"],
+    ["Was hilft ge-gen Kör-per-ge-ruch?", "wa-schen und fri-sche Klei-dung", "mehr Par-füm", "we-ni-ger trin-ken"],
+    ["Wo schwitzt du be-son-ders viel?", "un-ter den Ach-seln", "an den Oh-ren", "an den Nä-geln"] ] },
+  { n: "Hän-de", farbe: "#e07a1f", fragen: [
+    ["Wie lan-ge seifst du die Hän-de ein?", "min-des-tens 20 Se-kun-den", "2 Se-kun-den", "ei-ne Stun-de"],
+    ["Wann wäschst du die Hän-de?", "nach dem Klo", "nach dem Le-sen", "nach dem Fern-se-hen"],
+    ["Wo-mit trock-nest du die Hän-de ab?", "mit ei-nem sau-be-ren Hand-tuch", "an der Ho-se", "gar nicht"] ] },
+  { n: "Oh-ren und Na-se", farbe: "#7a4fb0", fragen: [
+    ["Wo-mit putzt du dei-ne Oh-ren?", "mit ei-nem wei-chen Tuch, nur au-ßen", "mit ei-nem Wat-te-stäb-chen, tief hin-ein", "mit dem Fin-ger"],
+    ["Wo-hin niest du?", "in die Arm-beu-ge", "in die Hand", "auf den Tisch"],
+    ["Wo-hin kommt ein be-nutz-tes Ta-schen-tuch?", "in den Müll", "auf den Tisch", "in die Fe-der-map-pe"] ] },
+  { n: "Klei-dung", farbe: "#0f7c86", fragen: [
+    ["Wie oft wech-selst du die So-cken?", "je-den Tag", "je-de Wo-che", "nie"],
+    ["Dein T‑Shirt ist nach dem Sport ver-schwitzt. Was tust du?", "Ich ge-be es in die Wä-sche.", "Ich zie-he es mor-gen wie-der an.", "Ich le-ge es in den Schrank."],
+    ["Wann kommt die Jeans in die Wä-sche?", "wenn sie schmut-zig ist", "nach ei-ner Stun-de", "nie"] ] },
+];
+
+const bild = P.el("img"); bild.id = "bild"; bild.src = B + "kind-nachher.webp"; bild.alt = "Gepflegtes Kind"; bild.draggable = false; S.appendChild(bild);
+TEILE.forEach((t, i) => {
+  t.el = P.el("button", "teil"); t.el.type = "button"; t.el.style.background = t.farbe;
+  t.el.innerHTML = `<span class="nr">${i + 1}</span><span class="tn">${P.w(t.n)}</span>`;
+  t.el.setAttribute("aria-label", `Teil ${i + 1}: ${P.ohne(t.n)}`);
+  P.setze(t.el, 90 + (i % 2) * 217, 100 + Math.floor(i / 2) * 261); t.el.style.position = "absolute"; S.appendChild(t.el);
+  t.el.addEventListener("click", () => waehle(t));
+});
+const panel = P.blk(600, 100, 980, 640, "panel");
+const rm = P.blk(600, 650, 980, 0, "rm"); const streifen = P.streifen(rm);
+const punkteEl = P.blk(600, 770, 0, 0, "punkte");
+
+let anzahl = P.laden("quiz-anzahl", 3), teams = P.laden("quiz-teams", false), dran = 0, punkte = [0, 0];
+let akt = null, fragen = [], fnr = 0, fehlerTeil = false, fehlerGesamt = false, sperre = false;
+
+function zeigePunkte() {
+  punkteEl.hidden = !teams;
+  punkteEl.innerHTML = ["Team A", "Team B"].map((n, i) => `<div class="team${i === dran ? " dran" : ""}">${n}<span>${punkte[i]}</span></div>`).join("");
+}
+function startText() {
+  panel.innerHTML = `<div class="start">${P.w(teams ? `Team ${dran ? "B" : "A"} ist dran: Wählt ein Puzz-le-teil!` : "Wäh-le ein Puzz-le-teil!")}</div>`;
+}
+function waehle(t) {
+  if (sperre || t.fertig) return;
+  TEILE.forEach(x => x.el.classList.toggle("aktiv", x === t));
+  akt = t; fnr = 0; fehlerTeil = false;
+  fragen = P.mischen(t.fragen).slice(0, anzahl);
+  P.melde(streifen, "", ""); zeigeFrage();
+}
+function zeigeFrage() {
+  const [f, ...a] = fragen[fnr];
+  const opt = P.mischen(a.map((text, i) => ({ text, ok: i === 0 })));
+  panel.innerHTML = `<div class="kopfp"><span>${P.w(akt.n)}</span><span>· ${P.w("Fra-ge")} ${fnr + 1} / ${fragen.length}</span></div>
+    <div class="frage">${P.w(f)}</div><div class="antw"></div>`;
+  const box = panel.querySelector(".antw");
+  opt.forEach((o, i) => {
+    const b = P.el("button", "", `<b>${"ABC"[i]}</b><span>${P.w(o.text)}</span>`); b.type = "button";
+    b.addEventListener("click", () => antworte(o, b)); box.appendChild(b);
+  });
+}
+function antworte(o, b) {
+  if (sperre || b.classList.contains("falsch")) return;
+  if (!o.ok) { b.classList.add("falsch"); fehlerTeil = fehlerGesamt = true; P.melde(streifen, "noch", "Noch nicht. Ü-ber-le-ge noch-mal."); return; }
+  b.classList.add("richtig"); sperre = true; P.melde(streifen, "ok", "Rich-tig!");
+  P.nach(1000, () => {
+    sperre = false; fnr++;
+    if (fnr < fragen.length) { P.melde(streifen, "", ""); zeigeFrage(); return; }
+    akt.fertig = true; akt.el.classList.remove("aktiv"); akt.el.classList.add("weg");
+    if (teams) { if (!fehlerTeil) punkte[dran]++; dran = 1 - dran; zeigePunkte(); }
+    const rest = TEILE.filter(t => !t.fertig).length;
+    if (!rest) {
+      panel.innerHTML = `<div class="start">${P.w("Su-per! Der Struw-wel-pe-ter ist wie-der sau-ber und ge-pflegt.")}</div>`;
+      P.melde(streifen, "ok", teams ? (punkte[0] === punkte[1] ? "Un-ent-schie-den!" : `Team ${punkte[0] > punkte[1] ? "A" : "B"} hat ge-won-nen!`) : P.LOB);
+      P.fertig(!fehlerGesamt);
+    } else { P.melde(streifen, "ok", fehlerTeil ? "Das Teil ist ge-schafft!" : "Al-les rich-tig! Das Teil fällt weg."); startText(); }
+  });
+}
+function neu() {
+  sperre = false; akt = null; fehlerGesamt = false; dran = 0; punkte = [0, 0];
+  TEILE.forEach(t => { t.fertig = false; t.el.classList.remove("weg", "aktiv"); });
+  P.melde(streifen, "", ""); zeigePunkte(); startText();
+}
+const anzahlWahl = P.gruppe("Fragen pro Teil", [{ wert: 2, text: "2" }, { wert: 3, text: "3" }], anzahl, v => { anzahl = v; P.merken("quiz-anzahl", v); neu(); });
+const teamSchalter = P.schalter("Zwei Teams", teams, v => { teams = v; P.merken("quiz-teams", v); neu(); });
+P.kopf({ titel: "Abschlussquiz", auftrag: "Be-ant-wor-te die Fra-gen. Dann fällt das Puzz-le-teil weg.", onNeu: neu, extra: [anzahlWahl, teamSchalter] });
+neu();
+</script>
+</body>
+</html>

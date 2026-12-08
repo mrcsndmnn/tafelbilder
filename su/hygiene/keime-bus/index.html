@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Wie wandern Keime? – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+#szene{position:absolute;left:18px;top:96px;width:1564px;height:487px;border-radius:14px;pointer-events:none}
+.fig{position:absolute;pointer-events:none}
+.keime{position:absolute;width:0;height:0;pointer-events:none;transition:opacity .5s}
+.keime i{position:absolute;width:18px;height:18px;border-radius:50%;background:#4fb23a;border:3px solid #1f6b14;box-shadow:0 0 0 2px #fff}
+.keime.weg{opacity:0}
+.stangeGlow{position:absolute;left:952px;top:128px;width:26px;height:428px;border-radius:13px;background:rgba(79,178,58,.55);box-shadow:0 0 18px 6px rgba(79,178,58,.6);pointer-events:none;transition:opacity .5s}
+.stangeGlow.weg{opacity:0}
+#wolke{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;transition:opacity .5s}
+#wolke.weg{opacity:0}
+.etikett{position:absolute;padding:6px 16px;border:3px solid #1f6b14;border-radius:12px;background:#eaf7e4;font-size:28px;font-weight:700;color:#1f6b14;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.tap{position:absolute;cursor:pointer;border-radius:12px}
+.tap:focus-visible{outline:4px solid #2f7d4f}
+.rm{position:absolute;left:18px;top:592px;width:1564px}
+.rm .streifen{font-size:30px;min-height:64px;padding:4px 18px}
+.weg-l{position:absolute;left:18px;font-size:24px;font-weight:700;width:96px;line-height:64px}
+.glied{width:244px;height:64px;border:3px solid var(--ink);border-radius:30px;background:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;transition:all .3s}
+.glied.bruch{border-style:dashed;border-color:var(--ok);background:var(--okbg);color:var(--soft)}
+.glied.bruch::after{content:"✂";position:absolute;right:-14px;top:-18px;width:36px;height:36px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:20px;}
+.pfeil{position:absolute;font-size:30px;font-weight:700;color:var(--soft)}
+.werkzeuge{position:absolute;left:18px;top:800px;width:1270px;height:88px;background:var(--tray);border:2px solid var(--trayrand);border-radius:16px}
+.wz{width:238px;height:76px;border:3px solid #1f5fbf;border-radius:14px;background:#fff;display:flex;align-items:center;gap:8px;padding:2px 8px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.wz img,.wz .sym{width:62px;height:66px;object-fit:contain;flex:none;pointer-events:none}
+.wz .sym{display:grid;place-items:center;font-size:40px;color:#1f5fbf;font-weight:700}
+.wz .n{font-size:20px;font-weight:700;line-height:1.1}
+.wz.drag,.wz.gewaehlt{z-index:60}
+.kette-aus .werkzeuge,.kette-aus .wz{visibility:hidden}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Wie wandern Keime?",
+ teile: [
+  { h: "Worum geht es?", text: "Schmier- und Tröpfcheninfektion verstehen und Schutzmaßnahmen ableiten (Heft S. 20–21)." },
+  { h: "So geht es", punkte: [
+    "Mit **Weiter** geht die Geschichte Schritt für Schritt: Schnupfi niest in die Hand → Haltestange → Hand eines anderen Kindes → Apfel (**Schmierinfektion**). Dann hustet Schnupfi ohne Armbeuge → das Kind daneben atmet ein (**Tröpfcheninfektion**).",
+    "Unten wächst bei jedem Schritt die Keim-Kette mit.",
+    "Zum Schluss ziehen die Kinder Werkzeuge auf ein Kettenglied: Armbeuge, Taschentuch, Hände waschen, Abstand halten. Das Glied zerbricht, die Keime verschwinden. Die Mütze hilft nicht.",
+    "Zusatzwissen: Türklinke und Haltestange antippen – dort sitzen besonders viele Keime." ] },
+  { h: "Sprache", text: "Mit **Hilfen** erscheint das Satzmuster „Die Keime wandern von … zu …“." },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/", NS = "http://www.w3.org/2000/svg";
+const img = (b, x, y, w, h, cls = "fig") => { const e = P.el("img", cls); e.src = B + b + ".webp"; e.alt = ""; e.draggable = false; e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; S.appendChild(e); return e; };
+img("szene-bus", 18, 96, 1564, 487, "").id = "szene";
+const klinke = img("bus-tuerklinke", 40, 330, 58, 60);
+const schnupfi = img("bus-schnupfi", 300, 285, 222, 290); schnupfi.alt = "Schnupfi, ein erkältetes Kind";
+const kindC = img("bus-atmet", 590, 289, 228, 286);
+const kindB = img("bus-stange", 948, 286, 218, 289);
+const glow = P.el("div", "stangeGlow weg"); S.appendChild(glow);
+const wolke = document.createElementNS(NS, "svg"); wolke.id = "wolke"; wolke.setAttribute("viewBox", "0 0 1600 900"); S.appendChild(wolke);
+const keime = (x, y, n) => { const k = P.el("div", "keime weg"); P.setze(k, x, y);
+  for (let i = 0; i < n; i++) { const d = P.el("i"); const a = i * 2.4, r = 6 + i * 4; P.setze(d, Math.cos(a) * r - 9, Math.sin(a) * r - 9); k.appendChild(d); } S.appendChild(k); return k; };
+const K = { hand: keime(392, 372, 7), stange: keime(965, 370, 8), handB: keime(982, 486, 7), mund: keime(1078, 384, 6), nase: keime(706, 352, 6) };
+const etikett = (x, y, t) => { const e = P.blk(x, y, 0, 0, "etikett"); e.innerHTML = P.w(t); e.hidden = true; return e; };
+const etSchmier = etikett(1160, 160, "Schmier-in-fek-ti-on"), etTropf = etikett(380, 160, "Tröpf-chen-in-fek-ti-on");
+const rm = P.blk(18, 592, 1564, 0, "rm"); const streifen = P.streifen(rm);
+
+// Zusatzwissen
+const tap = (x, y, w, h, label, text) => { const t = P.blk(x, y, w, h, "tap"); t.tabIndex = 0; t.setAttribute("role", "button"); t.setAttribute("aria-label", label);
+  const f = () => P.melde(streifen, "", text); t.addEventListener("click", f); t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } }); };
+tap(30, 320, 80, 80, "Türklinke", "An Tür-klin-ken sit-zen be-son-ders vie-le Kei-me. Eben-so an Geld, Ein-kaufs-wa-gen und Spiel-ge-rä-ten.");
+tap(940, 110, 50, 170, "Haltestange", "An Hal-te-stan-gen sit-zen be-son-ders vie-le Kei-me. Vie-le Men-schen fas-sen sie an.");
+
+// ---------- Kette ----------
+const GLIEDER = [
+  { k: "niesen", weg: 1, n: "nie-sen in die Hand" }, { k: "stange", weg: 1, n: "Hal-te-stan-ge" },
+  { k: "handB", weg: 1, n: "Hand vom Kind" }, { k: "essen", weg: 1, n: "Ap-fel es-sen" },
+  { k: "husten", weg: 2, n: "hus-ten" }, { k: "luft", weg: 2, n: "Tröpf-chen in der Luft" }, { k: "atmen", weg: 2, n: "ein-at-men" },
+];
+const kette = P.blk(0, 0, 0, 0, "kette");
+[["Weg 1:", 662], ["Weg 2:", 730]].forEach(([t, y]) => { const l = P.el("div", "weg-l", t); l.style.top = y + "px"; kette.appendChild(l); });
+GLIEDER.forEach(g => {
+  const i = g.weg === 1 ? GLIEDER.indexOf(g) : GLIEDER.indexOf(g) - 4, y = g.weg === 1 ? 662 : 730, x = 116 + i * 280;
+  g.el = P.el("div", "glied"); g.el.style.cssText = `position:absolute;left:${x}px;top:${y}px`; g.el.innerHTML = P.w(g.n); kette.appendChild(g.el);
+  if (i) { const p = P.el("div", "pfeil", "→"); p.style.cssText = `left:${x - 32}px;top:${y + 12}px`; kette.appendChild(p); g.pfeil = p; }
+  g.ziel = { el: g.el, g };
+});
+const WZ = [
+  { k: "armbeuge",    n: "in die Arm-beu-ge", b: "bus-armbeuge",    passt: ["niesen", "husten"] },
+  { k: "taschentuch", n: "Ta-schen-tuch be-nut-zen",   b: "bus-taschentuch", passt: ["niesen", "husten"] },
+  { k: "haende",      n: "Hän-de wa-schen",            b: "pf-haende",       passt: ["handB", "essen", "niesen"] },
+  { k: "abstand",     n: "Ab-stand hal-ten",           sym: "↔",             passt: ["luft", "atmen"] },
+  { k: "muetze",      n: "Müt-ze auf-set-zen",         b: "bus-muetze",      passt: [] },
+];
+P.blk(18, 800, 1270, 88, "werkzeuge");
+const wzPos = i => ({ x: 28 + i * 252, y: 806 });
+WZ.forEach((w, i) => {
+  w.el = P.el("div", "wz"); w.el.innerHTML = (w.sym ? `<span class="sym">${w.sym}</span>` : `<img src="${B + w.b}.webp" alt="">`) + `<span class="n">${P.w(w.n)}</span>`;
+  w.el.setAttribute("aria-label", P.ohne(w.n)); S.appendChild(w.el); w.t = { el: w.el, w }; P.setze(w.el, wzPos(i).x, wzPos(i).y);
+});
+const zieh = P.zieher({
+  ziele: () => schritt >= 7 ? GLIEDER.map(g => g.ziel) : [], nah: 10,
+  lege(t, z) {
+    heim(t.w); const w = t.w, g = z.g;
+    if (!w.passt.length) { P.melde(streifen, "noch", "Ei-ne Müt-ze hält kei-ne Kei-me auf."); return; }
+    if (!w.passt.includes(g.k)) { P.melde(streifen, "noch", "Das passt hier nicht. Pro-bier ein an-de-res Ket-ten-glied."); return; }
+    g.el.classList.add("bruch"); brich(g.weg);
+    const ok1 = GLIEDER.some(x => x.weg === 1 && x.el.classList.contains("bruch")), ok2 = GLIEDER.some(x => x.weg === 2 && x.el.classList.contains("bruch"));
+    if (ok1 && ok2) { P.melde(streifen, "ok", "Su-per! Bei-de Ket-ten sind un-ter-bro-chen. Die Kei-me kom-men nicht wei-ter."); P.fertig(true); }
+    else P.melde(streifen, "ok", `Ket-te ge-bro-chen! Weg ${g.weg} ist un-ter-bro-chen.`);
+  },
+  zurueck(t) { heim(t.w); },
+});
+GLIEDER.forEach(g => zieh.zielbar(g.ziel)); WZ.forEach(w => zieh.ziehbar(w.t));
+function heim(w) { const q = wzPos(WZ.indexOf(w)); P.setze(w.el, q.x, q.y); }
+function brich(weg) {
+  if (weg === 1) { ["hand", "stange", "handB", "mund"].forEach(k => K[k].classList.add("weg")); glow.classList.add("weg"); }
+  else { K.nase.classList.add("weg"); wolke.classList.add("weg"); }
+}
+
+// ---------- Geschichte ----------
+const SCHRITTE = [
+  "Das ist Schnup-fi. Schnup-fi ist er-käl-tet.",
+  "Schnup-fi niest in die Hand. Jetzt sind Kei-me an der Hand.",
+  "Schnup-fi fasst die Hal-te-stan-ge an. Jetzt sind Kei-me an der Stan-ge.",
+  "Ein an-de-res Kind fasst die Stan-ge an. Jetzt hat es die Kei-me an der Hand.",
+  "Das Kind isst ei-nen Ap-fel. So kom-men die Kei-me in den Mund.",
+  "Schnup-fi hus-tet oh-ne Arm-beu-ge. Klei-ne Tröpf-chen flie-gen durch die Luft.",
+  "Das Kind da-ne-ben at-met die Tröpf-chen ein.",
+  "Un-ter-brich die Ket-te! Zieh ein Werk-zeug auf ein Ket-ten-glied.",
+];
+let schritt = 0;
+const zeigeGlied = (...ks) => ks.forEach(k => { const g = GLIEDER.find(x => x.k === k); g.el.style.visibility = "visible"; if (g.pfeil) g.pfeil.style.visibility = "visible"; });
+function tropfen(sofort) {
+  wolke.innerHTML = ""; wolke.classList.remove("weg");
+  const pts = Array.from({ length: 26 }, (_, i) => { const p = i / 25; return { x: 470 + p * 236 + (Math.random() - .5) * 30, y: 340 + Math.sin(p * Math.PI) * -30 + (Math.random() - .5) * 60, r: 4 + Math.random() * 7, p }; });
+  const els = pts.map(q => { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", q.x); c.setAttribute("cy", q.y); c.setAttribute("r", q.r);
+    c.setAttribute("fill", q.r > 8 ? "#4fb23a" : "#8fd0f0"); c.setAttribute("stroke", "#2f6fb0"); c.setAttribute("stroke-width", "1.5"); c.style.opacity = 0; wolke.appendChild(c); return c; });
+  P.anim(sofort ? 0 : 1400, p => els.forEach((c, i) => c.style.opacity = pts[i].p <= p ? .85 : 0));
+}
+function geheZu(n, sofort) {
+  for (let s = schritt + 1; s <= n; s++) {
+    if (s === 1) { K.hand.classList.remove("weg"); zeigeGlied("niesen"); }
+    if (s === 2) { K.stange.classList.remove("weg"); glow.classList.remove("weg"); zeigeGlied("stange"); }
+    if (s === 3) { K.handB.classList.remove("weg"); zeigeGlied("handB"); }
+    if (s === 4) { kindB.src = B + "bus-apfel.webp"; kindB.style.cssText = "left:968px;top:288px;width:194px;height:287px"; K.mund.classList.remove("weg"); K.handB.classList.add("weg"); etSchmier.hidden = false; zeigeGlied("essen"); }
+    if (s === 5) { tropfen(sofort); zeigeGlied("husten", "luft"); }
+    if (s === 6) { K.nase.classList.remove("weg"); etTropf.hidden = false; zeigeGlied("atmen"); }
+    if (s === 7) S.classList.remove("kette-aus");
+  }
+  schritt = n; P.melde(streifen, "", SCHRITTE[n]); weiter.hidden = n >= 7;
+  kopf.auftrag(n >= 7 ? "Un-ter-brich die Ket-te!" : "Wie wan-dern die Kei-me? Drück auf Wei-ter.", "Die Kei-me wan-dern von … zu …");
+}
+function neu() {
+  zieh.abbrechen(); schritt = 0; S.classList.add("kette-aus");
+  Object.values(K).forEach(k => k.classList.add("weg")); glow.classList.add("weg"); wolke.innerHTML = "";
+  kindB.src = B + "bus-stange.webp"; kindB.style.cssText = "left:948px;top:286px;width:218px;height:289px";
+  etSchmier.hidden = etTropf.hidden = true;
+  GLIEDER.forEach(g => { g.el.classList.remove("bruch"); g.el.style.visibility = "hidden"; if (g.pfeil) g.pfeil.style.visibility = "hidden"; });
+  geheZu(0);
+}
+const weiter = P.knopf("Weiter", () => { if (schritt < 7) geheZu(schritt + 1); }, "haupt");
+const sprung = P.knopf("Gleich zum Ketten-Teil", () => { if (schritt < 7) geheZu(7, true); });
+const kopf = P.kopf({ titel: "Wie wandern Keime?", auftrag: "", onNeu: neu, extra: [sprung] });
+Lehrkraftmenue.kinder(S, weiter);
+neu();
+</script>
+</body>
+</html>

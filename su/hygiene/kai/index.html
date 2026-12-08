@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Zähneputzen nach KAI – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.teilA,.teilB,.teilC{display:none}
+.zeigA .teilA,.zeigB .teilB,.zeigC .teilC{display:block}
+.kai{position:absolute;left:0;width:1600px;top:100px;display:flex;justify-content:center;gap:26px}
+.kai span{width:96px;height:96px;border:4px solid var(--line);border-radius:20px;display:grid;place-items:center;font-size:66px;font-weight:700;color:var(--line);background:#fff;transition:all .3s}
+.kai span.an{border-color:#1f5fbf;color:#fff;background:#1f5fbf;box-shadow:0 0 0 8px rgba(31,95,191,.25)}
+.satz{width:560px;height:112px;border:3px solid var(--ink);border-radius:18px;background:#fff;font-size:36px;font-weight:700;display:flex;align-items:center;gap:16px;padding:0 22px;cursor:pointer}
+.satz.gewaehlt{border-color:#7a4fb0;box-shadow:0 0 0 6px rgba(122,79,176,.3)}
+.satz.ok{border-color:var(--ok);background:var(--okbg);cursor:default}
+.satz.wackel{animation:wackel .4s}
+@keyframes wackel{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.satz .bu{flex:none;width:62px;height:62px;border-radius:14px;background:#eef2ee;display:grid;place-items:center;font-size:42px;color:var(--soft)}
+.satz.ok .bu{background:#1f5fbf;color:#fff}
+.satz .punkt{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);margin-left:auto}
+.satz.ende .punkt{margin:0;order:-1}
+#linienA{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+#linienA line{stroke-width:7;stroke-linecap:round}
+.gebiss{position:absolute;top:250px;width:470px;height:420px}
+.gebiss .ti{font-size:30px;font-weight:700;display:flex;gap:12px;align-items:center;justify-content:center;height:56px}
+.gebiss .ti b{width:50px;height:50px;border-radius:12px;background:#eef2ee;color:var(--soft);display:grid;place-items:center;font-size:34px}
+.gebiss.dran .ti b{background:#1f5fbf;color:#fff}
+.gebiss.fertig .ti b{background:var(--ok);color:#fff}
+.gebiss .bildbox{position:relative;width:470px;height:360px;border:3px dashed var(--line);border-radius:18px;background:#fff}
+.gebiss.dran .bildbox{border-color:#1f5fbf;border-style:solid}
+.gebiss img,.gebiss canvas{position:absolute;left:15px;top:10px;width:440px;height:340px;object-fit:contain}
+.gebiss canvas{cursor:crosshair;touch-action:none}
+.uhr{position:absolute;left:100px;top:688px;width:1400px;height:52px;border:3px solid var(--ink);border-radius:26px;overflow:hidden;display:flex;background:#fff}
+.uhr div{flex:1;opacity:.25;display:grid;place-items:center;font-size:24px;font-weight:700;color:#fff}
+.uhr .fuell{position:absolute;left:0;top:0;bottom:0;background:rgba(29,35,32,.18);width:0}
+.uhrtext{position:absolute;left:100px;top:744px;width:1400px;text-align:center;font-size:26px;font-weight:700;color:var(--soft)}
+.info{position:absolute;top:120px;width:350px;height:520px;border:3px solid #1f5fbf;border-radius:20px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:16px;padding:18px}
+.info img{width:220px;height:240px;object-fit:contain}
+.info p{margin:0;font-size:29px;font-weight:700;line-height:1.3;text-align:center}
+.rm{position:absolute;left:100px;top:790px;width:1200px}
+.rm .streifen{font-size:30px;min-height:64px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Zähneputzen nach der KAI-Regel",
+ teile: [
+  { h: "Worum geht es?", text: "Die KAI-Reihenfolge (Kauflächen, Außenflächen, Innenflächen) und die richtige Putztechnik kennen (Heft S. 17–18)." },
+  { h: "Drei Teile (im Menü oder mit „Weiter“)", punkte: [
+    "**Satzpuzzle:** Satzanfang antippen, dann das passende Satzende. Bei jeder richtigen Verbindung leuchtet K, A oder I auf.",
+    "**Putzen:** Mit dem Finger über die gelben Beläge reiben. Die Reihenfolge K – A – I gilt: Wer zu früh die Außenflächen putzt, bekommt den Hinweis „Erst die Kauflächen!“. Eine 2-Minuten-Uhr läuft mit.",
+    "**Infokarten:** Handzahnbürste, elektrische Zahnbürste, Zahnseide, Zahnarzt." ] },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/", NS = "http://www.w3.org/2000/svg";
+const FARBE = ["#2f7d4f", "#1f5fbf", "#7a4fb0"];
+const rm = P.blk(100, 790, 1200, 0, "rm"); const streifen = P.streifen(rm);
+
+// ================= Teil A: Satzpuzzle =================
+const A = P.blk(0, 0, 0, 0, "teilA"); A.style.inset = "0";
+const kai = P.el("div", "kai"); kai.innerHTML = "<span>K</span><span>A</span><span>I</span>"; A.appendChild(kai);
+const kaiEls = [...kai.children];
+const linien = document.createElementNS(NS, "svg"); linien.id = "linienA"; linien.setAttribute("viewBox", "0 0 1600 900"); A.appendChild(linien);
+const ANF = ["Zu-erst put-ze ich die", "Dann put-ze ich die", "Zum Schluss put-ze ich die"];
+const END = ["Kau-flä-chen.", "Au-ßen-flä-chen.", "In-nen-flä-chen."];
+let anf = [], end = [], wahlA = null, fehlerA = false;
+function baueA() {
+  A.querySelectorAll(".satz").forEach(e => e.remove()); linien.innerHTML = ""; kaiEls.forEach(k => k.classList.remove("an"));
+  wahlA = null; fehlerA = false;
+  anf = ANF.map((t, i) => ({ i, el: P.el("div", "satz anfang", `<span>${P.w(t)}</span><span class="punkt"></span>`) }));
+  const reihe = P.mischen([0, 1, 2]);
+  end = reihe.map((i, pos) => ({ i, el: P.el("div", "satz ende", `<span class="punkt"></span><span class="bu">${"KAI"[i]}</span><span>${P.w(END[i])}</span>`) }));
+  anf.forEach((a, k) => { a.y = 250 + k * 160; a.el.style.cssText = `position:absolute;left:90px;top:${a.y}px`; A.appendChild(a.el); });
+  end.forEach((e, k) => { e.y = 250 + k * 160; e.el.style.cssText = `position:absolute;left:950px;top:${e.y}px`; A.appendChild(e.el); });
+  [...anf, ...end].forEach(s => { s.el.tabIndex = 0; s.el.setAttribute("role", "button");
+    s.el.addEventListener("click", () => tippeA(s)); s.el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); tippeA(s); } }); });
+  P.melde(streifen, "", "");
+}
+function tippeA(s) {
+  if (s.fertig) return;
+  if (!wahlA || anf.includes(wahlA) === anf.includes(s)) { if (wahlA) wahlA.el.classList.remove("gewaehlt"); wahlA = wahlA === s ? null : s; if (wahlA) s.el.classList.add("gewaehlt"); return; }
+  const a = anf.includes(s) ? s : wahlA, e = anf.includes(s) ? wahlA : s; wahlA.el.classList.remove("gewaehlt"); wahlA = null;
+  const ln = document.createElementNS(NS, "line");
+  ln.setAttribute("x1", 90 + 560 + 2); ln.setAttribute("y1", a.y + 56); ln.setAttribute("x2", 950 + 22); ln.setAttribute("y2", e.y + 56);
+  linien.appendChild(ln);
+  if (a.i !== e.i) {
+    fehlerA = true; ln.style.stroke = "#d9822b"; [a.el, e.el].forEach(x => { x.classList.remove("wackel"); void x.offsetWidth; x.classList.add("wackel"); });
+    P.melde(streifen, "noch", "Das passt noch nicht. Denk an K – A – I!"); P.nach(900, () => ln.remove()); return;
+  }
+  ln.style.stroke = FARBE[a.i]; a.fertig = e.fertig = true; a.el.classList.add("ok"); e.el.classList.add("ok"); kaiEls[a.i].classList.add("an");
+  P.melde(streifen, "ok", `${ANF[a.i]} ${END[a.i]}`);
+  if (anf.every(x => x.fertig)) P.nach(1200, () => { P.melde(streifen, "ok", "Su-per! K – A – I: Kau-flä-chen, Au-ßen-flä-chen, In-nen-flä-chen."); P.fertig(!fehlerA); });
+}
+
+// ================= Teil B: Putzen =================
+const BT = P.blk(0, 0, 0, 0, "teilB"); BT.style.inset = "0";
+const GEB = [
+  { b: "zahn-kauflaechen", n: "Kau-flä-chen", hin: "Erst die Kau-flä-chen!" },
+  { b: "zahn-vorne",       n: "Au-ßen-flä-chen", hin: "Jetzt die Au-ßen-flä-chen!" },
+  { b: "zahn-innen",       n: "In-nen-flä-chen", hin: "Jetzt die In-nen-flä-chen!" },
+];
+const uhr = P.el("div", "uhr"); uhr.innerHTML = '<span class="fuell"></span>' + GEB.map((g, i) => `<div style="background:${FARBE[i]}">${"KAI"[i]}</div>`).join(""); BT.appendChild(uhr);
+const fuell = uhr.querySelector(".fuell"), uhrTeile = [...uhr.querySelectorAll("div")];
+const uhrText = P.el("div", "uhrtext"); BT.appendChild(uhrText);
+let phase = 0, startZeit = 0, uhrId = 0;
+GEB.forEach((g, i) => {
+  g.el = P.el("div", "gebiss"); g.el.style.left = (55 + i * 510) + "px";
+  g.el.innerHTML = `<div class="ti"><b>${"KAI"[i]}</b><span>${P.w(g.n)}</span></div><div class="bildbox"><img src="${B + g.b}.webp" alt=""><canvas width="440" height="340"></canvas></div>`;
+  BT.appendChild(g.el); g.cv = g.el.querySelector("canvas"); g.ctx = g.cv.getContext("2d"); g.img = g.el.querySelector("img");
+  g.cv.setAttribute("aria-label", "Zähne putzen: " + P.ohne(g.n));
+  let unten = false;
+  g.cv.addEventListener("pointerdown", e => { unten = true; try { g.cv.setPointerCapture(e.pointerId); } catch (_) {} putze(g, e); });
+  g.cv.addEventListener("pointermove", e => { if (unten) putze(g, e); });
+  ["pointerup", "pointercancel"].forEach(t => g.cv.addEventListener(t, () => { unten = false; pruefeB(g); }));
+});
+// Belag nur auf hellen Stellen (Zähne) des Bildes
+function belag(g) {
+  const W = 440, H = 340, c = g.ctx; c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, W, H);
+  const tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H; const t = tmp.getContext("2d");
+  const s = Math.min(W / g.img.naturalWidth, H / g.img.naturalHeight), w = g.img.naturalWidth * s, h = g.img.naturalHeight * s;
+  t.drawImage(g.img, (W - w) / 2, (H - h) / 2, w, h);
+  const d = t.getImageData(0, 0, W, H), o = c.createImageData(W, H);
+  for (let p = 0; p < d.data.length; p += 4) {
+    const r = d.data[p], gg = d.data[p + 1], b = d.data[p + 2], a = d.data[p + 3];
+    if (a > 200 && r > 215 && gg > 210 && b > 195) { const k = (p / 4) % 7 === 0 ? 40 : 0; o.data[p] = 232 - k; o.data[p + 1] = 196 - k; o.data[p + 2] = 40; o.data[p + 3] = 225; }
+  }
+  c.putImageData(o, 0, 0); g.voll = zaehleB(g); g.fertig = false; g.el.classList.remove("fertig");
+}
+function zaehleB(g) { const d = g.ctx.getImageData(0, 0, 440, 340).data; let n = 0; for (let p = 3; p < d.length; p += 32) if (d[p] > 40) n++; return n; }
+function putze(g, e) {
+  if (g.fertig) return;
+  const i = GEB.indexOf(g);
+  if (i !== phase) { P.melde(streifen, "noch", GEB[phase].hin); return; }
+  if (!startZeit) starteUhr();
+  const r = g.cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 440, y = (e.clientY - r.top) / r.height * 340;
+  g.ctx.globalCompositeOperation = "destination-out"; g.ctx.beginPath(); g.ctx.arc(x, y, 30, 0, Math.PI * 2); g.ctx.fill();
+  if (Math.random() < .15) pruefeB(g);
+}
+function pruefeB(g) {
+  if (g.fertig || GEB.indexOf(g) !== phase) return;
+  if (zaehleB(g) > g.voll * .08) return;
+  g.ctx.clearRect(0, 0, 440, 340); g.fertig = true; g.el.classList.remove("dran"); g.el.classList.add("fertig"); phase++;
+  if (phase < 3) { GEB[phase].el.classList.add("dran"); P.melde(streifen, "ok", `Blitz-blank! ${GEB[phase].hin}`); }
+  else { P.melde(streifen, "ok", "Su-per! Al-le Zäh-ne sind sau-ber: K – A – I."); stoppeUhr(); }
+}
+function starteUhr() {
+  startZeit = performance.now(); const id = ++uhrId;
+  const tick = () => { if (id !== uhrId) return;
+    const s = Math.min(120, (performance.now() - startZeit) / 1000);
+    fuell.style.width = (s / 120 * 100) + "%"; uhrTeile.forEach((u, k) => u.style.opacity = s >= k * 40 ? 1 : .25);
+    uhrText.innerHTML = P.w(s >= 120 ? "2 Mi-nu-ten sind um!" : `Putz-zeit: ${Math.floor(s)} von 120 Se-kun-den`);
+    if (s < 120) P.nach(250, tick); };
+  tick();
+}
+function stoppeUhr() { uhrId++; }
+function baueB() {
+  phase = 0; startZeit = 0; stoppeUhr(); fuell.style.width = "0"; uhrTeile.forEach(u => u.style.opacity = .25);
+  uhrText.innerHTML = P.w("Die Uhr läuft, so-bald du putzt. Put-ze 2 Mi-nu-ten lang.");
+  GEB.forEach((g, i) => { g.el.classList.toggle("dran", i === 0); const go = () => belag(g); if (g.img.complete && g.img.naturalWidth) go(); else g.img.onload = go; });
+  P.melde(streifen, "", "");
+}
+
+// ================= Teil C: Infokarten =================
+const CT = P.blk(0, 0, 0, 0, "teilC"); CT.style.inset = "0";
+[["zahn-handbuerste", "Hand-zahn-bürs-te: krei-sen-de Be-we-gun-gen, Kau-flä-chen hin und her."],
+ ["zahn-elektrisch", "E-lek-tri-sche Zahn-bürs-te: je-den Zahn kurz hal-ten."],
+ ["zahn-seide", "Zahn-sei-de für die Zwi-schen-räu-me."],
+ ["zahn-arzt", "Zwei-mal im Jahr zum Zahn-arzt."]].forEach(([b, t], i) => {
+  const c = P.el("div", "info", `<img src="${B + b}.webp" alt=""><p>${P.w(t)}</p>`); c.style.left = (40 + i * 386) + "px"; CT.appendChild(c);
+});
+
+// ================= Steuerung =================
+const AUF = { A: ["Ver-bin-de die Sät-ze. Tip-pe An-fang und En-de an.", "Zu-erst put-ze ich die Kau-flä-chen."],
+              B: ["Putz die gel-ben Be-lä-ge weg: K – A – I.", "Jetzt put-ze ich die …"],
+              C: ["Das musst du über Zäh-ne wis-sen.", ""] };
+let teil = "A";
+function zeige(t) {
+  teil = t; P.stop(); S.classList.remove("zeigA", "zeigB", "zeigC"); S.classList.add("zeig" + t);
+  if (t === "A") baueA(); if (t === "B") baueB(); if (t === "C") P.melde(streifen, "", "");
+  kopf.auftrag(AUF[t][0], AUF[t][1]); teilWahl.setze(t);
+}
+const teilWahl = P.gruppe("Teil", [{ wert: "A", text: "Satzpuzzle" }, { wert: "B", text: "Putzen" }, { wert: "C", text: "Infokarten" }], "A", zeige);
+const weiter = P.knopf("Weiter", () => zeige({ A: "B", B: "C", C: "A" }[teil]));
+const kopf = P.kopf({ titel: "Zähneputzen nach KAI", auftrag: "", onNeu: () => zeige(teil), extra: [teilWahl] });
+Lehrkraftmenue.kinder(S, weiter);
+if (!P.runde({ id: "kai", neu: () => { zeige("A"); weiter.hidden = true; } })) zeige("A");
+</script>
+</body>
+</html>
