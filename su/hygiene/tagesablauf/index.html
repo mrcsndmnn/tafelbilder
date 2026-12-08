@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Mein Tagesablauf – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.spalte{width:302px;height:546px;border:3px dashed var(--ink);border-radius:18px;background:var(--feld)}
+.spalte .kopfz{display:flex;align-items:center;gap:8px;padding:10px 8px 0;height:90px}
+.spalte .kopfz img{width:66px;height:66px;object-fit:contain;pointer-events:none}
+.spalte .kopfz span{font-size:24px;font-weight:700;line-height:1.1}
+.spalte .vorschlag{position:absolute;left:8px;right:8px;bottom:8px;height:66px;border:2px dashed var(--soft);border-radius:12px;display:flex;align-items:center;gap:6px;padding:0 8px;opacity:.6}
+.spalte .vorschlag img{width:54px;height:54px;object-fit:contain}
+.spalte .vorschlag b{font-size:16px;color:var(--soft);margin-right:2px}
+.pk{width:282px;height:70px;border:3px solid #1f5fbf;border-radius:14px;background:#fff;display:flex;align-items:center;gap:8px;padding:4px 8px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.pk img{width:58px;height:58px;object-fit:contain;flex:none;pointer-events:none}
+.pk .n{font-size:21px;font-weight:700;line-height:1.15}
+.pk.drag,.pk.gewaehlt{z-index:60}
+.stapelfeld{position:absolute;left:18px;top:654px;width:1212px;height:232px;background:var(--tray);border:2px solid var(--trayrand);border-radius:18px}
+.notiz{position:absolute;z-index:70;width:302px;background:#fff6c8;border:3px solid #d9b100;border-radius:14px;padding:10px 14px;font-size:23px;font-weight:700;line-height:1.3;box-shadow:0 6px 16px rgba(0,0,0,.2);cursor:pointer}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Mein Tagesablauf",
+ teile: [
+  { h: "Worum geht es?", text: "Pflegeroutinen zeitlich im Tag verankern." },
+  { h: "So geht es", punkte: [
+    "Unten liegen Stapel mit Pflegekarten. Von jedem Stapel kann man beliebig viele Karten nehmen und an eine Tageszeit ziehen (oder erst die Karte, dann die Tageszeit antippen).",
+    "Eine Karte zurück auf die Stapel ziehen = Karte weg.",
+    "**Vorschlag** (Knopf unten rechts) blendet in jeder Spalte blass eine Musterlösung ein. Eine Pflicht-Lösung gibt es nicht – andere begründete Lösungen sind richtig.",
+    "Bei **Duschen** oder **Baden** erscheint ein Hinweis: 2- bis 3-mal in der Woche reicht (Heft S. 8)." ] },
+  { h: "Sprache", text: "Mit **Hilfen** erscheint das Satzmuster „Am Morgen wasche ich mein Gesicht.“" },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+const KARTEN = [
+  { k: "gesicht",      n: "Ge-sicht wa-schen" },
+  { k: "unterwaesche", n: "Un-ter-wä-sche wech-seln" },
+  { k: "kaemmen",      n: "Haa-re käm-men" },
+  { k: "haende",       n: "Hän-de wa-schen" },
+  { k: "zaehne",       n: "Zäh-ne put-zen" },
+  { k: "nase",         n: "Na-se put-zen" },
+  { k: "duschen",      n: "Du-schen", notiz: true },
+  { k: "tshirt",       n: "T‑Shirt wech-seln" },
+  { k: "haarewaschen", n: "Haa-re wa-schen" },
+  { k: "naegel",       n: "Nä-gel schnei-den" },
+  { k: "eincremen",    n: "Ein-cre-men" },
+  { k: "baden",        n: "Ba-den", notiz: true },
+];
+const ZEITEN = [
+  { k: "morgen",      n: "Auf-ste-hen",     vor: ["gesicht", "unterwaesche", "kaemmen"] },
+  { k: "fruehstueck", n: "Früh-stück",      vor: ["haende", "zaehne"] },
+  { k: "schule",      n: "Schu-le",         vor: ["haende", "nase"] },
+  { k: "nachmittag",  n: "Nach-mit-tag",    vor: ["haende", "duschen"] },
+  { k: "abend",       n: "Schla-fen-ge-hen", vor: ["zaehne", "gesicht"] },
+];
+const MAX = 5;
+
+ZEITEN.forEach((z, i) => {
+  z.x = 18 + i * 316;
+  z.el = P.blk(z.x, 96, 302, 546, "spalte"); z.el.setAttribute("aria-label", P.ohne(z.n));
+  z.el.innerHTML = `<div class="kopfz"><img src="${B}tag-${z.k}.webp" alt=""><span>${P.w(z.n)}</span></div>
+    <div class="vorschlag" hidden><b>${P.w("Vor-schlag:")}</b>${z.vor.map(k => `<img src="${B}pf-${k}.webp" alt="${P.ohne(KARTEN.find(c => c.k === k).n)}">`).join("")}</div>`;
+  z.vorschlag = z.el.querySelector(".vorschlag"); z.karten = [];
+});
+const weg = { el: P.blk(18, 654, 1212, 232, "stapelfeld"), weg: true };
+weg.el.setAttribute("aria-label", "Kartenstapel – hierher ziehen zum Wegräumen");
+const stapelPos = i => ({ x: 30 + (i % 4) * 294, y: 662 + Math.floor(i / 4) * 74 });
+
+function neueKarte(c) {
+  const el = P.el("div", "pk"); el.innerHTML = `<img src="${B}pf-${c.k}.webp" alt=""><span class="n">${P.w(c.n)}</span>`;
+  el.setAttribute("aria-label", P.ohne(c.n)); S.appendChild(el);
+  const t = { el, c, spalte: null }; const q = stapelPos(KARTEN.indexOf(c)); P.setze(el, q.x, q.y);
+  zieh.ziehbar(t); return t;
+}
+const zieh = P.zieher({
+  ziele: () => [...ZEITEN, weg], nah: 0,
+  lege(t, z) {
+    if (z.weg) { if (t.spalte) entferne(t); else stapelZurueck(t); return; }
+    if (t.spalte === z) { ordne(z); return; }
+    if (z.karten.length >= MAX) { zurueck(t); return; }
+    const vonStapel = !t.spalte;
+    if (t.spalte) { t.spalte.karten.splice(t.spalte.karten.indexOf(t), 1); ordne(t.spalte); }
+    t.spalte = z; z.karten.push(t); t.el.classList.add("klein"); ordne(z);
+    if (vonStapel) neueKarte(t.c);
+    if (t.c.notiz) zeigeNotiz(z);
+  },
+  zurueck(t) { zurueck(t); },
+});
+ZEITEN.forEach(z => zieh.zielbar(z)); zieh.zielbar(weg);
+function zurueck(t) { if (t.spalte) ordne(t.spalte); else stapelZurueck(t); }
+function stapelZurueck(t) { const q = stapelPos(KARTEN.indexOf(t.c)); P.setze(t.el, q.x, q.y); }
+function entferne(t) { const z = t.spalte; z.karten.splice(z.karten.indexOf(t), 1); t.el.remove(); ordne(z); }
+function ordne(z) { z.karten.forEach((t, i) => P.setze(t.el, z.x + 10, 194 + i * 76)); }
+
+let notiz = null;
+function zeigeNotiz(z) {
+  if (notiz) notiz.remove();
+  notiz = P.blk(z.x + (z.x > 1000 ? -150 : 150), 420, 0, 0, "notiz");
+  notiz.innerHTML = P.w("Du-schen o-der Ba-den: 2- bis 3-mal in der Wo-che reicht. Nicht je-den Tag!");
+  notiz.setAttribute("role", "status");
+  const n = notiz; n.addEventListener("click", () => n.remove()); P.nach(8000, () => n.remove());
+}
+const vorKnopf = P.schalter("Vorschlag", false, v => ZEITEN.forEach(z => z.vorschlag.hidden = !v));
+
+function neu() {
+  zieh.abbrechen(); S.querySelectorAll(".pk").forEach(e => e.remove()); if (notiz) notiz.remove();
+  ZEITEN.forEach(z => { z.karten = []; z.vorschlag.hidden = true; }); vorKnopf.setze(false);
+  KARTEN.forEach(neueKarte);
+}
+P.kopf({ titel: "Mein Tagesablauf", auftrag: "Wann pflegst du dich? Zieh die Kar-ten in dei-nen Tag.", say: "Am Mor-gen wa-sche ich mein Ge-sicht.", onNeu: neu });
+Lehrkraftmenue.kinder(S, vorKnopf);
+neu();
+</script>
+</body>
+</html>

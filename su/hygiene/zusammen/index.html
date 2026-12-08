@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Was gehört zusammen? – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+#rad{position:absolute;left:30px;top:200px;width:610px;height:610px;cursor:pointer}
+#zeiger{position:absolute;left:305px;top:170px;width:60px;height:60px;pointer-events:none;z-index:5}
+.alltag{width:272px;height:300px;border:4px solid #e07a1f;border-radius:20px;background:#fff7ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}
+.alltag img{width:220px;height:220px;object-fit:contain}
+.alltag .n{font-size:30px;font-weight:700;text-align:center;line-height:1.1}
+.alltag .frage{font-size:120px;font-weight:700;color:#e07a1f}
+.dazu{width:622px;height:300px;border:3px dashed var(--ink);border-radius:20px;background:var(--feld)}
+.dazu .titel{position:absolute;left:16px;top:8px;font-size:28px;font-weight:700}
+.idee{position:absolute;left:10px;right:10px;bottom:10px;height:70px;border:2px dashed var(--soft);border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 10px;opacity:.75;font-size:21px;font-weight:700;color:var(--soft)}
+.idee img{width:54px;height:54px;object-fit:contain}
+.pk{width:282px;height:70px;border:3px solid #1f5fbf;border-radius:14px;background:#fff;display:flex;align-items:center;gap:8px;padding:4px 8px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.pk img,.pk .sym{width:58px;height:58px;object-fit:contain;flex:none;pointer-events:none}
+.pk .sym{border-radius:50%;background:#e3eef8;color:#1f5fbf;display:grid;place-items:center;font-size:36px;font-weight:700}
+.pk .n{font-size:21px;font-weight:700;line-height:1.15}
+.pk.drag,.pk.gewaehlt{z-index:60}
+.leiste2{position:absolute;left:676px;top:494px;width:904px;height:306px;background:var(--tray);border:2px solid var(--trayrand);border-radius:18px}
+.rm{position:absolute;left:676px;top:408px;width:904px}
+.rm .streifen{font-size:25px;min-height:70px;padding:4px 16px;line-height:1.3}
+.ruhig-rad .dazu{opacity:.5}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Was gehört zusammen?",
+ teile: [
+  { h: "Worum geht es?", text: "Begründen, wann welche Pflege nötig ist – als Vorbereitung auf den eigenen Wochenplan." },
+  { h: "So geht es", punkte: [
+    "**Drehen** (oder Tippen auf das Rad) dreht das Glücksrad. Es bleibt bei einer orangen Alltagskarte stehen.",
+    "Die Kinder ziehen passende blaue Pflegekarten in das Feld „Das passt dazu“ (höchstens vier). Der Satz darunter baut sich mit: „Nach dem Sport sollte ich duschen, weil …“ – die Kinder ergänzen die Begründung mündlich.",
+    "**Idee** blendet einen Vorschlag als Gesprächsgrundlage ein. Eine feste Lösung gibt es nicht.",
+    "Fangfragen: Hausaufgaben, Musik und freier Abend – dafür braucht man keine besondere Pflege.",
+    "Die Karten „bei Mama / bei Papa“ aus den Symbolkarten sind absichtlich nicht dabei." ] },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+const ALLTAG = [
+  { k: "sport",        n: "Sport",            vor: "Nach dem Sport",           idee: ["duschen", "tshirt"] },
+  { k: "schwimmen",    n: "Schwim-men",       vor: "Nach dem Schwim-men",      idee: ["duschen", "haarewaschen"] },
+  { k: "draussen",     n: "Drau-ßen spie-len", vor: "Nach dem Spie-len drau-ßen", idee: ["haende"] },
+  { k: "uebernachten", n: "Ü-ber-nach-ten",   vor: "Zum Ü-ber-nach-ten",       idee: ["kulturbeutel", "zaehne"], text: "Schau auch beim Kul-tur-beu-tel nach!" },
+  { k: "besuch",       n: "Be-such",          vor: "Vor ei-nem Be-such",       idee: ["haende", "tshirt"] },
+  { k: "hausaufgaben", n: "Haus-auf-ga-ben",  vor: "Nach den Haus-auf-ga-ben", idee: ["nichts"] },
+  { k: "musik",        n: "Mu-sik",           vor: "Nach dem Mu-si-zie-ren",   idee: ["nichts"] },
+  { k: "abend",        n: "Frei-er A-bend",   vor: "Am frei-en A-bend",        idee: ["nichts"] },
+];
+const PFLEGE = [
+  { k: "duschen",      n: "Du-schen",              satz: "du-schen" },
+  { k: "haarewaschen", n: "Haa-re wa-schen",       satz: "die Haa-re wa-schen" },
+  { k: "haende",       n: "Hän-de wa-schen",       satz: "die Hän-de wa-schen" },
+  { k: "tshirt",       n: "T‑Shirt wech-seln",     satz: "das T‑Shirt wech-seln" },
+  { k: "zaehne",       n: "Zäh-ne put-zen",        satz: "die Zäh-ne put-zen" },
+  { k: "gesicht",      n: "Ge-sicht wa-schen",     satz: "das Ge-sicht wa-schen" },
+  { k: "kaemmen",      n: "Haa-re käm-men",        satz: "die Haa-re käm-men" },
+  { k: "unterwaesche", n: "Un-ter-wä-sche wech-seln", satz: "die Un-ter-wä-sche wech-seln" },
+  { k: "eincremen",    n: "Ein-cre-men",           satz: "mich ein-cre-men" },
+  { k: "nase",         n: "Na-se put-zen",         satz: "die Na-se put-zen" },
+  { k: "kulturbeutel", n: "Kul-tur-beu-tel pa-cken", satz: "den Kul-tur-beu-tel pa-cken", bild: "kulturbeutel" },
+  { k: "nichts",       n: "Nichts Be-son-de-res",  satz: null, sym: "✓" },
+];
+const bildVon = p => p.sym ? `<span class="sym">${p.sym}</span>` : `<img src="${B}${p.bild || "pf-" + p.k}.webp" alt="">`;
+
+// ---------- Glücksrad ----------
+const NS = "http://www.w3.org/2000/svg", R = 300, M = 305, N = ALLTAG.length, W = 360 / N;
+const rad = document.createElementNS(NS, "svg"); rad.id = "rad"; rad.setAttribute("viewBox", "0 0 610 610");
+rad.setAttribute("role", "button"); rad.setAttribute("aria-label", "Glücksrad drehen"); rad.tabIndex = 0;
+const pt = (a, r) => { const w = (a - 90) * Math.PI / 180; return [M + r * Math.cos(w), M + r * Math.sin(w)]; };
+let svg = `<defs>${ALLTAG.map((a, i) => `<clipPath id="c${i}"><circle cx="${pt(i * W + W / 2, 190)[0]}" cy="${pt(i * W + W / 2, 190)[1]}" r="66"/></clipPath>`).join("")}</defs><g class="dreh">`;
+ALLTAG.forEach((a, i) => {
+  const [x1, y1] = pt(i * W, R), [x2, y2] = pt((i + 1) * W, R), [cx, cy] = pt(i * W + W / 2, 190);
+  svg += `<path d="M${M} ${M} L${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2} Z" fill="${i % 2 ? "#ffd9ad" : "#ffc27d"}" stroke="#b85c12" stroke-width="3"/>
+    <image href="${B}alltag-${a.k}.webp" x="${cx - 66}" y="${cy - 66}" width="132" height="132" clip-path="url(#c${i})"/>`;
+});
+svg += `</g><circle cx="${M}" cy="${M}" r="34" fill="#fff" stroke="#b85c12" stroke-width="5"/>`;
+rad.innerHTML = svg; S.appendChild(rad);
+const dreh = rad.querySelector(".dreh");
+const zeiger = document.createElementNS(NS, "svg"); zeiger.id = "zeiger"; zeiger.setAttribute("viewBox", "0 0 60 60"); zeiger.setAttribute("aria-hidden", "true");
+zeiger.innerHTML = '<path d="M6 4 H54 L30 56 Z" fill="#1d2320" stroke="#fff" stroke-width="3"/>'; S.appendChild(zeiger);
+
+// ---------- Rechte Seite ----------
+const karte = P.blk(676, 96, 272, 300, "alltag");
+const dazu = { el: P.blk(960, 96, 622, 300, "dazu"), karten: [] };
+dazu.el.innerHTML = `<div class="titel">${P.w("Das passt da-zu:")}</div><div class="idee" hidden></div>`;
+dazu.el.setAttribute("aria-label", "Das passt dazu"); const ideeEl = dazu.el.querySelector(".idee");
+const rm = P.blk(676, 408, 904, 0, "rm"); const streifen = P.streifen(rm);
+const leiste = { el: P.blk(676, 494, 904, 306, "leiste2"), weg: true };
+const lpos = i => ({ x: 688 + (i % 3) * 296, y: 504 + Math.floor(i / 3) * 74 });
+
+PFLEGE.forEach((p, i) => {
+  p.el = P.el("div", "pk"); p.el.innerHTML = bildVon(p) + `<span class="n">${P.w(p.n)}</span>`; p.el.setAttribute("aria-label", P.ohne(p.n));
+  S.appendChild(p.el); p.t = { el: p.el, p };
+});
+let aktuell = null, winkel = 0, dreht = false;
+const zieh = P.zieher({
+  ziele: () => aktuell && !dreht ? [dazu, leiste] : [leiste], nah: 0,
+  lege(t, z) {
+    const l = dazu.karten;
+    if (z === dazu) { if (!l.includes(t.p)) { if (l.length >= 4) { ordne(); return; } l.push(t.p); } }
+    else if (l.includes(t.p)) l.splice(l.indexOf(t.p), 1);
+    ordne(); satz();
+  },
+  zurueck() { ordne(); },
+});
+zieh.zielbar(dazu); zieh.zielbar(leiste);
+PFLEGE.forEach(p => zieh.ziehbar(p.t));
+function ordne() {
+  PFLEGE.filter(p => !dazu.karten.includes(p)).forEach(p => { const q = lpos(PFLEGE.indexOf(p)); P.setze(p.el, q.x, q.y); });
+  dazu.karten.forEach((p, i) => P.setze(p.el, 974 + (i % 2) * 300, 146 + Math.floor(i / 2) * 76));
+}
+const liste = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " und " + l[l.length - 1];
+function satz() {
+  if (!aktuell) { P.melde(streifen, "", ""); return; }
+  const l = dazu.karten;
+  if (l.some(p => !p.satz)) P.melde(streifen, "", `${aktuell.vor} brau-che ich kei-ne be-son-de-re Pfle-ge, weil …`);
+  else P.melde(streifen, "", `${aktuell.vor} soll-te ich ${l.length ? liste(l.map(p => p.satz)) : "…"}, weil …`);
+}
+function zeigeAlltag() {
+  if (!aktuell) { karte.innerHTML = `<span class="frage">?</span><span class="n">${P.w("Dreh am Rad!")}</span>`; ideeEl.innerHTML = ""; return; }
+  karte.innerHTML = `<img src="${B}alltag-${aktuell.k}.webp" alt=""><span class="n">${P.w(aktuell.n)}</span>`;
+  const ps = aktuell.idee.map(k => PFLEGE.find(p => p.k === k));
+  ideeEl.innerHTML = `<span>${P.w("I-dee:")}</span>` + ps.map(p => p.sym ? `<span>${P.w("kei-ne be-son-de-re Pfle-ge nö-tig")}</span>` : bildVon(p)).join("") + (aktuell.text ? `<span>${P.w(aktuell.text)}</span>` : "");
+}
+const ideeKnopf = P.schalter("Idee", false, v => ideeEl.hidden = !v);
+
+let letzte = -1;
+function drehen() {
+  if (dreht) return; dreht = true; zieh.abbrechen();
+  dazu.karten = []; ordne(); ideeEl.hidden = true; ideeKnopf.setze(false);
+  let i; do i = Math.floor(Math.random() * N); while (i === letzte); letzte = i;
+  const start = winkel, ziel = Math.ceil(start / 360) * 360 + 360 * 4 - (i * W + W / 2) + (Math.random() - .5) * W * .6;
+  aktuell = null; zeigeAlltag(); P.melde(streifen, "", "");
+  P.anim(3200, p => { const e = 1 - Math.pow(1 - p, 3); winkel = start + (ziel - start) * e; dreh.setAttribute("transform", `rotate(${winkel} ${M} ${M})`); },
+    () => { dreht = false; aktuell = ALLTAG[i]; zeigeAlltag(); satz(); });
+}
+rad.addEventListener("click", drehen);
+rad.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); drehen(); } });
+const drehKnopf = P.knopf("Drehen", drehen, "haupt");
+
+function neu() {
+  zieh.abbrechen(); dreht = false; aktuell = null; letzte = -1; dazu.karten = []; ordne(); zeigeAlltag();
+  ideeEl.hidden = true; ideeKnopf.setze(false); P.melde(streifen, "", "");
+}
+P.kopf({ titel: "Was gehört zusammen?", auftrag: "Dreh am Rad. Was soll-test du da-nach tun?", say: "Nach dem Sport soll-te ich du-schen, weil …", onNeu: neu });
+Lehrkraftmenue.kinder(S, ideeKnopf, drehKnopf);
+neu();
+</script>
+</body>
+</html>

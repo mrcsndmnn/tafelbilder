@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Kulturbeutel packen – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.tray{position:absolute;left:18px;top:100px;width:1564px;height:340px;background:var(--tray);border:2px solid var(--trayrand);border-radius:18px}
+.ding{width:212px;height:156px;border:3px solid var(--ink);border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:6px 6px 8px;
+  box-shadow:0 3px 8px rgba(0,0,0,.15);transition:width .2s,height .2s}
+.ding img{width:160px;height:100px;object-fit:contain;pointer-events:none}
+.ding .n{font-size:20px;font-weight:700;line-height:1.15;text-align:center;white-space:nowrap}
+.ding.klein{width:112px;height:104px;justify-content:center;padding:4px}
+.ding.klein img{width:96px;height:88px}
+.ding.klein .n{display:none}
+.ding.drag,.ding.gewaehlt{z-index:60!important}
+.ziel{width:508px;height:384px;border:3px dashed var(--ink);border-radius:20px;background:var(--feld)}
+.ziel > img{position:absolute;left:14px;top:70px;width:150px;height:150px;object-fit:contain;pointer-events:none}
+.ziel .titel{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:30px;font-weight:700}
+.rm{position:absolute;left:18px;top:446px;width:1564px;z-index:30}
+.rm .streifen{font-size:28px;min-height:56px;padding:4px 18px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Kulturbeutel packen",
+ pruefen: "**Prüfen** zeigt an jedem Gegenstand ✓ oder **?**. Danach erklärt ein Antippen, wohin der Gegenstand gehört und warum.",
+ teile: [
+  { h: "Worum geht es?", text: "Das Wissen über Pflegeprodukte in einer Alltagssituation anwenden: Wir packen für die Klassenfahrt." },
+  { h: "So geht es", punkte: [
+    "Die Kinder ziehen jeden Gegenstand in den **Kulturbeutel**, in den **Koffer** oder lassen ihn **zu Hause** (oder tippen erst den Gegenstand, dann das Ziel an).",
+    "**Prüfen** zeigt ✓ oder **?**. Wer danach einen Gegenstand antippt, hört die Begründung.",
+    "Gesprächsanlass: „Das Kuscheltier darf mit – aber gehört es in den Kulturbeutel?“" ] },
+  { h: "Sprache", text: "Mit **Hilfen** erscheint das Satzmuster „Die Zahnbürste kommt in den Kulturbeutel, weil …“." },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+const K = "kultur", F = "koffer", H = "haus";
+const DINGE = [
+  { k: "zahnbuerste",    name: "die Zahn-bürs-te",    ziel: K, warum: "Die Zahn-bürs-te ge-hört in den Kul-tur-beu-tel. Ich put-ze mor-gens und a-bends die Zäh-ne." },
+  { k: "zahnpasta",      name: "die Zahn-pas-ta",     ziel: K, warum: "Die Zahn-pas-ta ge-hört in den Kul-tur-beu-tel, zur Zahn-bürs-te." },
+  { k: "duschgel",       name: "das Dusch-gel",       ziel: K, warum: "Das Dusch-gel ge-hört in den Kul-tur-beu-tel. Ich brau-che es zum Du-schen." },
+  { k: "haarbuerste",    name: "die Haar-bürs-te",    ziel: K, warum: "Die Haar-bürs-te ge-hört in den Kul-tur-beu-tel. Je-den Mor-gen kämme ich mei-ne Haa-re." },
+  { k: "waschlappen",    name: "der Wasch-lap-pen",   ziel: K, warum: "Der Wasch-lap-pen ge-hört in den Kul-tur-beu-tel. Er ist für das Wa-schen am Wasch-be-cken." },
+  { k: "taschentuecher", name: "die Ta-schen-tü-cher", ziel: K, warum: "Die Ta-schen-tü-cher ge-hö-ren in den Kul-tur-beu-tel. Dann kann ich mir die Na-se put-zen." },
+  { k: "handtuch",       name: "das Hand-tuch",       ziel: F, warum: "Das Hand-tuch ist zu groß für den Kul-tur-beu-tel. Es kommt in den Kof-fer." },
+  { k: "bad-socke-unterhose", name: "die Un-ter-wä-sche", ziel: F, warum: "Die Un-ter-wä-sche kommt in den Kof-fer. Ich brau-che für je-den Tag frische." },
+  { k: "socken",         name: "die So-cken",         ziel: F, warum: "Die So-cken kom-men in den Kof-fer, für je-den Tag ein Paar." },
+  { k: "schlafanzug",    name: "der Schlaf-an-zug",   ziel: F, warum: "Der Schlaf-an-zug kommt in den Kof-fer. Ich zie-he ihn zum Schla-fen an." },
+  { k: "teddy",          name: "das Ku-schel-tier",   ziel: F, warum: "Das Ku-schel-tier darf mit! A-ber es ge-hört in den Kof-fer, nicht in den Kul-tur-beu-tel." },
+  { k: "konsole",        name: "die Spiel-kon-so-le", ziel: H, warum: "Die Spiel-kon-so-le bleibt zu Hau-se. Auf der Klas-sen-fahrt spie-len wir zu-sam-men." },
+  { k: "haartrockner",   name: "der Haar-trock-ner",  ziel: H, warum: "Der Haar-trock-ner bleibt zu Hau-se. Im Heim gibt es meis-tens ei-nen." },
+  { k: "parfuem",        name: "das Par-füm",         ziel: H, warum: "Das Par-füm bleibt zu Hau-se. Die Glas-fla-sche kann ka-putt-ge-hen, und Kin-der brau-chen kein Par-füm." },
+];
+const gross = t => t[0].toUpperCase() + t.slice(1);
+
+const ablage = { el: P.blk(18, 100, 1564, 340, "tray"), wert: null };
+const mkZiel = (x, wert, titel, bild) => {
+  const el = P.blk(x, 510, 508, 380, "ziel"); el.innerHTML = `<div class="titel">${P.w(titel)}</div><img src="${B + bild}.webp" alt="">`;
+  el.setAttribute("aria-label", P.ohne(titel)); return { el, wert, x };
+};
+const ZIELE = [mkZiel(18, K, "in den Kul-tur-beu-tel", "kulturbeutel"), mkZiel(546, F, "in den Kof-fer", "koffer"), mkZiel(1074, H, "bleibt zu Hau-se", "haus")];
+const rm = P.blk(18, 446, 1564, 0, "rm"); const streifen = P.streifen(rm);
+
+DINGE.forEach(d => {
+  d.el = P.el("div", "ding"); d.el.setAttribute("aria-label", P.ohne(d.name));
+  d.el.innerHTML = `<img src="${B + d.k}.webp" alt=""><span class="n">${P.wa(d.name)}</span>`; S.appendChild(d.el);
+  d.t = { el: d.el, d }; d.lage = null;
+  d.el.addEventListener("click", () => { if (geprueft && d.lage) P.melde(streifen, d.lage.wert === d.ziel ? "ok" : "noch", d.warum); });
+});
+let reihe = [], geprueft = false, fehlerRunde = false;
+const zieh = P.zieher({
+  ziele: () => [...ZIELE, ablage], nah: 10,
+  lege(t, z) { t.d.lage = z.wert ? z : null; aufraeumen(); },
+  zurueck() { aufraeumen(); },
+});
+[...ZIELE, ablage].forEach(z => zieh.zielbar(z));
+DINGE.forEach(d => zieh.ziehbar(d.t));
+
+function aufraeumen() {
+  // Ablage: 2 Reihen à 7
+  reihe.filter(d => !d.lage).forEach((d, i) => { d.el.classList.remove("klein"); d.el.style.zIndex = ""; P.setze(d.el, 34 + (i % 7) * 222, 112 + Math.floor(i / 7) * 164); });
+  ZIELE.forEach(z => { const l = reihe.filter(d => d.lage === z), st = Math.min(106, 300 / Math.ceil(l.length / 3));
+    l.forEach((d, i) => { d.el.classList.add("klein"); P.setze(d.el, z.x + 176 + (i % 3) * 108, 582 + Math.floor(i / 3) * st); d.el.style.zIndex = i + 1; }); });
+  if (geprueft) { geprueft = false; DINGE.forEach(d => P.marke(d.el, null)); P.melde(streifen, "", ""); }
+}
+function pruefen() {
+  zieh.abbrechen();
+  if (DINGE.some(d => !d.lage)) { P.melde(streifen, "noch", "Packe zu-erst al-le Sa-chen ein."); return; }
+  geprueft = true; let falsch = 0;
+  DINGE.forEach(d => { const ok = d.lage.wert === d.ziel; if (!ok) falsch++; P.marke(d.el, ok ? "ok" : "noch"); });
+  if (!falsch) { P.melde(streifen, "ok", "Su-per! Du bist fer-tig ge-packt für die Klas-sen-fahrt."); P.fertig(!fehlerRunde); }
+  else { fehlerRunde = true; P.melde(streifen, "noch", falsch === 1 ? "Ei-ne Sa-che ist noch nicht rich-tig. Tip-pe sie an." : `${falsch} Sa-chen sind noch nicht rich-tig. Tip-pe sie an.`); }
+}
+function neu() {
+  zieh.abbrechen(); geprueft = false; fehlerRunde = false; reihe = P.mischen(DINGE);
+  DINGE.forEach(d => { d.lage = null; P.marke(d.el, null); }); aufraeumen(); P.melde(streifen, "", "");
+}
+P.kopf({ titel: "Kulturbeutel packen", auftrag: "Wir pa-cken für die Klas-sen-fahrt. Wo-hin kommt das?", say: "Die Zahn-bürs-te kommt in den Kul-tur-beu-tel, weil …", onNeu: neu, onPruefen: pruefen });
+if (!P.runde({ id: "kulturbeutel", neu })) neu();
+</script>
+</body>
+</html>

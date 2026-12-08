@@ -86,6 +86,30 @@
    "dauerSek": 150,
    "pruefung": "auto",
    "svg": "<path d=\"M8 16 H36 L33 40 H11 Z\"/><path d=\"M14 16 V10 H30 V16\"/><path d=\"M14 24 H30 M13 32 H31\"/>"
+  },
+  {
+   "id": "produkte",
+   "titel": "Produkt-Wand (Zuordnen)",
+   "pfad": "produkte/",
+   "runde": true,
+   "niveaus": [
+    1
+   ],
+   "dauerSek": 180,
+   "pruefung": "auto",
+   "svg": "<rect x=\"4\" y=\"4\" width=\"36\" height=\"36\" rx=\"3\"/><path d=\"M4 16 H40 M4 28 H40 M16 4 V40 M28 4 V40\"/>"
+  },
+  {
+   "id": "kulturbeutel",
+   "titel": "Kulturbeutel packen",
+   "pfad": "kulturbeutel/",
+   "runde": true,
+   "niveaus": [
+    1
+   ],
+   "dauerSek": 180,
+   "pruefung": "auto",
+   "svg": "<rect x=\"6\" y=\"14\" width=\"32\" height=\"24\" rx=\"6\"/><path d=\"M6 24 H38\"/><rect x=\"14\" y=\"8\" width=\"4\" height=\"10\" rx=\"1\"/><rect x=\"24\" y=\"6\" width=\"5\" height=\"12\" rx=\"1\"/>"
   }
  ]
 }

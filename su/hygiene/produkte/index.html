@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Produkt-Wand – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.regal{position:absolute;left:18px;top:100px;width:840px;height:702px;background:#f4ead9;border:4px solid #8a5a2b;border-radius:14px}
+.brett{position:absolute;left:18px;width:840px;height:14px;background:#a8743f;border-radius:4px}
+.fach{width:196px;height:216px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:8px 6px 10px;text-align:center}
+.prod{background:#fff;border:3px solid var(--ink);box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.prod img{width:150px;height:128px;object-fit:contain;pointer-events:none}
+.prod .n{font-size:23px;font-weight:700;line-height:1.15;display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+.prod .rueck{display:none;font-size:22px;font-weight:700;line-height:1.3}
+.prod.gedreht{background:#eaf2fb;border-color:#1f5fbf;justify-content:center}
+.prod.gedreht img,.prod.gedreht .n{display:none}
+.prod.gedreht .rueck{display:block}
+.prod.erledigt{opacity:.45}
+.zu{background:repeating-linear-gradient(90deg,#c99a63 0 46px,#b8854f 46px 50px);border:3px solid #8a5a2b;justify-content:center;cursor:pointer;color:#fff;font-size:80px;font-weight:700;text-shadow:0 2px 0 #7a4b1f}
+.zu.leer{background:var(--feld);border:3px dashed var(--ink);color:var(--soft);text-shadow:none}
+.fuge{display:inline-block;width:5px;height:30px;border-radius:3px;background:#e07a1f;margin:0 3px;vertical-align:middle}
+#figur{position:absolute;left:1040px;top:150px;width:361px;height:677px;pointer-events:none}
+#linien{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+#linien line{stroke:var(--ink);stroke-width:3}
+#linien circle{fill:var(--ink)}
+.zone{width:180px;height:240px;border:3px dashed var(--ink);border-radius:16px;background:var(--feld);padding:6px 6px}
+.zone .titel{font-size:24px;font-weight:700;text-align:center;line-height:1.15;min-height:30px}
+.zone .stapel{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.zone .stapel img{width:52px;height:52px;object-fit:contain;background:#fff;border:2px solid var(--line);border-radius:8px;padding:2px}
+.ruhig .zone{opacity:.55}
+.rm{position:absolute;left:18px;top:812px;width:830px}
+.rm .streifen{font-size:28px;min-height:64px;padding:6px 18px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Produkt-Wand",
+ teile: [
+  { h: "Worum geht es?", text: "Pflegeprodukte benennen, Körperteilen zuordnen und ihren Zweck erklären (Heft S. 5–6)." },
+  { h: "Vier Modi (im Menü)", punkte: [
+    "**Sammeln:** Alle Fächer sind zu. Nennt ein Kind ein Produkt, tippen Sie das passende Fach an – das Produkt erscheint.",
+    "**Zuordnen:** Die Kinder ziehen die Produkte auf eine Körperstelle (oder tippen erst das Produkt, dann die Stelle an). Manche Produkte passen an mehrere Stellen. Passt es nicht, springt es zurück.",
+    "**Wofür?:** Antippen dreht eine Karte um. Auf der Rückseite steht, wofür man das Produkt braucht.",
+    "**Was fehlt?** (für Stunde 3): Vier Fächer sind leer. Die Kinder erinnern sich, was dort stand; Antippen zeigt es." ] },
+  { h: "Sprache", text: "Bei zusammengesetzten Wörtern zeigt ein oranger Strich die Wortfuge: Zahn | pasta, Wasch | lappen. Mit **Artikelfarben** erscheint ein Punkt für der, die, das." },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+// Zonen: Lage der Box und Punkt im Körperbild (463 × 868)
+const ZONEN = {
+  haare:  { name: "Haa-re", zu: "zu den Haa-ren",   x: 860,  y: 100, px: 232, py: 40 },
+  achsel: { name: "Ach-seln", zu: "zu den Ach-seln", x: 860,  y: 356, px: 152, py: 245 },
+  naegel: { name: "Nä-gel", zu: "zu den Nä-geln",   x: 860,  y: 612, px: 22,  py: 500 },
+  zaehne: { name: "Zäh-ne", zu: "zu den Zäh-nen",   x: 1404, y: 100, px: 236, py: 170 },
+  haende: { name: "Hän-de", zu: "zu den Hän-den",   x: 1404, y: 356, px: 412, py: 452 },
+  koerper:{ name: "Kör-per und Haut", zu: "zum Kör-per", x: 1404, y: 612, px: 290, py: 640 },
+};
+const PROD = [
+  { k: "zahnpasta",    name: "die Zahn|pas-ta",       zonen: ["zaehne"],  satz: "Mit der Zahn-pas-ta put-ze ich mei-ne Zäh-ne." },
+  { k: "zahnseide",    name: "die Zahn|sei-de",       zonen: ["zaehne"],  satz: "Mit der Zahn-sei-de put-ze ich zwi-schen den Zäh-nen." },
+  { k: "haarbuerste",  name: "die Haar|bürs-te",      zonen: ["haare"],   satz: "Mit der Haar-bürs-te bürs-te ich mei-ne Haa-re." },
+  { k: "haartrockner", name: "der Haar|trock-ner",    zonen: ["haare"],   satz: "Mit dem Haar-trock-ner föh-ne ich mei-ne Haa-re tro-cken." },
+  { k: "nagelfeile",   name: "die Na-gel|fei-le",     zonen: ["naegel"],  satz: "Mit der Na-gel-fei-le fei-le ich mei-ne Nä-gel glatt." },
+  { k: "nagelknipser", name: "der Na-gel|knip-ser",   zonen: ["naegel"],  satz: "Mit dem Na-gel-knip-ser schnei-de ich mei-ne Nä-gel kurz." },
+  { k: "seife",        name: "die Sei-fe",            zonen: ["haende", "koerper"], satz: "Mit der Sei-fe wa-sche ich mei-ne Hän-de." },
+  { k: "duschgel",     name: "das Dusch|gel",         zonen: ["koerper"], satz: "Mit dem Dusch-gel wa-sche ich mei-nen Kör-per." },
+  { k: "waschlappen",  name: "der Wasch|lap-pen",     zonen: ["koerper"], satz: "Mit dem Wasch-lap-pen wa-sche ich mein Ge-sicht und mei-nen Kör-per." },
+  { k: "handtuch",     name: "das Hand|tuch",         zonen: ["koerper", "haende"], satz: "Mit dem Hand-tuch trock-ne ich mich ab." },
+  { k: "lotion",       name: "die Kör-per|lo-ti-on",  zonen: ["koerper", "haende"], satz: "Mit der Kör-per-lo-ti-on cre-me ich mei-ne Haut ein." },
+  { k: "deo",          name: "das De-o",              zonen: ["achsel"],  satz: "Das De-o hilft ge-gen Schweiß-ge-ruch un-ter den Ach-seln." },
+];
+const ohneFuge = t => t.replace(/\|/g, ""), gross = t => t[0].toUpperCase() + t.slice(1);
+const fuge = name => {
+  const [art, ...r] = name.split(" ");
+  return `<span class="apunkt a-${art}" aria-hidden="true"></span>${P.w(art)}&nbsp;` + r.join(" ").split("|").map(P.w).join('<span class="fuge" aria-hidden="true"></span>');
+};
+
+// ---------- Aufbau ----------
+P.blk(18, 100, 840, 702, "regal");
+const pos = i => ({ x: 34 + (i % 4) * 206, y: 112 + Math.floor(i / 4) * 230 });
+[0, 1, 2].forEach(r => P.blk(18, 330 + r * 230, 840, 14, "brett"));
+const fig = P.el("img"); fig.id = "figur"; fig.src = B + "koerper.webp"; fig.alt = "Umriss eines Kindes"; fig.draggable = false; S.appendChild(fig);
+const NS = "http://www.w3.org/2000/svg", SK = 361 / 463, FX = 1040, FY = 150;
+const lin = document.createElementNS(NS, "svg"); lin.id = "linien"; lin.setAttribute("viewBox", "0 0 1600 900"); lin.setAttribute("aria-hidden", "true"); S.appendChild(lin);
+Object.entries(ZONEN).forEach(([k, z]) => {
+  z.k = k; z.el = P.blk(z.x, z.y, 0, 0, "zone"); z.el.innerHTML = `<div class="titel">${P.w(z.name)}</div><div class="stapel"></div>`;
+  z.el.setAttribute("aria-label", P.ohne(z.name)); z.stapel = z.el.querySelector(".stapel");
+  const px = FX + z.px * SK, py = FY + z.py * SK, x2 = z.x < 1000 ? z.x + 180 : z.x, y2 = z.y + 40;
+  lin.insertAdjacentHTML("beforeend", `<line x1="${px}" y1="${py}" x2="${x2}" y2="${y2}"/><circle cx="${px}" cy="${py}" r="7"/>`);
+});
+const rm = P.blk(18, 812, 830, 0, "rm"); const streifen = P.streifen(rm);
+
+let ordnung = [];          // Reihenfolge der Produkte im Regal
+PROD.forEach(p => {
+  p.el = P.el("div", "fach prod"); p.el.setAttribute("aria-label", ohneFuge(P.ohne(p.name)));
+  p.el.innerHTML = `<img src="${B + p.k}.webp" alt=""><span class="n">${fuge(p.name)}</span><span class="rueck">${P.w(p.satz)}</span>`;
+  S.appendChild(p.el);
+  p.deckel = P.el("button", "fach zu", "?"); p.deckel.type = "button"; S.appendChild(p.deckel);
+  p.deckel.addEventListener("click", () => { p.deckel.hidden = true; P.melde(streifen, "ok", gross(ohneFuge(p.name))); });
+  p.el.addEventListener("click", () => {
+    if (modus !== "wofuer") return;
+    const an = !p.el.classList.contains("gedreht"); p.el.classList.toggle("gedreht", an);
+    P.melde(streifen, "", an ? p.satz : "");
+  });
+});
+const zieh = P.zieher({
+  ziele: () => modus === "zuordnen" ? Object.values(ZONEN) : [], nah: 20,
+  lege(t, z) {
+    const p = t.p;
+    if (!p.zonen.includes(z.k)) {
+      fehler++; heim(p); P.melde(streifen, "noch", `${gross(ohneFuge(p.name))} passt nicht ${z.zu}.`); return;
+    }
+    p.fertig = true; t.fest = true; heim(p); p.el.classList.add("erledigt");
+    z.stapel.insertAdjacentHTML("beforeend", `<img src="${B + p.k}.webp" alt="${ohneFuge(P.ohne(p.name))}">`);
+    P.melde(streifen, "ok", p.satz);
+    if (PROD.every(q => q.fertig)) { P.nach(1200, () => P.melde(streifen, "ok", "Su-per! Al-le Pro-duk-te sind zu-ge-ord-net.")); P.fertig(fehler === 0); }
+  },
+  zurueck(t) { heim(t.p); },
+});
+let fehler = 0;
+PROD.forEach(p => { p.t = { el: p.el, p }; zieh.ziehbar(p.t); });
+Object.values(ZONEN).forEach(z => zieh.zielbar(z));
+function heim(p) { const q = pos(ordnung.indexOf(p)); P.setze(p.el, q.x, q.y); }
+
+// ---------- Modi ----------
+let modus = "sammeln";
+function setzeModus(m) {
+  modus = m; zieh.abbrechen(); fehler = 0;
+  ordnung = P.mischen(PROD);
+  ordnung.forEach((p, i) => { const q = pos(i); P.setze(p.el, q.x, q.y); P.setze(p.deckel, q.x, q.y);
+    p.fertig = false; p.t.fest = m !== "zuordnen"; p.el.classList.remove("gedreht", "erledigt"); p.deckel.hidden = true; p.deckel.classList.remove("leer"); p.deckel.textContent = "?"; });
+  Object.values(ZONEN).forEach(z => z.stapel.innerHTML = "");
+  S.classList.toggle("ruhig", m !== "zuordnen");
+  if (m === "sammeln") ordnung.forEach(p => p.deckel.hidden = false);
+  if (m === "fehlt") P.mischen(ordnung).slice(0, 4).forEach(p => { p.deckel.hidden = false; p.deckel.classList.add("leer"); });
+  const A = {
+    sammeln: ["Wel-che Pfle-ge-pro-duk-te kennst du?", "Ich ken-ne …"],
+    zuordnen: ["Wo-für brauchst du das? Zieh es an die rich-ti-ge Stel-le.", "Die Zahn-pas-ta ist für die Zäh-ne."],
+    wofuer: ["Tip-pe ein Pro-dukt an. Wo-für brauchst du es?", "Mit … wa-sche / put-ze / cre-me ich …"],
+    fehlt: ["Was fehlt im Re-gal?", "Im Re-gal fehlt …"],
+  }[m];
+  kopf.auftrag(A[0], A[1]); P.melde(streifen, "", "");
+}
+const modusWahl = P.gruppe("Modus", [
+  { wert: "sammeln", text: "Sammeln" }, { wert: "zuordnen", text: "Zuordnen" },
+  { wert: "wofuer", text: "Wofür?" }, { wert: "fehlt", text: "Was fehlt?" }], "sammeln", setzeModus, "produkte-modus");
+const alleZeigen = P.knopf("Alle Fächer öffnen", () => { PROD.forEach(p => p.deckel.hidden = true); P.melde(streifen, "", ""); });
+const kopf = P.kopf({ titel: "Produkt-Wand", auftrag: "", onNeu: () => setzeModus(modus), extra: [modusWahl, alleZeigen] });
+if (!P.runde({ id: "produkte", neu: () => { modusWahl.setze("zuordnen"); setzeModus("zuordnen"); } })) setzeModus(modusWahl.wert);
+</script>
+</body>
+</html>
