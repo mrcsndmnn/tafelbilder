@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Wäsche-Entscheider – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.sit{width:560px;height:290px;border:3px solid var(--ink);border-radius:18px;background:#fff;display:flex;align-items:center;gap:18px;padding:14px 20px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.sit img{width:200px;height:240px;object-fit:contain;flex:none;pointer-events:none}
+.sit .t{font-size:36px;font-weight:700;line-height:1.3}
+.sit.wackel{animation:wackel .4s}
+@keyframes wackel{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.ziel{position:absolute;top:478px;width:540px;height:404px;border:3px dashed var(--ink);border-radius:20px;background:var(--feld)}
+.ziel > img{position:absolute;left:20px;top:70px;width:200px;height:220px;object-fit:contain;pointer-events:none}
+.ziel .titel{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:30px;font-weight:700}
+.ziel .stapel{position:absolute;left:236px;top:70px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.ziel .stapel img{width:84px;height:84px;object-fit:contain;background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px}
+.kartei{position:absolute;left:1176px;top:96px;width:400px;bottom:116px;display:flex;flex-direction:column;gap:10px}
+.kartei h2{margin:0;font-size:28px}
+.regel{border:3px solid var(--line);border-radius:14px;background:#fff;padding:10px 14px;font-size:22px;line-height:1.3;display:flex;gap:10px;align-items:flex-start}
+.regel b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:20px}
+.regel.blink{border-color:var(--nochrand);background:var(--nochbg);animation:blink 1s 3}
+@keyframes blink{50%{box-shadow:0 0 0 8px rgba(217,130,43,.35)}}
+.rm{position:absolute;left:24px;top:400px;width:1130px}
+.rm .streifen{font-size:30px;min-height:64px;padding:6px 18px}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Wäsche-Entscheider",
+ teile: [
+  { h: "Worum geht es?", text: "Die Regeln zum Kleidungswechsel anwenden (Heft S. 22)." },
+  { h: "So geht es", punkte: [
+    "Oben erscheint eine Situationskarte. Die Kinder ziehen sie auf den **Stuhl** (kann ich nochmal anziehen) oder in den **Wäschekorb** (ab in die Wäsche) – oder tippen das Ziel an.",
+    "Bei einem Fehler springt die Karte zurück, die **Regeln** gehen auf und die passende Regel blinkt.",
+    "Mit **Regeln** können die Kinder die Regelkartei auch selbst öffnen. Neun Karten, danach ist die Runde fertig." ] },
+  { h: "Sprache", text: "Mit **Hilfen** erscheint das Satzmuster „Das … kommt in die Wäsche, weil …“." },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+const REGELN = [
+  "Un-ter-wä-sche und So-cken wech-seln wir je-den Tag.",
+  "T‑Shirt und Pul-li spä-tes-tens nach 2 Ta-gen wech-seln. Nach dem Sport o-der Schwit-zen so-fort.",
+  "Jeans, Rock und Strick-ja-cke kann man län-ger tra-gen, wenn sie sau-ber sind.",
+  "Stinkt es, ist es schmut-zig o-der fle-ckig? Dann ab in die Wä-sche!",
+];
+const SIT = [
+  { text: "So-cken vom Vor-tag",                      bild: "kl-socken",             waesche: true,  regel: 0 },
+  { text: "Un-ter-ho-se vom Vor-tag",                 bild: "kl-unterhose",          waesche: true,  regel: 0 },
+  { text: "T‑Shirt nach dem Sport-un-ter-richt",      bild: "kl-tshirt-verschwitzt", waesche: true,  regel: 1 },
+  { text: "Pul-li mit Ket-chup-fleck",                bild: "kl-pulli-fleck",        waesche: true,  regel: 3 },
+  { text: "T‑Shirt seit 2 Ta-gen an",                 bild: "kl-tshirt-sauber",      waesche: true,  regel: 1 },
+  { text: "Jeans mit Matsch-fle-cken",                bild: "kl-jeans-matsch",       waesche: true,  regel: 3 },
+  { text: "T‑Shirt ei-nen Tag an, nicht ge-schwitzt", bild: "tshirt-frisch",         waesche: false, regel: 1 },
+  { text: "Jeans oh-ne Fle-cken",                     bild: "kl-jeans-sauber",       waesche: false, regel: 2 },
+  { text: "Strick-ja-cke nur kurz an-pro-biert",      bild: "kl-strickjacke",        waesche: false, regel: 2 },
+];
+
+const mkZiel = (x, titel, bild, wert) => {
+  const el = P.blk(x, 478, 540, 404, "ziel"); el.innerHTML = `<div class="titel">${P.w(titel)}</div><img src="${B + bild}.webp" alt=""><div class="stapel"></div>`;
+  el.setAttribute("aria-label", P.ohne(titel)); return { el, wert, stapel: el.querySelector(".stapel") };
+};
+const zStuhl = mkZiel(24, "Kann ich noch-mal an-zie-hen", "stuhl", false);
+const zKorb = mkZiel(600, "Ab in die Wä-sche", "waeschekorb", true);
+const ziele = [zStuhl, zKorb];
+const kartei = P.blk(1176, 96, 400, 0, "kartei"); kartei.hidden = true;
+kartei.innerHTML = `<h2>${P.w("Re-geln")}</h2>` + REGELN.map((r, i) => `<div class="regel"><b>${i + 1}</b><span>${P.w(r)}</span></div>`).join("");
+const regelEls = [...kartei.querySelectorAll(".regel")];
+const rm = P.blk(24, 400, 1130, 0, "rm"); const streifen = P.streifen(rm);
+const karte = { el: P.el("div", "sit") }; S.appendChild(karte.el);
+
+let reihe, pos, fehler, warte, gelegt = 0;
+const zieh = P.zieher({ ziele: () => warte ? [] : ziele, nah: 30, lege(k, z) { gelegt = performance.now(); antworte(z); }, zurueck() { heim(); } });
+ziele.forEach(z => { zieh.zielbar(z); z.el.addEventListener("click", () => { if (!warte && performance.now() - gelegt > 400) antworte(z); }); });
+zieh.ziehbar(karte);
+function heim() { P.setze(karte.el, 300, 92); }
+
+function zeige() {
+  const s = reihe[pos]; warte = false; karte.fest = false;
+  karte.el.hidden = false; karte.el.innerHTML = `<img src="${B + s.bild}.webp" alt=""><span class="t">${P.w(s.text)}</span>`; heim();
+  regelEls.forEach(r => r.classList.remove("blink"));
+}
+function antworte(z) {
+  const s = reihe[pos]; if (warte) return;
+  if (z.wert !== s.waesche) {
+    fehler++; heim(); karte.el.classList.remove("wackel"); void karte.el.offsetWidth; karte.el.classList.add("wackel");
+    setzeKartei(true); regelEls.forEach((r, i) => r.classList.toggle("blink", i === s.regel));
+    P.melde(streifen, "noch", `Schau in die Re-gel ${s.regel + 1}.`); return;
+  }
+  warte = true; karte.fest = true; karte.el.hidden = true;
+  z.stapel.insertAdjacentHTML("beforeend", `<img src="${B + s.bild}.webp" alt="${P.ohne(s.text)}">`);
+  P.melde(streifen, "ok", s.waesche ? "Rich-tig! Ab in die Wä-sche." : "Rich-tig! Das kannst du noch-mal an-zie-hen.");
+  if (pos === reihe.length - 1) { P.nach(900, () => P.melde(streifen, "ok", "Su-per! Al-le Sa-chen sind sor-tiert.")); P.fertig(fehler === 0); }
+  else P.nach(1300, () => { pos++; zeige(); });
+}
+function neu() {
+  zieh.abbrechen(); fehler = 0; pos = 0; reihe = P.mischen(SIT);
+  ziele.forEach(z => z.stapel.innerHTML = ""); P.melde(streifen, "", ""); zeige();
+}
+const regelKnopf = P.schalter("Regeln", false, v => setzeKartei(v, true));
+function setzeKartei(an, selbst) { kartei.hidden = !an; regelKnopf.setze(an); if (!an || selbst) regelEls.forEach(r => r.classList.remove("blink")); }
+
+P.kopf({ titel: "Wäsche-Entscheider", auftrag: "Noch-mal an-zie-hen o-der ab in die Wä-sche?", say: "Das T‑Shirt kommt in die Wä-sche, weil …", onNeu: neu });
+Lehrkraftmenue.kinder(S, regelKnopf);
+if (!P.runde({ id: "waesche", neu: () => { setzeKartei(false); neu(); } })) neu();
+</script>
+</body>
+</html>

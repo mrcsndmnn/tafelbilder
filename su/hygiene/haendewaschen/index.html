@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Händewaschen in 5 Schritten – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.schritt{width:230px;height:200px;border:3px solid var(--ink);border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;
+  box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.schritt img{width:150px;height:130px;object-fit:contain;pointer-events:none}
+.schritt .t{font-size:23px;font-weight:700;line-height:1.1;text-align:center}
+.schritt.fest{box-shadow:none;border-color:var(--ok)}
+.schritt.wackel{animation:wackel .4s}
+@keyframes wackel{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.platz{position:absolute;top:100px;width:246px;height:216px;border:3px dashed var(--ink);border-radius:16px;background:var(--feld)}
+.platz .nr{position:absolute;left:-14px;top:-16px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:700;z-index:8}
+.ablage.links{left:24px;top:350px;width:520px;height:530px}
+#becken{position:absolute;left:640px;top:400px;width:440px;height:440px;object-fit:contain}
+.keim{position:absolute;width:86px;height:86px;transition:transform .5s ease,opacity .5s ease}
+.keim img{width:100%;height:100%;object-fit:contain}
+.keim.weg{transform:scale(0) rotate(90deg);opacity:0}
+.rm{position:absolute;left:1120px;top:420px;width:456px}
+.rm .streifen{font-size:29px}
+/* Seifenblasen-Uhr */
+.uhr{position:absolute;left:1180px;top:560px;width:300px;height:300px}
+.uhr svg{width:100%;height:100%}
+.uhr .zahl{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;font-weight:700}
+.blase{position:absolute;border-radius:50%;border:3px solid #7fb3e6;background:rgba(200,228,255,.45);animation:steig 2.4s ease-in infinite}
+@keyframes steig{from{transform:translateY(0);opacity:1}to{transform:translateY(-220px);opacity:0}}
+/* Teil 2: Merkspruch */
+.spruch{position:absolute;left:60px;top:110px;width:1480px;font-size:44px;font-weight:700;line-height:1.3;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;justify-content:center}
+.lueck{display:inline-block;width:310px;height:106px;border:3px dashed var(--ink);border-radius:14px;background:var(--feld);vertical-align:middle}
+.auch{position:absolute;left:200px;top:390px;width:1200px;height:240px;border:3px dashed var(--ink);border-radius:18px;background:var(--feld)}
+.auch .titel{position:absolute;left:20px;top:10px;font-size:30px;font-weight:700}
+.anlass{width:296px;height:96px;border:3px solid var(--ink);border-radius:14px;background:#fff;display:flex;align-items:center;gap:8px;padding:4px 10px;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.anlass img{width:66px;height:66px;object-fit:contain;flex:none;pointer-events:none}
+.anlass .t{font-size:22px;font-weight:700;line-height:1.12}
+.lueck .anlass .t,.anlass.kurz .t{font-size:32px}
+.anlass.fest{box-shadow:none;border-color:var(--ok)}
+.anlass.wackel{animation:wackel .4s}
+.ablage.unten{left:24px;top:656px;width:1552px;height:132px}
+.rm2{position:absolute;left:200px;top:800px;width:1200px}
+.teil2 .t1,.teil1 .t2{display:none!important}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Händewaschen in 5 Schritten",
+ teile: [
+  { h: "Worum geht es?", text: "Ablauf und Anlässe des Händewaschens kennen (Heft S. 15)." },
+  { h: "Teil 1: Die 5 Schritte", punkte: [
+    "Die Bildkarten aus der Ablage auf die Plätze 1 bis 5 ziehen. Jeder richtige Schritt lässt zwei Keime verschwinden.",
+    "Bei Schritt 3 startet eine **Seifenblasen-Uhr** mit 20 Sekunden: Alle machen die Reibebewegung in der Luft mit.",
+    "1 Hände unter fließendes, warmes Wasser halten · 2 gründlich einseifen (zwischen den Fingern, Fingerspitzen, Handrücken, Daumen) · 3 mindestens 20 Sekunden einreiben · 4 gründlich abspülen · 5 mit einem sauberen Handtuch abtrocknen." ] },
+  { h: "Teil 2: Wann Hände waschen?", punkte: [
+    "Nach Teil 1 erscheint **Weiter**. Der Merkspruch „Nach dem … und vor dem … – Hände waschen nicht vergessen!“ wird mit Anlass-Karten gefüllt.",
+    "Darunter: „Auch dann Hände waschen“ – nach dem Draußen-Spielen und nach Kontakt mit Kranken. „Nach dem Lesen“ ist ein Ablenker." ] },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne(), B = "../gemeinsam/bilder/";
+const SCHRITTE = [
+  { text: "Hän-de nass ma-chen", bild: "hw-1" }, { text: "ein-sei-fen", bild: "hw-2" }, { text: "20 Se-kun-den rei-ben", bild: "hw-3" },
+  { text: "ab-spü-len", bild: "hw-4" }, { text: "ab-trock-nen", bild: "hw-5" },
+];
+const PX = i => 330 + i * 250;
+let fehler = 0, teil = 1, gelegt = 0;
+
+// ---------- Teil 1 ----------
+const plaetze = SCHRITTE.map((s, i) => { const el = P.blk(PX(i), 100, 246, 216, "platz t1"); el.innerHTML = `<span class="nr">${i + 1}</span>`;
+  el.setAttribute("aria-label", "Platz " + (i + 1)); return { el, i, karte: null }; });
+const ablage = P.blk(24, 350, 520, 530, "ablage links t1");
+const becken = P.el("img", "t1"); becken.id = "becken"; becken.src = B + "waschbecken.webp"; becken.alt = "Waschbecken"; S.appendChild(becken);
+const KEIME = [[640, 420], [760, 380], [930, 400], [1020, 470], [660, 560], [990, 590], [700, 720], [960, 730], [820, 500], [840, 650]];
+const keime = KEIME.map(([x, y], i) => { const k = P.el("div", "keim t1", `<img src="${B + (i % 3 ? "keim-bakterie" : "keim-virus")}.webp" alt="">`); P.setze(k, x, y); S.appendChild(k); return k; });
+const rm = P.blk(1120, 420, 456, 0, "rm t1"); const streifen = P.streifen(rm);
+const uhr = P.blk(1180, 560, 300, 300, "uhr t1"); uhr.hidden = true;
+uhr.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#eef6ff" stroke="#b9c2bc" stroke-width="6"/>
+  <circle class="ring" cx="50" cy="50" r="44" fill="none" stroke="#2f6fb0" stroke-width="6" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+  <div class="zahl" aria-live="off">20</div>`;
+const karten = SCHRITTE.map((s, i) => { const el = P.el("div", "schritt t1", `<img src="${B + s.bild}.webp" alt=""><span class="t">${P.w(s.text)}</span>`); S.appendChild(el);
+  return { el, i, platz: 0, fest: false }; });
+
+const zieh = P.zieher({
+  ziele: () => teil === 1 ? plaetze.filter(p => !p.karte) : [], ablage, nah: 30,
+  lege(k, p) {
+    if (k.i !== p.i) { fehler++; heim(k); k.el.classList.remove("wackel"); void k.el.offsetWidth; k.el.classList.add("wackel");
+      P.melde(streifen, "noch", `Das ist nicht Schritt ${p.i + 1}. Was kommt zu-erst?`); return; }
+    p.karte = k; k.fest = true; k.el.classList.add("fest"); P.setze(k.el, PX(p.i) + 8, 108);
+    [keime[p.i * 2], keime[p.i * 2 + 1]].forEach(e => e.classList.add("weg"));
+    if (k.i === 2) starteUhr();
+    const fertig = plaetze.every(x => x.karte);
+    P.melde(streifen, "ok", fertig ? ["Su-per! Al-le Kei-me sind weg.", "Tip-pe auf Wei-ter."] : `Rich-tig! Schritt ${p.i + 1}: ${SCHRITTE[p.i].text}.`);
+    if (fertig) weiter.hidden = false;
+  },
+  zurueck(k) { heim(k); },
+});
+plaetze.forEach(p => zieh.zielbar(p)); karten.forEach(k => zieh.ziehbar(k));
+function heim(k) { P.setze(k.el, 36 + (k.platz % 2) * 254, 362 + Math.floor(k.platz / 2) * 172); }
+
+let uhrLauf = 0;
+function starteUhr() {
+  const lauf = ++uhrLauf, zahl = uhr.querySelector(".zahl"), ring = uhr.querySelector(".ring");
+  uhr.hidden = false; uhr.querySelectorAll(".blase").forEach(b => b.remove());
+  if (P.bewegt) for (let i = 0; i < 7; i++) { const b = P.el("span", "blase"); const g = 18 + (i * 7) % 26; b.style.width = b.style.height = g + "px";
+    b.style.left = (40 + i * 34) + "px"; b.style.top = "230px"; b.style.animationDelay = (i * .33) + "s"; uhr.appendChild(b); }
+  P.melde(streifen, "ok", ["Al-le mit-ma-chen:", "rei-ben, rei-ben, rei-ben!"]);
+  const t0 = Date.now();
+  const tick = () => {
+    if (lauf !== uhrLauf) return;
+    const rest = Math.max(0, 20 - (Date.now() - t0) / 1000);
+    zahl.textContent = Math.ceil(rest); ring.setAttribute("stroke-dashoffset", 276.5 * (1 - rest / 20));
+    if (rest > 0) setTimeout(tick, 200);
+    else { uhr.querySelectorAll(".blase").forEach(b => b.remove()); zahl.textContent = "✓"; P.melde(streifen, "ok", "20 Se-kun-den ge-schafft!"); }
+  };
+  tick();
+}
+
+// ---------- Teil 2: Merkspruch ----------
+const ANLAESSE = [
+  { k: "klo",      text: "nach dem Klo",              bild: "anlass-toilette", ziel: "nach" },
+  { k: "essen",    text: "vor dem Es-sen",            bild: "anlass-essen",    ziel: "vor" },
+  { k: "draussen", text: "nach dem Spie-len drau-ßen", bild: "anlass-draussen", ziel: "auch" },
+  { k: "krank",    text: "nach Be-such bei Kran-ken",  bild: "anlass-krank",    ziel: "auch" },
+  { k: "lesen",    text: "nach dem Le-sen",           bild: "anlass-buch",     ziel: null },
+];
+const spruch = P.blk(60, 110, 1480, 0, "spruch t2");
+spruch.innerHTML = `<span>${P.w("Nach dem")}</span><span class="lueck" data-z="nach"></span><span>${P.w("und vor dem")}</span><span class="lueck" data-z="vor"></span><span>${P.w("–")}</span>
+  <span>${P.w("Hän-de wa-schen nicht ver-ges-sen!")}</span>`;
+const auch = P.blk(200, 390, 1200, 240, "auch t2"); auch.innerHTML = `<span class="titel">${P.w("Auch dann Hän-de wa-schen:")}</span>`;
+const ablage2 = P.blk(24, 656, 1552, 130, "ablage unten t2");
+const rm2 = P.blk(200, 800, 1200, 0, "rm2 t2"); const streifen2 = P.streifen(rm2);
+const ziele2 = [...spruch.querySelectorAll(".lueck")].map(el => ({ el, z: el.dataset.z, voll: 0 })).concat([{ el: auch, z: "auch", voll: 0 }]);
+const anl = ANLAESSE.map(a => { const el = P.el("div", "anlass t2", `<img src="${B + a.bild}.webp" alt=""><span class="t">${P.w(a.text.replace(/^nach dem |^vor dem /, a.ziel === "nach" || a.ziel === "vor" ? "" : "$&"))}</span>`);
+  el.dataset.voll = a.text; S.appendChild(el); return Object.assign({ el, platz: 0, fest: false }, a); });
+const zieh2 = P.zieher({
+  ziele: () => teil === 2 ? ziele2.filter(z => z.z === "auch" ? z.voll < 2 : !z.voll) : [], ablage: ablage2, nah: 30,
+  lege(k, z) {
+    if (k.ziel !== z.z) { fehler++; heim2(k); k.el.classList.remove("wackel"); void k.el.offsetWidth; k.el.classList.add("wackel");
+      P.melde(streifen2, "noch", k.k === "lesen" ? "Nach dem Le-sen musst du die Hän-de nicht wa-schen." : "Passt das hier? Lies den Spruch noch ein-mal."); return; }
+    k.fest = true; k.el.classList.add("fest");
+    const r = P.rect(z.el);
+    if (z.z === "auch") P.setze(k.el, r.x + 40 + z.voll * 380, r.y + 80); else P.setze(k.el, r.x + 5, r.y + 4);
+    z.voll++;
+    const fertig = ANLAESSE.filter(a => a.ziel).every(a => anl.find(x => x.k === a.k).fest);
+    P.melde(streifen2, "ok", fertig ? "Su-per! Nach dem Klo und vor dem Es-sen – Hän-de wa-schen nicht ver-ges-sen!" : "Rich-tig!");
+    if (fertig) P.fertig(fehler === 0);
+  },
+  zurueck(k) { heim2(k); },
+});
+ziele2.forEach(z => zieh2.zielbar(z)); anl.forEach(a => zieh2.ziehbar(a));
+// In den Lücken steht nur das Hauptwort (Klo, Essen); die Karte ist dann schmaler
+anl.forEach(a => { if (a.ziel === "nach" || a.ziel === "vor") a.el.classList.add("kurz"); });
+function heim2(k) { P.setze(k.el, 40 + k.platz * 306, 676); }
+
+function setzeTeil(t) {
+  teil = t; S.classList.toggle("teil1", t === 1); S.classList.toggle("teil2", t === 2);
+  kopf.auftrag(t === 1 ? "Le-ge die 5 Schrit-te in die rich-ti-ge Rei-hen-fol-ge." : "Wann wa-schen wir die Hän-de? Zie-he die Kar-ten.",
+    t === 1 ? "Zu-erst … dann … zum Schluss …" : "Nach dem Klo wa-sche ich die Hän-de.");
+  weiter.hidden = true;
+}
+function neu() {
+  zieh.abbrechen(); zieh2.abbrechen(); fehler = 0; uhrLauf++; uhr.hidden = true;
+  plaetze.forEach(p => p.karte = null); keime.forEach(k => k.classList.remove("weg"));
+  P.mischen(karten).forEach((k, i) => { k.platz = i; k.fest = false; k.el.classList.remove("fest", "wackel"); heim(k); });
+  ziele2.forEach(z => z.voll = 0);
+  P.mischen(anl).forEach((a, i) => { a.platz = i; a.fest = false; a.el.classList.remove("fest", "wackel"); heim2(a); });
+  P.melde(streifen, "", ""); P.melde(streifen2, "", "");
+  setzeTeil(1);
+}
+const weiter = P.knopf("Weiter", () => setzeTeil(2), "haupt");
+const teilWahl = P.knopf("Gleich zu Teil 2 (Merkspruch)", () => setzeTeil(2));
+const kopf = P.kopf({ titel: "Händewaschen in 5 Schritten", auftrag: "", onNeu: neu, extra: [teilWahl] });
+Lehrkraftmenue.kinder(S, weiter);
+if (!P.runde({ id: "haendewaschen", neu: () => neu() })) neu();
+</script>
+</body>
+</html>

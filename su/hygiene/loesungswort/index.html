@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Richtig oder falsch? – Hygiene</title>
+<link rel="stylesheet" href="../../../gemeinsam/silben.css">
+<link rel="stylesheet" href="../gemeinsam/tafel.css?v=2026120901">
+<link rel="stylesheet" href="../../../gemeinsam/hinweise.css">
+<style>
+.wort{position:absolute;left:0;right:0;top:96px;display:flex;justify-content:center;gap:12px}
+.bu{width:84px;height:96px;border:3px solid var(--ink);border-radius:12px;background:var(--feld);display:grid;place-items:center;font-size:56px;font-weight:700}
+.bu.voll{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.bu.neu{animation:plopp .5s}
+@keyframes plopp{0%{transform:scale(.5)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.flieg{position:absolute;font-size:56px;font-weight:700;color:var(--ok);z-index:90;transition:left .7s ease,top .7s ease;pointer-events:none}
+.aussage{width:900px;min-height:170px;padding:18px 28px;border:3px solid var(--ink);border-radius:18px;background:#fff;font-size:38px;font-weight:700;line-height:1.35;
+  display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.aussage.wackel{animation:wackel .4s}
+@keyframes wackel{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.zaehl{position:absolute;left:350px;top:224px;width:900px;text-align:right;font-size:22px;color:var(--soft)}
+.ablage2{position:absolute;top:470px;width:440px;height:230px;border:3px dashed var(--ink);border-radius:20px;background:var(--feld);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;font-size:34px;font-weight:700;cursor:pointer}
+.ablage2 svg{width:96px;height:96px}
+.rm{position:absolute;left:250px;top:720px;width:1100px}
+.editor textarea{width:100%;height:300px;font-size:20px;font-family:var(--font);border:3px solid var(--ink);border-radius:12px;padding:10px}
+.editor input{font-size:24px;font-family:var(--font);border:3px solid var(--ink);border-radius:10px;padding:6px 10px;width:340px}
+.editor p{margin:0;font-size:19px;color:var(--soft)}
+.editor .reihe{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+</style>
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120201">
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>
+<script>
+window.HINWEISE = {
+ titel: "Richtig oder falsch? – Lösungswort",
+ teile: [
+  { h: "Worum geht es?", text: "Ein gemeinsames Format für die Richtig-oder-falsch-Aufgaben aus dem Heft: S. 10 (Körpergeruch, Lösungswort WASCHEN), S. 16 (Händewaschen, HANDSEIFE), S. 23 (Kleidung, KLEIDUNG – Schülerversion)." },
+  { h: "So geht es", punkte: [
+    "Eine Aussage steht in der Mitte. Die Kinder ziehen sie auf **richtig** (Daumen hoch) oder **falsch** (Daumen runter) – oder tippen die Ablage an.",
+    "Stimmt die Zuordnung, fliegt ein Buchstabe an seinen Platz im Lösungswort. Sonst wackelt die Karte.",
+    "Bei falschen Aussagen zeigt **Warum?**, wie es richtig heißt. **Weiter** holt die nächste Aussage." ] },
+  { h: "Eigene Sets", punkte: [
+    "Im Menü **Eigenes Set bearbeiten**: Lösungswort eingeben und je Buchstabe eine Zeile: `Aussage | r` oder `Aussage | f | So ist es richtig`.",
+    "Die erste Zeile gehört zum ersten Buchstaben, die zweite zum zweiten usw. Silben mit „-“ trennen (z. B. Oh-ren), dann erscheinen Silbenbögen.",
+    "Das eigene Set wird nur in diesem Browser gespeichert." ] },
+ ],
+};
+</script>
+<script src="../../../gemeinsam/silben.js"></script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026112802"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script src="../gemeinsam/tafel.js?v=2026120901"></script>
+<script>
+const P = Hyg, S = P.buehne();
+// Je Set: Lösungswort, Aussagen in Buchstaben-Reihenfolge: [Text, richtig?, Berichtigung]
+const SETS = {
+  waschen: { name: "Körpergeruch (WASCHEN)", wort: "WASCHEN", aussagen: [
+    ["Auf un-se-rer Haut le-ben Bak-te-ri-en.", true],
+    ["Wenn man je-man-den nicht rie-chen kann, mag man ihn be-son-ders gern.", false, "Wenn man je-man-den nicht rie-chen kann, mag man ihn nicht."],
+    ["Wir ha-ben Tau-sen-de Schweiß-drü-sen.", true],
+    ["Bak-te-ri-en zer-le-gen den Schweiß in an-de-re Stof-fe.", true],
+    ["Den ei-ge-nen Ge-ruch nimmt man oft nicht wahr.", true],
+    ["Klei-ne Kä-fer fres-sen den Schweiß.", false, "Bak-te-ri-en zer-le-gen den Schweiß."],
+    ["Kör-per-ge-ruch kommt von Vi-ren.", false, "Kör-per-ge-ruch kommt von Bak-te-ri-en."] ] },
+  handseife: { name: "Händewaschen (HANDSEIFE)", wort: "HANDSEIFE", aussagen: [
+    ["Wie lan-ge man die Hän-de ein-seift, ist e-gal.", false, "Wir sei-fen die Hän-de min-des-tens 20 Se-kun-den ein."],
+    ["Un-se-re Hän-de kom-men je-den Tag mit Kei-men in Kon-takt.", true],
+    ["Zum Hän-de-wa-schen ist kal-tes Was-ser am bes-ten.", false, "Wir wa-schen die Hän-de mit war-mem Was-ser."],
+    ["Das Hand-tuch soll sau-ber sein.", true],
+    ["Vor dem Klo und nach dem Es-sen: Hän-de wa-schen nicht ver-ges-sen!", false, "Nach dem Klo und vor dem Es-sen: Hän-de wa-schen nicht ver-ges-sen!"],
+    ["Hän-de-wa-schen schützt da-vor, dass wir krank wer-den.", true],
+    ["Nach dem Spie-len drau-ßen wa-schen wir die Hän-de.", true],
+    ["Beim Ein-sei-fen den-ken wir auch an die Dau-men.", true],
+    ["Nach dem Ein-sei-fen trock-nen wir die Hän-de so-fort ab.", false, "Nach dem Ein-sei-fen spü-len wir die Hän-de gründ-lich ab."] ] },
+  kleidung: { name: "Kleidung (KLEIDUNG)", wort: "KLEIDUNG", aussagen: [
+    ["Un-ter-wä-sche wech-selt man ein-mal in der Wo-che.", false, "Un-ter-wä-sche wech-seln wir je-den Tag."],
+    ["Im Win-ter wech-selt man die Klei-dung öf-ter als im Som-mer.", false, "Im Som-mer schwit-zen wir mehr. Dann wech-seln wir öf-ter."],
+    ["Ge-tra-ge-ne Klei-dung riecht im-mer frisch.", false, "Ge-tra-ge-ne Klei-dung kann schlecht rie-chen."],
+    ["So-lan-ge et-was gut riecht, kann man es an-zie-hen.", false, "Ist et-was schmut-zig o-der fle-ckig, kommt es in die Wä-sche."],
+    ["Ei-ne sau-be-re Jeans kann man län-ger tra-gen.", true],
+    ["Was-ser und Wasch-mit-tel ma-chen die Klei-dung sau-ber.", true],
+    ["Ein T‑Shirt muss man im-mer je-den Tag wech-seln.", false, "Ein T‑Shirt kann man zwei Ta-ge tra-gen, wenn man nicht ge-schwitzt hat."],
+    ["Man-che Klei-dung muss man öf-ter wech-seln als an-de-re.", true] ] },
+};
+function eigenesSet() {
+  const e = P.laden("eigenes-set", null); if (!e || !e.wort) return null;
+  const zeilen = String(e.text || "").split("\n").map(z => z.split("|").map(x => x.trim())).filter(z => z[0]);
+  const wort = e.wort.toUpperCase().replace(/[^A-ZÄÖÜß]/g, "");
+  if (!wort || zeilen.length < wort.length) return null;
+  return { name: "Eigenes Set (" + wort + ")", wort, aussagen: zeilen.slice(0, wort.length).map(z => [z[0], !/^f/i.test(z[1] || "r"), z[2] || ""]) };
+}
+const setListe = () => Object.assign({}, SETS, eigenesSet() ? { eigen: eigenesSet() } : {});
+
+const DAUMEN = hoch => `<svg viewBox="0 0 48 48" aria-hidden="true" style="${hoch ? "" : "transform:scaleY(-1)"}"><path d="M6 22 H14 V42 H6 Z M14 24 L22 8 C25 6 28 8 27 12 L25 20 H38 C41 20 43 23 42 26 L39 39 C38 41 37 42 35 42 H14" fill="${hoch ? "#e3f2e8" : "#fff3e0"}" stroke="#1d2320" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const wortEl = P.blk(0, 96, 1600, 0, "wort");
+const zaehl = P.blk(350, 224, 900, 0, "zaehl");
+const zR = P.blk(300, 470, 440, 230, "ablage2"); zR.innerHTML = DAUMEN(true) + P.w("rich-tig"); zR.setAttribute("aria-label", "richtig");
+const zF = P.blk(860, 470, 440, 230, "ablage2"); zF.innerHTML = DAUMEN(false) + P.w("falsch"); zF.setAttribute("aria-label", "falsch");
+const rm = P.blk(250, 720, 1100, 0, "rm"); const streifen = P.streifen(rm);
+const karte = { el: P.el("div", "aussage") }; S.appendChild(karte.el);
+const ziele = [{ el: zR, wert: true }, { el: zF, wert: false }];
+
+let set, reihe, pos, felder, fehler, warte, gelegt = 0;
+const zieh = P.zieher({
+  ziele: () => warte ? [] : ziele, nah: 40,
+  lege(k, z) { gelegt = performance.now(); antworte(z.wert); },
+  zurueck() { heim(); },
+});
+ziele.forEach(z => { zieh.zielbar(z); z.el.addEventListener("click", () => { if (!warte && performance.now() - gelegt > 400) antworte(z.wert); }); });
+zieh.ziehbar(karte);
+function heim() { P.setze(karte.el, 350, 262); }
+
+function starte(key) {
+  const l = setListe(); set = l[key] || l.waschen;
+  fehler = 0; pos = 0; warte = false;
+  reihe = P.mischen(set.aussagen.map((a, i) => ({ text: a[0], wahr: a[1], richtig: a[2], i, bu: set.wort[i] })));
+  wortEl.innerHTML = ""; felder = [...set.wort].map(() => { const b = P.el("div", "bu"); wortEl.appendChild(b); return b; });
+  wortEl.setAttribute("aria-label", "Lösungswort mit " + set.wort.length + " Buchstaben");
+  zeige();
+}
+function zeige() {
+  const a = reihe[pos]; warte = false; karte.fest = false;
+  karte.el.hidden = false; karte.el.innerHTML = P.w(a.text); heim();
+  zaehl.textContent = `Aussage ${pos + 1} von ${reihe.length}`;
+  P.melde(streifen, "", ""); warum.hidden = true; weiter.hidden = true;
+}
+function antworte(wert) {
+  const a = reihe[pos]; if (warte) return;
+  if (wert !== a.wahr) {
+    fehler++; heim(); karte.el.classList.remove("wackel"); void karte.el.offsetWidth; karte.el.classList.add("wackel");
+    P.melde(streifen, "noch", "Lies noch ein-mal ge-nau."); return;
+  }
+  warte = true; karte.fest = true;
+  const z = (wert ? zR : zF), r = P.rect(z);
+  P.setze(karte.el, r.x + r.w / 2 - 450, r.y - 10); karte.el.hidden = true;
+  // Buchstabe fliegt an seinen Platz
+  const f = P.el("div", "flieg", a.bu); P.setze(f, r.x + r.w / 2 - 20, r.y + 40); S.appendChild(f);
+  const ziel = P.rect(felder[a.i]);
+  requestAnimationFrame(() => requestAnimationFrame(() => P.setze(f, ziel.x + 22, ziel.y + 10)));
+  P.nach(720, () => { f.remove(); felder[a.i].textContent = a.bu; felder[a.i].classList.add("voll", "neu"); });
+  const fertig = pos === reihe.length - 1;
+  P.melde(streifen, "ok", wert ? "Rich-tig! Die Aus-sa-ge stimmt." : "Rich-tig! Die Aus-sa-ge ist falsch.");
+  warum.hidden = wert || !a.richtig;
+  if (fertig) P.nach(800, () => { P.melde(streifen, "ok", `Das Lö-sungs-wort heißt ${set.wort}!`); weiter.hidden = false; weiter.textContent = "Noch einmal"; P.fertig(fehler === 0); });
+  else weiter.hidden = false;
+}
+const warum = P.knopf("Warum?", () => P.melde(streifen, "ok", ["So ist es rich-tig:", reihe[pos].richtig]));
+const weiter = P.knopf("Weiter", () => { if (pos === reihe.length - 1) { weiter.textContent = "Weiter"; starte(setWahl.wert); } else { pos++; zeige(); } }, "haupt");
+
+// ---------- Lehrkraftmenü: Set wählen, eigenes Set ----------
+let setWahl;
+function baueSetWahl() {
+  const l = setListe();
+  const ausAdresse = new URLSearchParams(location.search).get("set");
+  const g = P.gruppe("Set", Object.entries(l).map(([k, v]) => ({ wert: k, text: v.name })), l[ausAdresse] ? ausAdresse : P.laden("set", "waschen"), v => { P.merken("set", v); starte(v); });
+  g.classList.add("set-wahl"); g.style.flexWrap = "wrap";
+  if (setWahl) setWahl.replaceWith(g); setWahl = g; return g;
+}
+const ed = P.tafelauf({ x: 260, y: 60, w: 1080, h: 790, cls: "editor" });
+ed.el.setAttribute("aria-label", "Eigenes Set bearbeiten");
+ed.el.innerHTML = `<h2 style="margin:0;font-size:32px">Eigenes Set</h2>
+  <div class="reihe"><label for="ew" style="font-size:24px;font-weight:700">Lösungswort</label><input id="ew" maxlength="14" placeholder="z. B. OHREN"></div>
+  <p>Je Buchstabe eine Zeile, in der Reihenfolge des Wortes: <b>Aussage | r</b> (richtig) oder <b>Aussage | f | So ist es richtig</b>. Silben mit „-“ trennen.</p>
+  <textarea id="et" spellcheck="false" placeholder="Oh-ren putzt man mit ei-nem wei-chen Tuch. | r&#10;Wat-te-stäb-chen ge-hö-ren tief ins Ohr. | f | Wat-te-stäb-chen ge-hö-ren nicht ins Ohr."></textarea>
+  <p id="einfo"></p><div class="reihe"></div>`;
+const ew = ed.el.querySelector("#ew"), et = ed.el.querySelector("#et"), einfo = ed.el.querySelector("#einfo");
+const pruefeEd = () => { const w = ew.value.toUpperCase().replace(/[^A-ZÄÖÜß]/g, ""), n = et.value.split("\n").filter(z => z.split("|")[0].trim()).length;
+  einfo.textContent = w ? `${w.length} Buchstaben, ${n} Zeilen` + (n < w.length ? ` – es fehlen noch ${w.length - n} Zeilen.` : " – passt.") : "Bitte ein Lösungswort eingeben."; };
+ew.addEventListener("input", pruefeEd); et.addEventListener("input", pruefeEd);
+ed.el.lastElementChild.append(
+  P.knopf("Speichern und spielen", () => { P.merken("eigenes-set", { wort: ew.value, text: et.value }); if (!eigenesSet()) { pruefeEd(); return; }
+    ed.zu(); P.menue.aufgabe(baueSetWahl()); setWahl.setze("eigen"); P.merken("set", "eigen"); starte("eigen"); }, "haupt"),
+  P.knopf("Abbrechen", () => ed.zu()));
+const edKnopf = P.knopf("Eigenes Set bearbeiten", () => { const e = P.laden("eigenes-set", {}) || {}; ew.value = e.wort || ""; et.value = e.text || ""; pruefeEd(); ed.zeige(); });
+
+P.kopf({ titel: "Richtig oder falsch?", auftrag: "Stimmt die Aus-sa-ge? Zie-he sie auf rich-tig o-der falsch.", say: "Die Aus-sa-ge ist rich-tig, weil …",
+  onNeu: () => starte(setWahl.wert), extra: [baueSetWahl(), edKnopf] });
+Lehrkraftmenue.kinder(S, warum, weiter);
+const KEYS = ["waschen", "handseife", "kleidung"];
+if (!P.runde({ id: "loesungswort", neu: (n, aus) => { const k = KEYS.find(k => !(aus || []).includes("loesungswort-" + k)) || P.wahl(KEYS); starte(k); return "loesungswort-" + k; } })) starte(setWahl.wert);
+</script>
+</body>
+</html>
