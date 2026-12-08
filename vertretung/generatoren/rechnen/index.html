@@ -20,7 +20,7 @@
 .mauer .st{width:19mm;height:13mm;border:.45mm solid #000;margin:-.225mm;display:grid;place-items:center;font-size:14pt;font-weight:700;background:#fff}
 .k4 .st{width:16mm}
 .mauer .st.loes{color:#2667c9}
-.haeuser{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm;justify-items:center}
+.haeuser{display:grid;grid-template-columns:repeat(4,1fr);gap:7mm 6mm;justify-items:center}
 .haus{width:38mm}
 .haus .dach{width:0;height:0;border-left:19mm solid transparent;border-right:19mm solid transparent;border-bottom:13mm solid #000;position:relative;margin:0 auto}
 .haus .dach span{position:absolute;left:-7mm;top:4.4mm;width:14mm;text-align:center;color:#fff;font-weight:700;font-size:15pt}
@@ -87,14 +87,14 @@ D.start({
       let h = '<div class="r-grid">';
       for (let p = 0; p < 6; p++) {
         h += '<div class="paeckchen">';
-        for (let i = 0; i < 5; i++) { const a = aufgabe(opVon(cfg, rnd), R, cfg.ueber, rnd), bsp = p === 0 && i === 0;
+        for (let i = 0; i < 6; i++) { const a = aufgabe(opVon(cfg, rnd), R, cfg.ueber, rnd), bsp = p === 0 && i === 0;
           h += `<div class="a${bsp ? " bsp" : ""}">${a.a} ${a.op} ${a.b} = ${L(a.erg, loes, bsp)}</div>`; }
         h += "</div>";
       }
       return [h + "</div>"];
     }
     if (cfg.typ === "mauern") {
-      const stufen = R <= 20 ? 3 : 4, n = 6;
+      const stufen = R <= 20 ? 3 : 4, n = stufen === 3 ? 8 : 6;
       let h = '<div class="mauern">';
       for (let m = 0; m < n; m++) {
         let unten;
@@ -110,19 +110,27 @@ D.start({
       return [h + "</div>"];
     }
     if (cfg.typ === "haeuser") {
-      const dachZahlen = R <= 20 ? D.mischen([6, 7, 8, 9, 10, 12, 15, 20], rnd).slice(0, 8) : R <= 100 ? D.mischen([20, 30, 40, 50, 60, 70, 80, 100, 25, 45], rnd).slice(0, 8) : D.mischen([200, 300, 500, 600, 800, 1000, 400, 700], rnd).slice(0, 8);
-      return [`<div class="haeuser">${dachZahlen.map(d => { const st = R === 1000 ? 100 : R === 100 && d % 10 === 0 ? 10 : 1;
+      const dachZahlen = D.mischen(R <= 20 ? [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20] : R <= 100 ? [20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 75, 80, 90, 100]
+        : [200, 250, 300, 400, 450, 500, 600, 700, 750, 800, 900, 1000], rnd).slice(0, 12);
+      // Schrittweite: möglichst runde Zahlen, aber genug Zerlegungen für 5 Stockwerke
+      const schritt = d => (R === 1000 ? [100, 50, 10] : R === 100 ? [10, 5, 1] : [1]).find(st => d % st === 0 && d / st + 1 >= 6) || 1;
+      return [`<div class="haeuser">${dachZahlen.map(d => { const st = schritt(d);
         const links = D.mischen(Array.from({ length: d / st + 1 }, (_, i) => i * st), rnd).slice(0, 5);
         return `<div class="haus"><div class="dach"><span>${d}</span></div><table>${links.map((a, i) => { const lg = i % 2 === 0;
           return `<tr><td class="${!lg && loes ? "loes" : ""}">${lg || loes ? a : ""}</td><td class="${lg && loes ? "loes" : ""}">${!lg || loes ? d - a : ""}</td></tr>`; }).join("")}</table></div>`; }).join("")}</div>`];
     }
     const reihenListe = cfg.reihen === "kern" ? [2, 5, 10] : cfg.reihen === "schwer" ? D.mischen([3, 4, 6, 7, 8, 9], rnd).slice(0, 3) : D.mischen([2, 3, 4, 5, 6, 7, 8, 9, 10], rnd).slice(0, 3);
     if (cfg.typ === "reihen") {
-      return [`<div class="reihen">${reihenListe.map(r => `<div class="r"><b>${r}er-Reihe</b>${Array.from({ length: 10 }, (_, i) => i + 1).map(f =>
-        `<div class="a${f === 1 && r === reihenListe[0] ? " bsp" : ""}">${f} · ${r} = ${L(f * r, loes, f === 1 && r === reihenListe[0])}</div>`).join("")}</div>`).join("")}</div>`];
+      const geordnet = Array.from({ length: 10 }, (_, i) => i + 1);
+      const kasten = (r, faktoren, titel, mitBsp) => `<div class="r"><b>${titel}</b>${faktoren.map((f, i) => { const bsp = mitBsp && i === 0;
+        return `<div class="a${bsp ? " bsp" : ""}">${f} · ${r} = ${L(f * r, loes, bsp)}</div>`; }).join("")}</div>`;
+      return [`<div class="reihen">${reihenListe.map((r, k) => kasten(r, geordnet, r + "er-Reihe", k === 0)).join("")}` +
+        `${reihenListe.map(r => kasten(r, D.mischen(geordnet.slice(), rnd), r + "er-Reihe gemischt", false)).join("")}</div>`];
     }
     // Umkehraufgaben: 6 · 4 = __ → 24 : 4 = __
-    const paare = []; for (let i = 0; i < 14; i++) { const r = D.wahl(cfg.reihen === "kern" ? [2, 5, 10] : reihenListe, rnd), f = z(2, 10, rnd); paare.push([f, r]); }
+    const paare = [];
+    for (let i = 0, t = 0; i < 26; t++) { const r = D.wahl(cfg.reihen === "kern" ? [2, 5, 10] : reihenListe, rnd), f = z(2, 10, rnd);
+      if (t < 2000 && paare.some(([f2, r2]) => f2 === f && r2 === r)) continue; paare.push([f, r]); i++; }
     return [`<div class="r-grid umkehr">${paare.map(([f, r], i) => `<div class="a${i === 0 ? " bsp" : ""}">${f} · ${r} = ${L(f * r, loes, i === 0)}<span class="pf">→</span>${f * r} : ${r} = ${L(f, loes, i === 0)}</div>`).join("")}</div>`];
   },
 });
