@@ -23,6 +23,7 @@
 .prod.erledigt{opacity:.45}
 .fach.zu{position:absolute;z-index:8}
 .zu{background:repeating-linear-gradient(90deg,#c99a63 0 46px,#b8854f 46px 50px);border:3px solid #8a5a2b;justify-content:center;cursor:pointer;color:#fff;font-size:80px;font-weight:700;text-shadow:0 2px 0 #7a4b1f}
+.zu.schatten img{width:150px;height:150px;object-fit:contain;filter:brightness(0);opacity:.55;pointer-events:none}
 .zu.leer{background:var(--feld);border:3px dashed var(--ink);color:var(--soft);text-shadow:none}
 .fuge{display:inline-block;width:5px;height:30px;border-radius:3px;background:#e07a1f;margin:0 3px;vertical-align:middle}
 #figur{position:absolute;left:1040px;top:150px;width:361px;height:677px;pointer-events:none}
@@ -48,7 +49,7 @@ window.HINWEISE = {
  teile: [
   { h: "Worum geht es?", text: "Pflegeprodukte benennen, Körperteilen zuordnen und ihren Zweck erklären (Heft S. 5–6)." },
   { h: "Vier Modi (im Menü)", punkte: [
-    "**Sammeln:** Alle Fächer sind zu. Nennt ein Kind ein Produkt, tippen Sie das passende Fach an – das Produkt erscheint.",
+    "**Sammeln (Schattenbild-Rätsel):** Alle Fächer sind zu. Auf jeder Tür ist der dunkle Umriss eines Produkts zu sehen. Die Kinder raten, was es ist („Das ist die Zahnbürste!“). Dann wird die Tür angetippt: Das Produkt erscheint mit Namen und Artikel. So sammelt die Klasse nach und nach alle zwölf Produkte.",
     "**Zuordnen:** Die Kinder ziehen die Produkte auf eine Körperstelle (oder tippen erst das Produkt, dann die Stelle an). Manche Produkte passen an mehrere Stellen. Passt es nicht, springt es zurück.",
     "**Wofür?:** Antippen dreht eine Karte um. Auf der Rückseite steht, wofür man das Produkt braucht.",
     "**Was fehlt?** (für Stunde 3): Vier Fächer sind leer. Die Kinder erinnern sich, was dort stand; Antippen zeigt es." ] },
@@ -144,13 +145,14 @@ function setzeModus(m) {
   modus = m; zieh.abbrechen(); fehler = 0;
   ordnung = P.mischen(PROD);
   ordnung.forEach((p, i) => { const q = pos(i); P.setze(p.el, q.x, q.y); P.setze(p.deckel, q.x, q.y);
-    p.fertig = false; p.t.fest = m !== "zuordnen"; p.el.classList.remove("gedreht", "erledigt"); p.deckel.hidden = true; p.deckel.classList.remove("leer"); p.deckel.textContent = "?"; });
+    p.fertig = false; p.t.fest = m !== "zuordnen"; p.el.classList.remove("gedreht", "erledigt"); p.deckel.hidden = true; p.deckel.classList.remove("leer", "schatten"); p.deckel.textContent = "?"; p.deckel.setAttribute("aria-label", "Leeres Fach – was stand hier?"); });
   Object.values(ZONEN).forEach(z => z.stapel.innerHTML = "");
   S.classList.toggle("ruhig", m !== "zuordnen");
-  if (m === "sammeln") ordnung.forEach(p => p.deckel.hidden = false);
+  if (m === "sammeln") ordnung.forEach(p => { p.deckel.hidden = false; p.deckel.classList.add("schatten");
+    p.deckel.innerHTML = `<img src="${B + p.k}.webp" alt="">`; p.deckel.setAttribute("aria-label", "Schattenbild – welches Produkt ist das?"); });
   if (m === "fehlt") P.mischen(ordnung).slice(0, 4).forEach(p => { p.deckel.hidden = false; p.deckel.classList.add("leer"); });
   const A = {
-    sammeln: ["Wel-che Pfle-ge-pro-duk-te kennst du?", "Ich ken-ne …"],
+    sammeln: ["Wel-ches Pro-dukt ist das? Ra-te und tip-pe die Tür an.", "Das ist die Zahn-bürs-te."],
     zuordnen: ["Wo-für brauchst du das? Zieh es an die rich-ti-ge Stel-le.", "Die Zahn-pas-ta ist für die Zäh-ne."],
     wofuer: ["Tip-pe ein Pro-dukt an. Wo-für brauchst du es?", "Mit … wa-sche / put-ze / cre-me ich …"],
     fehlt: ["Was fehlt im Re-gal?", "Im Re-gal fehlt …"],
