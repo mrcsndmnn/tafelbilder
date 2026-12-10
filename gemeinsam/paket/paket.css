@@ -134,6 +134,12 @@ details.lk-hinweise li{margin:6px 0}
 .lk-fuss a{color:inherit}
 
 /* Tafel-Ansicht (QR bildschirmfüllend) */
+.einst-dialog{position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;gap:8px;padding:12px 16px 16px}
+.einst-kopf{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.einst-text{flex:1 1 420px;font-size:19px}
+.einst-text small{display:block;color:var(--soft);font-size:16px}
+.einst-dialog .meldung:empty{display:none}
+.einst-dialog iframe{flex:1;width:100%;min-height:0;border:2px solid var(--line);border-radius:12px;background:#fff}
 .tafel-ansicht{position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:30px}
 .tafel-ansicht h2{margin:0;font-size:48px;text-align:center}
 .tafel-ansicht p{margin:0;font-size:28px}

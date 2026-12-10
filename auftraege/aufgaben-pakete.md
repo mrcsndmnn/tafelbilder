@@ -297,3 +297,10 @@ Tafelbilder mit `"runde": true` müssen im Paket auf dem iPad zuverlässig laufe
 - Prüfen, ob das Schul-WLAN `mrcsndmnn.github.io` durchlässt.
 - Abstimmung mit Schulleitung oder Datenschutzbeauftragten (Text oben).
 - Später möglich: häufig genutzte Pakete als Datei im Repo mit kurzem Link (`p/?runden-1`).
+
+
+## Nachtrag: Einstellungen pro Aufgabe
+
+- Im Paket-Bauer hat jede Aufgabe die Schaltfläche **Einstellungen**. Sie öffnet das Tafelbild mit `?modus=einstellen` in einem Fenster; die Lehrkraft stellt dort im Lehrkraftmenü (oder auf der Tafel) ein, „Übernehmen“ legt die Änderungen in das Paket.
+- Format: Ein Teil im Paket darf ein fünftes Feld haben, `{Speicherschlüssel: Wert als Text}` (höchstens 12 Einträge, Werte höchstens 120 Zeichen). Pakete ohne dieses Feld bleiben gültig.
+- `runde-client.js` ersetzt bei `?einst=…` (die Paket-Seite gibt es immer mit, auch leer) und bei `?modus=einstellen` den `localStorage` des Tafelbilds durch einen eigenen Speicher im Arbeitsspeicher. So gelten im Paket genau die Einstellungen aus dem Link, und weder das iPad noch das Gerät der Lehrkraft werden verändert.

@@ -17,7 +17,7 @@
 @font-face{font-family:"Andika";src:url("../fonts/Andika-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Andika";src:url("../fonts/Andika-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 </style>
-<link rel="stylesheet" href="../gemeinsam/paket/paket.css?v=2026112903">
+<link rel="stylesheet" href="../gemeinsam/paket/paket.css?v=2026121002">
 </head>
 <!--
   Paket-Seite für das Kind (auftraege/aufgaben-pakete.md).
@@ -29,7 +29,7 @@
 <main id="app" aria-live="polite"></main>
 <div class="drehen" role="alert"><svg viewBox="0 0 64 64" width="90" height="90" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="18" width="48" height="32" rx="5"/><path d="M20 10 A22 22 0 0 1 48 12"/><path d="M48 4 V12 H40"/></svg>Bitte das iPad drehen.</div>
 <script src="../gemeinsam/lib/qrcode-generator.js"></script>
-<script src="../gemeinsam/paket/paket.js?v=2026121001"></script>
+<script src="../gemeinsam/paket/paket.js?v=2026121002"></script>
 <script>
 (function () {
   "use strict";
@@ -147,7 +147,8 @@
       const t = teile[ti];
       rahmen.innerHTML = ""; bereitFuer = null; aktuell = null;
       frame = el("iframe"); frame.title = t.tafel.titel || "Aufgabe";
-      frame.src = `${P.WURZEL}${t.pfad}/${t.tafel.pfad}${t.tafel.pfad.includes("?") ? "&" : "?"}modus=runde&niveau=${t.stufe}`;
+      // einst: Einstellungen aus dem Paket (auch leer) – das Tafelbild nutzt dann nicht die Einstellungen des iPads
+      frame.src = `${P.WURZEL}${t.pfad}/${t.tafel.pfad}${t.tafel.pfad.includes("?") ? "&" : "?"}modus=runde&niveau=${t.stufe}&einst=${P.b64(JSON.stringify(t.einst || {}))}`;
       rahmen.appendChild(frame);
       setzeKnoepfe(false);
       clearTimeout(bereitTimer);

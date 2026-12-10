@@ -12,7 +12,7 @@
   const P = {};
   // Wurzel der Seite = Ordner über „gemeinsam/“ (Links stimmen aus jeder Ordnertiefe und auf jeder Domain)
   P.WURZEL = (document.currentScript && document.currentScript.src || "").replace(/gemeinsam\/paket\/paket\.js.*$/, "");
-  P.GRENZE = { tafeln: 8, aufgaben: 40, anzahl: 20, titel: 40 };
+  P.GRENZE = { tafeln: 8, aufgaben: 40, anzahl: 20, titel: 40, einst: 12, einstWert: 120 };
   P.PFAD_MUSTER = /^[a-z0-9-]+(\/[a-z0-9-]+)*$/;
   P.KUERZEL_MUSTER = /^[A-Z0-9]{1,4}$/;
   P.MAX_ALTER = 24 * 60 * 60 * 1000;   // Stände auf dem iPad: höchstens 24 Stunden
@@ -48,8 +48,9 @@
       if (!Array.isArray(p.a) || !p.a.length || p.a.length > P.GRENZE.tafeln) return null;
       let summe = 0;
       for (const x of p.a) {
-        if (!Array.isArray(x) || x.length !== 4) return null;
-        const [pfad, id, stufe, anzahl] = x;
+        if (!Array.isArray(x) || (x.length !== 4 && x.length !== 5)) return null;
+        const [pfad, id, stufe, anzahl, einst] = x;
+        if (x.length === 5 && !P.einstOk(einst)) return null;
         if (typeof pfad !== "string" || !P.PFAD_MUSTER.test(pfad) || typeof id !== "string" || !/^[a-z0-9-]+$/.test(id)) return null;
         if (![1, 2, 3].includes(stufe) || !Number.isInteger(anzahl) || anzahl < 1 || anzahl > P.GRENZE.anzahl) return null;
         summe += anzahl;
@@ -63,6 +64,11 @@
   const themen = {};
   P.thema = pfad => themen[pfad] || (themen[pfad] = fetch(P.WURZEL + pfad + "/thema.json", { cache: "no-cache" })
     .then(r => { if (!r.ok) throw new Error("thema.json fehlt"); return r.json(); }));
+  // Einstellungen einer Aufgabe: { Speicherschlüssel: Wert als Text }, klein gehalten (passt in den QR-Code)
+  P.einstOk = e => !!e && typeof e === "object" && !Array.isArray(e) && Object.keys(e).length <= P.GRENZE.einst &&
+    Object.entries(e).every(([k, v]) => /^[A-Za-z0-9._:-]{1,40}$/.test(k) && typeof v === "string" && v.length <= P.GRENZE.einstWert);
+  // Teil eines Pakets als Liste; Einstellungen nur, wenn es welche gibt
+  P.teil = (pfad, id, stufe, anzahl, einst) => einst && Object.keys(einst).length ? [pfad, id, stufe, anzahl, einst] : [pfad, id, stufe, anzahl];
   // Nur Tafelbilder, die selbst prüfen: Ohne Lehrkraft kommt das Kind sonst nie zu „Weiter“.
   P.paketfaehig = t => !!t && t.runde === true && t.paket !== false && t.pruefung !== "lehrkraft";
   // Vollständige Prüfung: Tafelbild steht in thema.json, ist paketfähig und kennt die Stufe.
@@ -72,12 +78,12 @@
     if (!p) return null;
     try {
       const teile = [];
-      for (const [pfad, id, stufe, anzahl] of p.a) {
+      for (const [pfad, id, stufe, anzahl, einst] of p.a) {
         const th = await P.thema(pfad);
         const t = (th.tafelbilder || []).find(x => x.id === id);
         if (!P.paketfaehig(t)) return null;
         if (Array.isArray(t.niveaus) && t.niveaus.length && !t.niveaus.includes(stufe)) return null;
-        teile.push({ pfad, id, stufe, anzahl, tafel: t, thema: th });
+        teile.push({ pfad, id, stufe, anzahl, einst: einst || {}, tafel: t, thema: th });
       }
       return { paket: p, teile };
     } catch (e) { return null; }

@@ -52,5 +52,42 @@
     else if (d.typ === "hilfe") { R.hilfeAn = !!d.an; if (def.hilfe) def.hilfe(R.hilfeAn); }
     else if (d.typ === "zuruecksetzen") { aufgabeId = null; if (def.zuruecksetzen) def.zuruecksetzen(); else def.neueAufgabe(R.niveau || 1, []); }
   });
+  // ---------------- Einstellungen aus einem Aufgaben-Paket ----------------
+  // ?einst=<base64url-JSON {Speicherschlüssel: Wert}> (im Paket, auch leer) oder ?modus=einstellen (Paket-Bauer):
+  // Das Tafelbild liest und schreibt seine Einstellungen dann in einem eigenen Speicher im Arbeitsspeicher.
+  // So gelten genau die Einstellungen aus dem Paket, und die Einstellungen des Geräts bleiben unberührt.
+  // Im Modus „einstellen“ liefert Runde.einstellungen() die Einstellungen, die die Lehrkraft geändert hat.
+  const einstRoh = p.get("einst"), einstellen = p.get("modus") === "einstellen";
+  R.einstellen = einstellen;
+  if (einstRoh !== null || einstellen) {
+    let start = {};
+    try {
+      const b = atob(String(einstRoh || "").replace(/-/g, "+").replace(/_/g, "/")), u = new Uint8Array(b.length);
+      for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+      start = einstRoh ? JSON.parse(new TextDecoder().decode(u)) : {};
+    } catch (e) { start = {}; }
+    if (!start || typeof start !== "object" || Array.isArray(start)) start = {};
+    const mem = new Map(Object.entries(start).filter(([, v]) => typeof v === "string"));
+    let lokal = null; try { lokal = window.localStorage; } catch (e) {}
+    if (lokal) {
+      const SP = Storage.prototype, get = SP.getItem, set = SP.setItem, rem = SP.removeItem;
+      // Nur Änderungen nach einer Eingabe der Lehrkraft zählen (nicht das, was die Seite beim Laden selbst speichert)
+      let beruehrt = false; const geaendert = new Set();
+      if (einstellen) ["pointerdown", "keydown", "change", "input"].forEach(t => addEventListener(t, () => { beruehrt = true; }, true));
+      SP.getItem = function (k) { if (this !== lokal) return get.call(this, k); k = String(k); return mem.has(k) ? mem.get(k) : null; };
+      SP.setItem = function (k, v) {
+        if (this !== lokal) return set.call(this, k, v);
+        k = String(k); v = String(v);
+        if (mem.get(k) !== v) { mem.set(k, v); if (beruehrt) geaendert.add(k); }
+      };
+      SP.removeItem = function (k) { if (this !== lokal) return rem.call(this, k); mem.delete(String(k)); };
+      R.einstellungen = () => {
+        const o = {};
+        new Set([...Object.keys(start), ...geaendert]).forEach(k => { if (mem.has(k)) o[k] = mem.get(k); });
+        return o;
+      };
+    }
+  }
+
   window.Runde = R;
 })();

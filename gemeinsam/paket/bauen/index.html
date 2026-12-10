@@ -26,7 +26,7 @@
   .d-karten p{margin:3mm 0 0;font-size:13pt;font-weight:700}
 }
 </style>
-<link rel="stylesheet" href="../paket.css?v=2026121001">
+<link rel="stylesheet" href="../paket.css?v=2026121002">
 </head>
 <body class="lehrkraft">
 <div class="lk-wrap">
@@ -112,7 +112,7 @@
 <div id="druck" aria-hidden="true"></div>
 
 <script src="../../lib/qrcode-generator.js"></script>
-<script src="../paket.js?v=2026121001"></script>
+<script src="../paket.js?v=2026121002"></script>
 <script>
 (function () {
   "use strict";
@@ -164,7 +164,7 @@
   function hinzufuegen(pfad, t, th) {
     if (auswahl.length >= P.GRENZE.tafeln || summe() >= P.GRENZE.aufgaben) return zeigeGrenzen();
     const anzahl = Math.min(5, P.GRENZE.aufgaben - summe());
-    auswahl.push({ pfad, id: t.id, stufe: (t.niveaus && t.niveaus[0]) || 1, anzahl, tafel: t, themaTitel: th.titel || "" });
+    auswahl.push({ pfad, id: t.id, stufe: (t.niveaus && t.niveaus[0]) || 1, anzahl, einst: {}, tafel: t, themaTitel: th.titel || "" });
     if (!titelVonHand) $("titel").value = vorschlag();
     aenderung();
   }
@@ -193,6 +193,11 @@
       const plus = knopf("+", () => { x.anzahl++; aenderung(); }, "klein"); plus.setAttribute("aria-label", "eine Aufgabe mehr");
       plus.disabled = x.anzahl >= P.GRENZE.anzahl || summe() >= P.GRENZE.aufgaben;
       st.append(minus, el("span", "anz", String(x.anzahl)), plus);
+      const eigene = Object.keys(x.einst || {}).length > 0;
+      const ein = knopf(eigene ? "Einstellungen ✓" : "Einstellungen", () => einstellungen(x), "klein einst-knopf");
+      ein.title = eigene ? "Eigene Einstellungen für diese Aufgabe – ändern" : "Einstellungen aus dem Lehrkraftmenü für diese Aufgabe festlegen";
+      if (eigene) ein.setAttribute("aria-pressed", "true");
+      st.appendChild(ein);
       z.appendChild(st); box.appendChild(z);
     });
     const sek = auswahl.reduce((s, x) => s + x.anzahl * (x.tafel.dauerSek || 60), 0);
@@ -212,8 +217,38 @@
   $("titel").addEventListener("input", () => { titelVonHand = true; if (erstellt) aenderung(); });
   schalter($("optHilfe"), () => aenderung()); schalter($("optSpringen"), () => aenderung()); schalter($("optKarten"));
 
-  const paketDaten = id => ({ v: 1, id, t: ($("titel").value.trim() || vorschlag()).slice(0, 40), a: auswahl.map(x => [x.pfad, x.id, x.stufe, x.anzahl]),
+  const paketDaten = id => ({ v: 1, id, t: ($("titel").value.trim() || vorschlag()).slice(0, 40), a: auswahl.map(x => P.teil(x.pfad, x.id, x.stufe, x.anzahl, x.einst)),
     o: { hilfe: $("optHilfe").getAttribute("aria-pressed") === "true" ? 1 : 0, ueberspringen: $("optSpringen").getAttribute("aria-pressed") === "true" ? 1 : 0 } });
+
+  // ---------------- Einstellungen einer Aufgabe ----------------
+  // Das Tafelbild öffnet sich mit seinem Lehrkraftmenü (?modus=einstellen). Was die Lehrkraft dort ändert,
+  // merkt sich runde-client.js; „Übernehmen“ holt es ab und legt es in das Paket. Das Gerät behält seine Einstellungen.
+  function einstellungen(x) {
+    const d = el("div", "einst-dialog"); d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Einstellungen für " + x.tafel.titel);
+    const kopf = el("div", "einst-kopf");
+    const text = el("div", "einst-text", `<b>Einstellungen: ${esc(x.tafel.titel)}</b><small>Stellen Sie im Tafelbild ein, wie die Aufgabe aussehen soll – im Lehrkraftmenü (Zahnrad oben rechts) oder direkt auf der Tafel. Stufe und Anzahl legen Sie im Paket fest. Die Einstellungen gelten nur für dieses Paket; Ihre Tafel bleibt unverändert.</small>`);
+    const fr = el("iframe"); fr.title = "Tafelbild " + x.tafel.titel;
+    const ladeFrame = e => { fr.src = `${P.WURZEL}${x.pfad}/${x.tafel.pfad}${x.tafel.pfad.includes("?") ? "&" : "?"}modus=einstellen&einst=${P.b64(JSON.stringify(e))}`; };
+    const meld = el("div", "meldung"); meld.id = "einstMeldung"; meld.setAttribute("role", "status");
+    const zu = () => { d.remove(); removeEventListener("keydown", tasten); };
+    const tasten = e => { if (e.key === "Escape") zu(); };
+    const zurueck = knopf("Zurücksetzen", () => ladeFrame({}), "klein");
+    zurueck.title = "Alle Einstellungen dieser Aufgabe auf den Anfang";
+    const abbr = knopf("Abbrechen", zu, "klein");
+    const ok = knopf("Übernehmen", () => {
+      let e = {};
+      try { e = fr.contentWindow.Runde.einstellungen() || {}; } catch (err) { e = null; }
+      if (!e) return melde("einstMeldung", "noch", "Die Einstellungen lassen sich hier nicht auslesen.");
+      // lange Werte sind gespeicherte Arbeitsstände, keine Einstellungen
+      e = Object.fromEntries(Object.entries(e).filter(([k, v]) => typeof v === "string" && v.length <= P.GRENZE.einstWert && /^[A-Za-z0-9._:-]{1,40}$/.test(k)));
+      if (!P.einstOk(e)) return melde("einstMeldung", "noch", `Zu viele Einstellungen (höchstens ${P.GRENZE.einst}). Bitte „Zurücksetzen“ und nur das Nötige ändern.`);
+      x.einst = e; zu(); aenderung();
+    }, "haupt klein");
+    const knoepfe = el("div", "lk-zeile"); knoepfe.append(zurueck, abbr, ok);
+    kopf.append(text, knoepfe);
+    d.append(kopf, meld, fr); document.body.appendChild(d);
+    ladeFrame(x.einst || {}); addEventListener("keydown", tasten); ok.focus();
+  }
 
   // ---------------- Erstellen ----------------
   $("erstellen").addEventListener("click", async () => {
@@ -276,8 +311,8 @@
   });
   async function laden(v) {
     const neu = [];
-    for (const [pfad, id, stufe, anzahl] of v.a) {
-      try { const th = await P.thema(pfad), t = (th.tafelbilder || []).find(x => x.id === id); if (P.paketfaehig(t)) neu.push({ pfad, id, stufe, anzahl, tafel: t, themaTitel: th.titel || "" }); } catch (e) {}
+    for (const [pfad, id, stufe, anzahl, einst] of v.a) {
+      try { const th = await P.thema(pfad), t = (th.tafelbilder || []).find(x => x.id === id); if (P.paketfaehig(t)) neu.push({ pfad, id, stufe, anzahl, einst: P.einstOk(einst) ? einst : {}, tafel: t, themaTitel: th.titel || "" }); } catch (e) {}
     }
     auswahl = neu.slice(0, P.GRENZE.tafeln); $("titel").value = v.t; titelVonHand = true;
     $("optHilfe").setAttribute("aria-pressed", !!v.o.hilfe); $("optSpringen").setAttribute("aria-pressed", !!v.o.ueberspringen);
