@@ -1,39 +1,48 @@
 {
- "hinweis": "Alle Themen mit thema.json. Bei neuen Themen hier ergänzen.",
+ "hinweis": "Alle Themen mit thema.json. Bei neuen Themen hier ergänzen, mit Fach.",
  "themen": [
   {
+   "fach": "Deutsch",
    "pfad": "deutsch/briefe",
    "titel": "Briefe schreiben"
   },
   {
+   "fach": "Deutsch",
    "pfad": "deutsch/eszett",
    "titel": "Das ß"
   },
   {
+   "fach": "Mathematik",
    "pfad": "mathe/runden",
    "titel": "Runden"
   },
   {
+   "fach": "Mathematik",
    "pfad": "mathe/zahlenraum-100",
    "titel": "Zahlenraum bis 100"
   },
   {
+   "fach": "Mathematik",
    "pfad": "mathe/zahlenraum-1000",
    "titel": "Zahlenraum bis 1000"
   },
   {
+   "fach": "Mathematik",
    "pfad": "mathe/zahlenstrahl",
    "titel": "Zahlenstrahl bis 1000"
   },
   {
+   "fach": "Sachunterricht",
    "pfad": "su/hygiene",
    "titel": "Hygiene und Körperpflege"
   },
   {
+   "fach": "Sachunterricht",
    "pfad": "su/pilze",
    "titel": "Pilze"
   },
   {
+   "fach": "Vertretung",
    "pfad": "vertretung",
    "titel": "Vertretungsbaukasten"
   }

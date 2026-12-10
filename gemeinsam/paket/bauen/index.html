@@ -47,6 +47,8 @@
   <div class="lk-spalten">
     <section class="box" aria-labelledby="h-wahl">
       <h2 id="h-wahl">1. Tafelbilder auswählen</h2>
+      <label for="fach" class="hinweis-text">Fach</label>
+      <select id="fach" style="width:100%;margin:6px 0 14px"></select>
       <label for="thema" class="hinweis-text">Thema</label>
       <select id="thema" style="width:100%;margin:6px 0 14px"></select>
       <div class="tb-liste" id="tbListe"></div>
@@ -128,9 +130,17 @@
   // ---------------- Themen und Tafelbilder ----------------
   async function ladeThemen() {
     try { themen = (await (await fetch("../themen.json", { cache: "no-cache" })).json()).themen; } catch (e) { themen = []; }
-    $("thema").innerHTML = themen.map((t, i) => `<option value="${i}">${esc(t.titel)}</option>`).join("");
+    const faecher = [...new Set(themen.map(t => t.fach || "Sonstiges"))];
+    $("fach").innerHTML = faecher.map(f => `<option>${esc(f)}</option>`).join("");
+    $("fach").addEventListener("change", () => zeigeFach($("fach").value));
     $("thema").addEventListener("change", () => zeigeThema(+$("thema").value));
-    if (themen.length) zeigeThema(0);
+    if (faecher.length) zeigeFach(faecher[0]);
+  }
+  // Fach filtert nur die Themenliste; die Auswahl im Paket bleibt fächerübergreifend erhalten.
+  function zeigeFach(f) {
+    const passend = themen.map((t, i) => [t, i]).filter(([t]) => (t.fach || "Sonstiges") === f);
+    $("thema").innerHTML = passend.map(([t, i]) => `<option value="${i}">${esc(t.titel)}</option>`).join("");
+    if (passend.length) zeigeThema(passend[0][1]);
   }
   async function zeigeThema(i) {
     aktThema = themen[i]; const box = $("tbListe"); box.innerHTML = "";
