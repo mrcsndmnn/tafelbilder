@@ -6,6 +6,10 @@
    "titel": "Briefe schreiben"
   },
   {
+   "pfad": "deutsch/eszett",
+   "titel": "Das ß"
+  },
+  {
    "pfad": "mathe/runden",
    "titel": "Runden"
   },
@@ -20,6 +24,10 @@
   {
    "pfad": "mathe/zahlenstrahl",
    "titel": "Zahlenstrahl bis 1000"
+  },
+  {
+   "pfad": "su/hygiene",
+   "titel": "Hygiene und Körperpflege"
   },
   {
    "pfad": "su/pilze",
