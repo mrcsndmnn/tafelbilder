@@ -74,7 +74,8 @@
       if (k.woerter) m.hilfe(k.woerter);
       if (k.hilfe) m.hilfe(k.hilfe);
       if (k.neu) m.aufgabe(k.neu);
-      if (k.pruefen) { if (pruefenImMenue) m.aufgabe(k.pruefen); else L.kinder(S, k.pruefen); }
+      // Im Rundenmodus (Paket, Übungsrunde) ist das Menü weg: dann muss das Kind selbst prüfen können.
+      if (k.pruefen) { if (pruefenImMenue && !(window.Runde && Runde.aktiv)) m.aufgabe(k.pruefen); else L.kinder(S, k.pruefen); }
       c.remove(); k.menue = m;
     }
     return k;

@@ -63,7 +63,8 @@
   const themen = {};
   P.thema = pfad => themen[pfad] || (themen[pfad] = fetch(P.WURZEL + pfad + "/thema.json", { cache: "no-cache" })
     .then(r => { if (!r.ok) throw new Error("thema.json fehlt"); return r.json(); }));
-  P.paketfaehig = t => !!t && t.runde === true && t.paket !== false;
+  // Nur Tafelbilder, die selbst prüfen: Ohne Lehrkraft kommt das Kind sonst nie zu „Weiter“.
+  P.paketfaehig = t => !!t && t.runde === true && t.paket !== false && t.pruefung !== "lehrkraft";
   // Vollständige Prüfung: Tafelbild steht in thema.json, ist paketfähig und kennt die Stufe.
   // Liefert { paket, teile: [{ pfad, id, stufe, anzahl, tafel, thema }] } oder null.
   P.pruefe = async frag => {

@@ -10,7 +10,7 @@ Dieser Auftrag baut drei Seiten:
 - eine Paket-Seite für die Kinder auf dem iPad,
 - eine Einsammel-Seite, die die Ergebnisse per Kamera von den iPads holt.
 
-Es gibt keinen Server; Kürzel und Ergebnisse verlassen nie die Schulgeräte. Die Pakete funktionieren mit allen Tafelbildern, die schon an die Übungsrunde angebunden sind (`"runde": true` in der jeweiligen `thema.json`).
+Es gibt keinen Server; Kürzel und Ergebnisse verlassen nie die Schulgeräte. Die Pakete funktionieren mit allen Tafelbildern, die schon an die Übungsrunde angebunden sind (`"runde": true` in der jeweiligen `thema.json`) und selbst prüfen (`"pruefung": "auto"`). Tafelbilder mit `"pruefung": "lehrkraft"` sind ausgeschlossen: Ohne Lehrkraft meldet das Kind dort nie „fertig“, und die Schaltfläche „Weiter“ erscheint nicht.
 
 1. Dieses Dokument als Markdown exportieren und im Repo als `auftraege/aufgaben-pakete.md` ablegen.
 2. In Claude Code im Repo `tafelbilder` schreiben: *„Setze auftraege/aufgaben-pakete.md um. Beginne mit Paket-Format und Paket-Seite, teste sie mit einem Paket aus mathe/runden, dann Paket-Bauer und Einsammel-Seite.“*
@@ -99,7 +99,7 @@ Ein Paket ist ein kleines JSON-Objekt, das als base64url im Fragment des Links s
 
 - Themenpfad:
   - nur nach dem Muster der Übungsrunde (`^[a-z0-9-]+(/[a-z0-9-]+)*$`),
-  - das Tafelbild muss in der `thema.json` stehen und `"runde": true` haben,
+  - das Tafelbild muss in der `thema.json` stehen, `"runde": true` haben und darf nicht `"pruefung": "lehrkraft"` haben,
   - die Stufe muss in `niveaus` stehen.
 - Grenzen: höchstens 8 Tafelbilder, höchstens 40 Aufgaben insgesamt.
 - Ist etwas ungültig: freundliche Seite „Dieses Paket kann ich nicht öffnen. Frag deine Lehrkraft.“, keine Fehlermeldung mit Technik.
@@ -130,7 +130,7 @@ Der Paket-Bauer ist eine Lehrkraftseite: links auswählen, rechts entsteht das P
 - Auswahl des Themenbereichs (z. B. „Runden“, „Zahlenstrahl bis 1000“, „Pilze“).
   - Die Liste der Themen steht in `gemeinsam/paket/themen.json`: Pfade aller Ordner mit `thema.json`.
   - Claude Code legt sie einmal an und ergänzt sie bei neuen Themen.
-- Darunter die Tafelbilder dieses Themas mit Symbol und Titel aus `thema.json`. Nur Tafelbilder mit `"runde": true` sind wählbar, die anderen grau mit Hinweis „nur an der Tafel“.
+- Darunter die Tafelbilder dieses Themas mit Symbol und Titel aus `thema.json`. Nur Tafelbilder mit `"runde": true`, die selbst prüfen, sind wählbar, die anderen grau mit Hinweis „nur an der Tafel“.
 - Antippen fügt das Tafelbild rechts zum Paket hinzu. Tafelbilder aus verschiedenen Themen dürfen gemischt werden.
 
 **Rechte Spalte: das Paket**
