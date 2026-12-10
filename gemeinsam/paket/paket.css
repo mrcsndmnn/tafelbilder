@@ -105,6 +105,10 @@ input[type=text]{width:100%}
 .tb-wahl small{display:block;color:var(--soft);font-size:15px}
 .tb-wahl:disabled{opacity:.5;cursor:not-allowed}
 .tb-wahl:disabled:hover{border-color:var(--line)}
+.tb-zeile{display:flex;gap:8px;align-items:stretch}
+.tb-zeile .tb-wahl{flex:1;min-width:0}
+.tb-vorschau{flex:none;display:flex;align-items:center;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-size:16px;font-weight:600;text-decoration:none}
+.tb-vorschau:hover,.tb-vorschau:focus-visible{border-color:var(--ink)}
 .paket-zeile{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px}
 .paket-zeile .sym{width:44px;height:44px;display:grid;place-items:center}
 .paket-zeile .name{font-weight:700;font-size:19px}

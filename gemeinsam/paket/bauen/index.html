@@ -26,7 +26,7 @@
   .d-karten p{margin:3mm 0 0;font-size:13pt;font-weight:700}
 }
 </style>
-<link rel="stylesheet" href="../paket.css?v=2026112903">
+<link rel="stylesheet" href="../paket.css?v=2026121001">
 </head>
 <body class="lehrkraft">
 <div class="lk-wrap">
@@ -150,7 +150,14 @@
       const b = el("button", "tb-wahl", `<span class="sym">${P.symbol(t, 36)}</span><span>${esc(t.titel)}<small>${ok ? `Stufen ${(t.niveaus || [1]).join(", ")}` : "nur an der Tafel"}</small></span>`);
       b.type = "button"; b.disabled = !ok;
       if (ok) b.addEventListener("click", () => hinzufuegen(aktThema.pfad, t, th));
-      box.appendChild(b);
+      const zeile = el("div", "tb-zeile"); zeile.appendChild(b);
+      if (t.pfad) {
+        const v = el("a", "tb-vorschau", "Vorschau");
+        v.href = P.WURZEL + aktThema.pfad + "/" + t.pfad; v.target = "_blank"; v.rel = "noopener";
+        v.title = "„" + t.titel + "“ in neuem Tab ansehen"; v.setAttribute("aria-label", v.title);
+        zeile.appendChild(v);
+      }
+      box.appendChild(zeile);
     });
     zeigeGrenzen();
   }
