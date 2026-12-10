@@ -17,7 +17,7 @@
 .taet img{width:56px;height:56px;object-fit:contain;flex:none;pointer-events:none}
 .taet .t{font-size:23px;font-weight:700;line-height:1.12;white-space:normal}
 .taet .mk.pfeil{background:var(--nochrand);font-size:28px;width:48px;height:48px;right:-14px;top:-20px}
-.ablage.unten{left:24px;top:732px;width:1552px;height:152px}
+.ablage.unten{left:24px;top:732px;width:1352px;height:160px}
 .rm{position:absolute;left:24px;top:652px;width:1552px}
 .geist{position:absolute;width:270px;height:80px;border:3px dashed var(--nochrand);border-radius:12px;pointer-events:none}
 </style>
@@ -65,7 +65,7 @@ const spalten = SPALTEN.map((t, i) => {
   el.setAttribute("aria-label", "Spalte: " + P.ohne(t));
   return { el, i, karten: [] };
 });
-const ablage = P.blk(24, 732, 1552, 152, "ablage unten");
+const ablage = P.blk(24, 732, 1352, 160, "ablage unten");  // rechts daneben bleibt Platz für „Prüfen“
 const rm = P.blk(24, 652, 1552, 0, "rm"); const streifen = P.streifen(rm); rm.hidden = true;
 const karten = TAET.map(t => {
   const el = P.el("div", "taet", `<img src="${B + t.bild}.webp" alt=""><span class="t">${P.w(t.text)}</span>`); S.appendChild(el);
@@ -82,7 +82,8 @@ spalten.forEach(s => zieh.zielbar(s)); karten.forEach(k => zieh.ziehbar(k));
 function raus(k) { if (k.spalte) k.spalte.karten = k.spalte.karten.filter(x => x !== k); }
 function ordne() {
   spalten.forEach(s => s.karten.forEach((k, j) => P.setze(k.el, SX(s.i) + 11, 186 + j * 76)));
-  karten.filter(k => !k.spalte).forEach(k => P.setze(k.el, 40 + k.platz * 256, 772));
+  // zwei Reihen zu je drei Karten, mittig in der Ablage
+  karten.filter(k => !k.spalte).forEach(k => P.setze(k.el, 265 + (k.platz % 3) * 290, 740 + Math.floor(k.platz / 3) * 78));
 }
 // Jede Änderung nach dem Prüfen nimmt die Marken wieder weg
 function zurueck() { if (!geprueft) return; geprueft = false; karten.forEach(k => P.marke(k.el, null)); S.querySelectorAll(".geist").forEach(g => g.remove()); rm.hidden = true; }
