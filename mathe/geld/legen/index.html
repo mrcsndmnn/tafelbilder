@@ -16,6 +16,8 @@
 .stand{position:absolute;left:0;width:1600px;top:508px;text-align:center;font-size:30px;color:var(--soft)}
 .palette{position:absolute;left:40px;width:1160px;top:570px;height:230px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:4px 10px;
   border:3px solid var(--line);border-radius:22px;padding:8px 14px;background:#f6f8f6}
+.lkm-bereich .eingabe .hinweis{width:100%;font-size:17px;color:#55605a}
+.lkm-bereich .eingabe input.falsch{border-color:#b3261e}
 .ruhig .rueck{top:812px;left:40px;right:420px;text-align:left;font-size:30px}
 </style>
 </head>
@@ -32,6 +34,9 @@ window.HINWEISE = {
     "**Prüfen** sagt, ob der Betrag stimmt, ob noch etwas fehlt oder ob es zu viel ist. **Weiter** zeigt den nächsten Betrag." ] },
   { h: "Im Lehrkraftmenü", punkte: [
     "**Stufe** 1: bis 2 €, in 10-ct-Schritten. 2: bis 10 €, in 5-ct-Schritten. 3: bis 50 €, beliebige Cent.",
+    "**Eigener Bereich**: Sie tragen selbst ein, von welchem bis zu welchem Betrag gelegt wird (zum Beispiel von 1 bis 20 oder von 0,50 bis 5,00).",
+    "**Beträge** (beim eigenen Bereich): nur volle Euro, Kommazahlen in 10-ct-Schritten oder Kommazahlen mit allen Cent. Unten liegen dann nur die passenden Münzen und Scheine.",
+    "Wer einen Betrag einträgt oder bei **Beträge** etwas wählt, schaltet automatisch auf **Eigener Bereich**. Die Übungsrunde und die Aufgaben-Pakete übernehmen den eigenen Bereich.",
     "**Mit wenigsten Stücken**: Der Betrag zählt erst, wenn er mit möglichst wenigen Münzen und Scheinen gelegt ist.",
     "**Zwischensumme zeigen** schreibt unter die Schale, wie viel schon liegt (Hilfe, beim Öffnen aus).",
     "**Lösung zeigen** legt den Weg mit den wenigsten Stücken." ] } ]
@@ -58,27 +63,63 @@ const weiterKn = T.knopf("Weiter", () => neu(), "haupt"); weiterKn.dataset.runde
 T.kinderknoepfe(pruefKn, weiterKn);
 
 // ---------- Lehrkraftmenü ----------
-const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 bis 2 €" }, { wert: 2, text: "2 bis 10 €" }, { wert: 3, text: "3 bis 50 €" }], 1, v => { stufe = v; neu(); }, "lg-stufe");
+const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 bis 2 €" }, { wert: 2, text: "2 bis 10 €" }, { wert: 3, text: "3 bis 50 €" }, { wert: "eigen", text: "Eigener Bereich" }], 1, v => { stufe = v; neu(); }, "lg-stufe");
+// eigener Bereich: Beträge in Cent
+let von = T.laden("lg-von", 100), bis = T.laden("lg-bis", 2000);
+const artWahl = T.gruppe("Beträge", [{ wert: "euro", text: "nur volle Euro" }, { wert: "zehn", text: "Kommazahlen (10 ct)" }, { wert: "cent", text: "Kommazahlen (alle Cent)" }], "euro", () => eigenAn(), "lg-art");
+const ein = T.el("div", "eingabe",
+  '<label for="lg-von">Eigener Bereich (in Euro)</label>von <input id="lg-von" type="text" inputmode="decimal" maxlength="7" autocomplete="off"> bis <input id="lg-bis" type="text" inputmode="decimal" maxlength="7" autocomplete="off"><span class="hinweis"></span>');
+const [vonIn, bisIn] = ein.querySelectorAll("input"), einHinweis = ein.querySelector(".hinweis");
+const feld = c => c % 100 ? G.kz(c).replace(" €", "") : String(c / 100);
+const zeigeBereich = () => { vonIn.value = feld(von); bisIn.value = feld(bis); };
+function uebernehmen() {
+  const a = G.lies(vonIn.value), b = G.lies(bisIn.value), ok = x => x !== null && x >= 1 && x <= 100000;
+  vonIn.classList.toggle("falsch", !ok(a)); bisIn.classList.toggle("falsch", !ok(b));
+  if (!ok(a) || !ok(b)) { einHinweis.textContent = "Bitte Beträge zwischen 0,01 und 1000 eintragen."; return; }
+  von = Math.min(a, b); bis = Math.max(a, b); T.merken("lg-von", von); T.merken("lg-bis", bis); zeigeBereich(); eigenAn();
+}
+[vonIn, bisIn].forEach(i => { i.addEventListener("change", uebernehmen); i.addEventListener("keydown", e => { if (e.key === "Enter") uebernehmen(); }); });
+zeigeBereich();
+function eigenAn() { stufenWahl.setze("eigen"); stufe = "eigen"; neu(); }
+// Schrittweite, kleinstes Stück und Grenzen für den eigenen Bereich
+function eigenDaten() {
+  const schritt = { euro: 100, zehn: 10, cent: 1 }[artWahl.wert];
+  const lo = Math.ceil(von / schritt), hi = Math.floor(bis / schritt);
+  const pal = G.ALLE.filter(v => v >= schritt && (v <= Math.max(bis, schritt === 100 ? 200 : 50)));
+  return { schritt, lo, hi, pal };
+}
+function palette_() { return stufe === "eigen" ? eigenDaten().pal : PAL[stufe]; }
 let wenig = T.laden("lg-wenig", false);
 const wenigSch = T.schalter("Mit wenigsten Stücken", wenig, v => { wenig = v; T.merken("lg-wenig", v); neu(); });
 const zwischenSch = T.schalter("Zwischensumme zeigen", false, v => { zwischen = v; zeigeStand(); });
 stufe = stufenWahl.wert;
-G.menue(T, { titel: "Beträge legen", beschreibung: "Einen Betrag mit Münzen und Scheinen legen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, wenigSch], hilfen: [zwischenSch] });
+G.menue(T, { titel: "Beträge legen", beschreibung: "Einen Betrag mit Münzen und Scheinen legen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, ein, artWahl, wenigSch], hilfen: [zwischenSch] });
 
 // ---------- Ablauf ----------
 function neu() {
   T.stop(); rf = 0; schale = []; geloest = false; weiterKn.hidden = true; pruefKn.hidden = false; T.melde(rueck, "", "");
-  ziel = stufe === 1 ? T.zufall(3, 20) * 10 : stufe === 2 ? T.zufall(21, 200) * 5 : T.zufall(1001, 5000);
+  einHinweis.textContent = "";
+  if (stufe === "eigen") {
+    const d = eigenDaten();
+    if (d.lo > d.hi) {
+      einHinweis.textContent = "In diesem Bereich gibt es keinen vollen Euro-Betrag. Bitte den Bereich ändern.";
+      ziel = d.lo * d.schritt; // nächster passender Betrag, damit die Tafel nicht leer bleibt
+    } else {
+      let z, n = 0; do { z = T.zufall(d.lo, d.hi) * d.schritt; } while (z === ziel && d.hi > d.lo && ++n < 20);
+      ziel = z;
+    }
+  } else ziel = stufe === 1 ? T.zufall(3, 20) * 10 : stufe === 2 ? T.zufall(21, 200) * 5 : T.zufall(1001, 5000);
   zielEl.innerHTML = G.nettH(ziel);
   auftrag.textContent = wenig ? "Lege den Betrag mit möglichst wenigen Münzen und Scheinen." : "Lege den Betrag.";
   palette.innerHTML = "";
-  PAL[stufe].forEach(v => {
-    const b = T.el("button", "gs-knopf", G.stueck(v, v >= 500 ? .62 : 1)); b.type = "button"; b.setAttribute("aria-label", G.wert(v) + " legen");
+  const pal = palette_(), eng = pal.length > 11;
+  pal.forEach(v => {
+    const b = T.el("button", "gs-knopf", G.stueck(v, v >= 500 ? (eng ? .5 : .62) : (eng ? .8 : 1))); b.type = "button"; b.setAttribute("aria-label", G.wert(v) + " legen");
     b.addEventListener("click", () => { if (geloest || schale.length >= 24) return; schale.push(v); zeichne(); });
     palette.appendChild(b);
   });
   zeichne();
-  return `lg-${stufe}-${ziel}-${wenig ? 1 : 0}`;
+  return `lg-${stufe}-${stufe === "eigen" ? von + "-" + bis + "-" + artWahl.wert + "-" : ""}${ziel}-${wenig ? 1 : 0}`;
 }
 function zeichne() {
   schaleEl.innerHTML = ""; schaleEl.classList.remove("ok", "noch");
@@ -95,7 +136,7 @@ function zeichne() {
 function zeigeStand() { stand.innerHTML = zwischen && schale.length ? `Es liegen ${G.nettH(G.summe(schale))}.` : ""; }
 function pruefen() {
   if (geloest) return;
-  const s = G.summe(schale), best = G.wenigste(ziel, PAL[stufe]).length;
+  const s = G.summe(schale), best = G.wenigste(ziel, palette_()).length;
   if (!schale.length) return T.melde(rueck, "noch", "Lege zuerst Geld in die Schale.");
   if (s < ziel) { rf++; schaleEl.classList.add("noch"); return T.melde(rueck, "noch", `Noch nicht. Es fehlt noch etwas.`); }
   if (s > ziel) { rf++; schaleEl.classList.add("noch"); return T.melde(rueck, "noch", `Noch nicht. Das ist zu viel.`); }
@@ -105,11 +146,11 @@ function pruefen() {
 }
 function loesung() {
   if (geloest) return;
-  schale = G.wenigste(ziel, PAL[stufe]); geloest = true; zeichne(); pruefKn.hidden = true; weiterKn.hidden = false;
+  schale = G.wenigste(ziel, palette_()); geloest = true; zeichne(); pruefKn.hidden = true; weiterKn.hidden = false;
   T.melde(rueck, "grau", `So geht es mit den wenigsten Stücken: ${schale.length} Stück.`);
 }
 
-if (!T.runde({ id: "legen", neu: s => { stufe = s; return neu(); } })) neu();
+if (!T.runde({ id: "legen", neu: s => { if (stufe !== "eigen") stufe = s; return neu(); } })) neu();
 </script>
 </body>
 </html>
