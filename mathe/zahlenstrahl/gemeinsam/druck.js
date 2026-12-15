@@ -54,7 +54,9 @@
     const nrBox = document.createElement("div"); nrBox.className = "gruppe";
     nrBox.innerHTML = `<label class="glabel" for="blattnr">Blatt</label><input id="blattnr" type="number" min="1" max="99999" inputmode="numeric">`;
     const inp = nrBox.querySelector("input"); inp.value = nr;
-    inp.addEventListener("change", () => { const v = parseInt(inp.value, 10); if (v > 0) { nr = v; zeichne(); } else inp.value = nr; });
+    // Zahlenfelder: kurz warten, damit die Pfeile im Feld (Safari) nicht bei jedem Schritt alles neu zeichnen
+    let warteNr = null;
+    inp.addEventListener("change", () => { clearTimeout(warteNr); warteNr = setTimeout(() => { const v = parseInt(inp.value, 10); if (v > 0) { if (v !== nr) { nr = v; zeichne(); } } else inp.value = nr; }, 350); });
     const misch = document.createElement("button"); misch.type = "button"; misch.textContent = "Neu mischen";
     misch.addEventListener("click", () => { nr = neueNummer(); inp.value = nr; zeichne(); });
     nrBox.appendChild(misch); st.appendChild(nrBox);
@@ -63,7 +65,8 @@
       ks.innerHTML = `<label class="glabel" for="saetze">Klassensatz</label><input id="saetze" type="number" min="1" max="30" inputmode="numeric" value="${cfg.saetze}"><span class="klein">verschiedene Blätter (1–30)</span>`;
       const si = ks.querySelector("input");
       const setze = () => { const v = Math.max(1, Math.min(30, parseInt(si.value, 10) || 1)); si.value = v; aendern("saetze", v); };
-      si.addEventListener("change", setze);
+      let warteKs = null;
+      si.addEventListener("change", () => { clearTimeout(warteKs); warteKs = setTimeout(setze, 350); });
       const kb = document.createElement("button"); kb.type = "button"; kb.textContent = "Klassensatz erstellen"; kb.addEventListener("click", setze);
       ks.appendChild(kb); st.appendChild(ks);
     }

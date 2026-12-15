@@ -100,7 +100,7 @@ table.ht100{border-collapse:collapse;margin:4mm auto 0}
 </head>
 <body>
 <script src="../../zahlenstrahl/gemeinsam/strahl.js?v=2026112902"></script>
-<script src="../../zahlenstrahl/gemeinsam/druck.js?v=2026121603"></script>
+<script src="../../zahlenstrahl/gemeinsam/druck.js?v=2026121604"></script>
 <script>
 "use strict";
 const D = Druck;
@@ -687,7 +687,21 @@ function baueAuswahl(st, cfg) {
       const za = zeile("Anzahl");
       const inp = document.createElement("input"); inp.type = "number"; inp.min = 1; inp.max = s.einheit === "seiten" ? MAX_SEITEN : MAX_AUFGABEN; inp.value = s.n;
       inp.setAttribute("aria-label", "Anzahl für " + t.titel);
-      inp.addEventListener("change", () => { const v = parseInt(inp.value, 10); s.n = v > 0 ? Math.min(v, +inp.max) : s.n; neu(); });
+      // Wichtig für Safari: Das Feld beim Ändern NICHT neu aufbauen (die Pfeile im Feld melden jede Änderung sofort).
+      // Nur die Blätter werden – kurz verzögert – neu gezeichnet; das Feld selbst bleibt bestehen.
+      let warte = null;
+      const uebernehmen = () => {
+        clearTimeout(warte);
+        warte = setTimeout(() => {
+          const v = parseInt(inp.value, 10);
+          if (!(v > 0)) return;
+          const neuN = Math.min(v, +inp.max);
+          if (neuN === s.n) return;
+          s.n = neuN; speichern(cfg); if (steuerung) steuerung.zeichne();
+        }, 400);
+      };
+      inp.addEventListener("input", uebernehmen); inp.addEventListener("change", uebernehmen);
+      inp.addEventListener("blur", () => { if (!(parseInt(inp.value, 10) > 0)) inp.value = s.n; });
       za.append(inp, knopf("Aufgaben", s.einheit === "aufgaben", () => { if (s.einheit !== "aufgaben") { s.einheit = "aufgaben"; s.n = 6; } neu(); }),
         knopf("Seiten", s.einheit === "seiten", () => { if (s.einheit !== "seiten") { s.einheit = "seiten"; s.n = 1; } neu(); }));
       box.appendChild(k);
