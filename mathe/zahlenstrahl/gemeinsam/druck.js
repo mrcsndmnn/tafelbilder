@@ -69,7 +69,7 @@
     }
     if (def.mitLoesung !== false) st.appendChild(schalter("Lösungsblatt zeigen", cfg.loesung, v => aendern("loesung", v)));
     const db = document.createElement("div"); db.className = "druckbox";
-    const dk = document.createElement("button"); dk.type = "button"; dk.className = "haupt"; dk.textContent = "Drucken"; dk.addEventListener("click", () => window.print());
+    const dk = document.createElement("button"); dk.type = "button"; dk.className = "haupt"; dk.textContent = "Drucken"; dk.addEventListener("click", () => drucken());
     db.appendChild(dk); db.insertAdjacentHTML("beforeend", '<span class="klein">Oder Strg + P drücken</span>'); st.appendChild(db);
     if (def.extraSteuer) def.extraSteuer(st, cfg);
     document.body.appendChild(st);
@@ -80,13 +80,28 @@
     let lauf = 0;   // Klassensatz: Blätter nach und nach aufbauen, damit der Browser bedienbar bleibt
     const fortschritt = document.createElement("p"); fortschritt.className = "klein nicht-drucken"; fortschritt.hidden = true;
     fortschritt.style.cssText = "flex-basis:100%;margin:0;font-weight:700"; st.appendChild(fortschritt);
-    function zeichne() {
-      vorschau.innerHTML = "";
+    // Klassensatz: Die Vorschau zeigt nur das erste Blatt (spart Speicher, z. B. auf dem iPad).
+    // Alle Blätter entstehen erst beim Drucken: erst alle Aufgabenblätter, dann alle Lösungen.
+    let vollstaendig = false;
+    function drucken() {
+      const saetze = def.klassensatz ? cfg.saetze : 1;
+      if (saetze <= 1 || vollstaendig) { window.print(); return; }
+      zeichne(true, () => {
+        fortschritt.hidden = false; fortschritt.textContent = `Alle ${saetze} Blätter sind fertig. `;
+        const jetzt = document.createElement("button"); jetzt.type = "button"; jetzt.className = "haupt"; jetzt.textContent = "Jetzt drucken";
+        jetzt.addEventListener("click", () => window.print()); fortschritt.appendChild(jetzt);
+        try { window.print(); } catch (e) {}
+      });
+    }
+    window.addEventListener("beforeprint", () => { if (def.klassensatz && cfg.saetze > 1 && !vollstaendig) zeichne(true, null, true); });
+    window.addEventListener("afterprint", () => { if (vollstaendig) setTimeout(() => zeichne(), 300); });
+    function zeichne(alle, wennFertig, sofort) {
+      vorschau.innerHTML = ""; vollstaendig = false;
       const meinLauf = ++lauf, auftraege = [];
       const sorten = [false].concat(def.mitLoesung !== false && cfg.loesung ? [true] : []);
-      const saetze = def.klassensatz ? cfg.saetze : 1;
-      // Klassensatz: erst alle Aufgabenblätter, dann alle Lösungen
-      sorten.forEach(loes => { for (let k = 0; k < saetze; k++) auftraege.push([loes, k]); });
+      const saetze = def.klassensatz ? cfg.saetze : 1, bis = alle ? saetze : 1;
+      sorten.forEach(loes => { for (let k = 0; k < bis; k++) auftraege.push([loes, k]); });
+      if (saetze > 1 && !alle) vorschau.insertAdjacentHTML("beforeend", `<p class="nicht-drucken ks-hinweis">Vorschau: Blatt Nr. ${nr} mit Lösung. Beim Drucken entstehen alle ${saetze} Blätter (Nr. ${nr} bis ${nr + saetze - 1}).</p>`);
       const eins = ([loes, k]) => {
         const bnr = nr + k;
         const rnd = Strahl.zufallMit(bnr * 7919 + 17);      // gleiche Nummer → gleiche Zahlen (Aufgabe und Lösung)
@@ -106,14 +121,14 @@
           if (def.nachher) def.nachher(b, cfg, loes);
         });
       };
-      const fertig = () => { fortschritt.hidden = true; if (def.nachZeichnen) def.nachZeichnen(cfg); };
-      if (auftraege.length <= 2) { auftraege.forEach(eins); fertig(); return; }
+      const fertig = () => { fortschritt.hidden = true; vollstaendig = !!alle; if (def.nachZeichnen) def.nachZeichnen(cfg); if (wennFertig) wennFertig(); };
+      if (auftraege.length <= 2 || sofort) { auftraege.forEach(eins); fertig(); return; }
       let i = 0;
       const schritt = () => {
         if (meinLauf !== lauf) return;                 // inzwischen neu gestartet
         const ende = Date.now() + 120;
         while (i < auftraege.length && Date.now() < ende) eins(auftraege[i++]);
-        if (i < auftraege.length) { fortschritt.hidden = false; fortschritt.textContent = `Klassensatz wird erstellt … ${i} von ${auftraege.length} Blättern. Bitte erst danach drucken.`; setTimeout(schritt, 0); }
+        if (i < auftraege.length) { fortschritt.hidden = false; fortschritt.textContent = `Klassensatz wird zum Drucken erstellt … ${i} von ${auftraege.length} Blättern.`; setTimeout(schritt, 0); }
         else fertig();
       };
       schritt();

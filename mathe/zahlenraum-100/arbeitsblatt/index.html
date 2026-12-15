@@ -6,7 +6,7 @@
 <!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
 <meta name="robots" content="noindex, nofollow">
 <title>Arbeitsblätter Zahlenraum bis 100 – Druckvorlage</title>
-<link rel="stylesheet" href="../../zahlenstrahl/gemeinsam/druck.css?v=2026121601">
+<link rel="stylesheet" href="../../zahlenstrahl/gemeinsam/druck.css?v=2026121603">
 <style>
 /* ---------- Steuerung: Themen-Auswahl ---------- */
 .steuer{position:static}
@@ -100,7 +100,7 @@ table.ht100{border-collapse:collapse;margin:4mm auto 0}
 </head>
 <body>
 <script src="../../zahlenstrahl/gemeinsam/strahl.js?v=2026112902"></script>
-<script src="../../zahlenstrahl/gemeinsam/druck.js?v=2026121602"></script>
+<script src="../../zahlenstrahl/gemeinsam/druck.js?v=2026121603"></script>
 <script>
 "use strict";
 const D = Druck;
@@ -575,9 +575,10 @@ function verteile(abschnitte, frei, l, nurZaehlen) {
 let aufgabeNr = 0;
 function vorrat(typ, cfg, rnd, o, anzahl) {
   const liste = [], keys = new Set();
-  for (let v = 0; liste.length < anzahl && v < anzahl * 30; v++) {
+  // Doppelte möglichst vermeiden, aber nicht endlos suchen (manche Typen haben nur wenige verschiedene Aufgaben)
+  for (let v = 0; liste.length < anzahl && v < anzahl * 4 + 60; v++) {
     const a = typ.neu(cfg, rnd, o); if (!a) break;
-    if (keys.has(String(a.key)) && v < anzahl * 25) continue;
+    if (keys.has(String(a.key)) && v < anzahl * 3 + 40) continue;
     keys.add(String(a.key));
     const roh = a.html, fertig = {};
     a.html = l => (l in fertig ? fertig[l] : (fertig[l] = roh(l)));

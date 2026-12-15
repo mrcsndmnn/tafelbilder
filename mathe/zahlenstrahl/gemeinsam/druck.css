@@ -46,6 +46,7 @@ body{margin:0;background:var(--room);color:var(--ink);font-family:var(--font)}
 .b-titel{display:flex;align-items:baseline;gap:4mm;margin:0 0 2mm}
 .b-titel h2{font-size:19pt;margin:0;flex:1;line-height:1.2}
 .b-titel .sterne{font-size:16pt;letter-spacing:1mm;white-space:nowrap}
+.ks-hinweis{max-width:210mm;margin:0;padding:8px 14px;background:#fff;border:2px solid var(--ok);border-radius:10px;font-weight:700;font-size:16px}
 .b-titel .blattnr{font-size:12pt;font-weight:700;border:.35mm solid var(--ink);border-radius:2mm;padding:.3mm 2mm;white-space:nowrap}
 .b-titel .loesung{font-size:13pt;font-weight:700;border:.5mm solid var(--ink);border-radius:2mm;padding:.5mm 2.5mm}
 .b-auftrag{margin:0 0 3mm;font-size:15pt}
