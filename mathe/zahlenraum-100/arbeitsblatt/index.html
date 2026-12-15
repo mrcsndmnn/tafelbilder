@@ -483,8 +483,11 @@ function thStd(t) {
 function thCfg(cfg) {
   if (!cfg.th || typeof cfg.th !== "object") cfg.th = {};
   THEMEN.forEach(t => {
-    const s = cfg.th[t.id] = Object.assign(thStd(t), cfg.th[t.id] || {});
-    s.typen = Object.assign(thStd(t).typen, s.typen); s.opt = Object.assign(thStd(t).opt, s.opt);
+    // Vorhandene Objekte behalten (die Auswahl-Knöpfe verändern genau diese), nur Fehlendes ergänzen
+    const std = thStd(t), s = cfg.th[t.id] && typeof cfg.th[t.id] === "object" ? cfg.th[t.id] : (cfg.th[t.id] = {});
+    ["an", "n", "einheit"].forEach(k => { if (s[k] === undefined) s[k] = std[k]; });
+    s.typen = Object.assign(std.typen, s.typen || {}); s.opt = Object.assign(std.opt, s.opt || {});
+    if (!["aufgaben", "seiten"].includes(s.einheit)) s.einheit = "aufgaben";
     s.n = Math.max(1, Math.min(s.einheit === "seiten" ? 10 : 40, parseInt(s.n, 10) || 6));
   });
   return cfg.th;
