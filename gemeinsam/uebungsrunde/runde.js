@@ -1,7 +1,7 @@
 /* =====================================================================
    Übungsrunde – Einrichtung, Rundenrahmen, Abschluss
    Aufruf: gemeinsam/uebungsrunde/?thema=mathe/zahlenraum-1000
-   Speicherung: Runde und Namen nur in sessionStorage (dieser Tab), Vorlagen ohne Namen in localStorage.
+   Speicherung: Runde und Namen nur in sessionStorage (dieser Tab), Einstellungen und Vorlagen ohne Namen in localStorage.
    ===================================================================== */
 import * as A from "./auswahl.js?v=2026112701";
 
@@ -41,7 +41,8 @@ let cfg = null;
 const namenListe = () => A.namenAusText(namenFeld ? namenFeld.value : "");
 let namenFeld = null;
 
-function speichereEinst() { const c = Object.assign({}, cfg); sitzung.setz(EINST_KEY, c); }
+// Einstellungen (ohne Namen) dauerhaft merken – sonst wäre z. B. die Klassenrunde in jedem neuen Tab wieder an
+function speichereEinst() { const c = Object.assign({}, cfg); delete c.namenText; dauer.setz(EINST_KEY, c); }
 
 // ---------- Start ----------
 async function los() {
@@ -54,7 +55,7 @@ async function los() {
   document.title = "Übungsrunde – " + thema.titel;
   $("themaTitel").textContent = thema.titel; $("rThema").textContent = thema.titel;
   $("zurThema").href = `${WURZEL}${themaPfad}/`;
-  cfg = Object.assign({}, STD, sitzung.hol(EINST_KEY, {}));
+  cfg = Object.assign({}, STD, dauer.hol(EINST_KEY, sitzung.hol(EINST_KEY, {})));
   const mitRunde = thema.tafelbilder.filter(t => t.runde).map(t => t.id);
   if (!Array.isArray(cfg.auswahl)) cfg.auswahl = mitRunde;
   cfg.auswahl = cfg.auswahl.filter(id => mitRunde.includes(id));
