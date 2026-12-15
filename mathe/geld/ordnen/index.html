@@ -31,6 +31,7 @@ window.HINWEISE = {
   { h: "Im Lehrkraftmenü", punkte: [
     "**Stufe** 1: 4 Münzen. 2: 5 Münzen und Scheine bis 50 €. 3: 6 Geldstücke aus allem, mit Fallen wie 10 ct und 5 ct.",
     "**Reihenfolge**: vom kleinsten oder vom größten Wert aus.",
+    "**Zahlenraum** (gilt für alle Geld-Tafelbilder): bis 20 (SEP 2), bis 100 (SEP 3), bis 1000 (Klasse 3) oder ohne Grenze (Klasse 4). Euro-Zahl und Cent-Zahl bleiben im Zahlenraum. Bis 20 gibt es keine Kommazahlen, nur volle Euro oder reine Cent.",
     "**Werte zeigen** schreibt den Wert unter jedes Geldstück (Hilfe, beim Öffnen aus)." ] } ]
 };
 </script>
@@ -56,15 +57,17 @@ const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 vier Münzen" }, { wer
 const richtung = T.gruppe("Reihenfolge", [{ wert: "auf", text: "vom kleinsten Wert" }, { wert: "ab", text: "vom größten Wert" }], "auf", () => neu(), "or-richtung");
 const werteSch = T.schalter("Werte zeigen", false, v => { werteAn = v; zeichne(); });
 stufe = stufenWahl.wert;
-G.menue(T, { titel: "Nach Wert ordnen", beschreibung: "Münzen und Scheine der Reihe nach legen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, richtung], hilfen: [werteSch] });
+const zrWahl = G.zrWahl(T, () => neu());
+G.menue(T, { titel: "Nach Wert ordnen", beschreibung: "Münzen und Scheine der Reihe nach legen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, richtung, zrWahl], hilfen: [werteSch] });
 
 // ---------- Ablauf ----------
 const sortiert = l => [...l].sort((a, b) => richtung.wert === "auf" ? a - b : b - a);
 function neu() {
   T.stop(); rf = 0; gelegt = []; weiterKn.hidden = true; T.melde(rueck, "", "");
-  if (stufe === 1) stuecke = T.mischen(G.MUENZEN).slice(0, 4);
-  else if (stufe === 2) stuecke = T.mischen(G.ALLE.filter(v => v >= 5 && v <= 5000)).slice(0, 5);
-  else { const falle = T.wahl([[5, 10], [50, 100], [10, 20], [200, 500]]); stuecke = [...falle, ...T.mischen(G.ALLE.filter(v => !falle.includes(v))).slice(0, 4)]; }
+  const ok = v => G.stueckOk(v);   // nur Münzen und Scheine im Zahlenraum
+  if (stufe === 1) stuecke = T.mischen(G.MUENZEN.filter(ok)).slice(0, 4);
+  else if (stufe === 2) stuecke = T.mischen(G.ALLE.filter(v => v >= 5 && v <= 5000 && ok(v))).slice(0, 5);
+  else { const falle = T.wahl([[5, 10], [50, 100], [10, 20], [200, 500]].filter(f => f.every(ok))); stuecke = [...falle, ...T.mischen(G.ALLE.filter(v => !falle.includes(v) && ok(v))).slice(0, 4)]; }
   stuecke = T.mischen(stuecke);
   const auf = richtung.wert === "auf";
   auftrag.textContent = auf ? "Lege der Reihe nach: vom kleinsten Wert zum größten." : "Lege der Reihe nach: vom größten Wert zum kleinsten.";

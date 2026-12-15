@@ -40,6 +40,7 @@ window.HINWEISE = {
   { h: "Im Lehrkraftmenü", punkte: [
     "**Stufe** 1: zwei Preise in 10-ct-Schritten. 2: drei Preise, beliebige Cent. 3: vier Preise.",
     "**Prüfen**: die Summe oder das Rückgeld (dann steht auch „bezahlt“ auf dem Bon).",
+    "**Zahlenraum** (gilt für alle Geld-Tafelbilder): bis 20 (SEP 2), bis 100 (SEP 3), bis 1000 (Klasse 3) oder ohne Grenze (Klasse 4). Euro-Zahl und Cent-Zahl bleiben im Zahlenraum. Bis 20 gibt es keine Kommazahlen, nur volle Euro oder reine Cent.",
     "**Lösung zeigen** zeigt die richtige Rechnung." ] } ]
 };
 </script>
@@ -68,7 +69,8 @@ T.kinderknoepfe(hilfeKn, weiterKn);
 const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 zwei Preise" }, { wert: 2, text: "2 drei Preise" }, { wert: 3, text: "3 vier Preise" }], 1, v => { stufe = v; neu(); }, "kb-stufe");
 const artWahl = T.gruppe("Prüfen", [{ wert: "summe", text: "Summe" }, { wert: "rueck", text: "Rückgeld" }], "summe", () => neu(), "kb-art");
 stufe = stufenWahl.wert;
-G.menue(T, { titel: "Kassenbon prüfen", beschreibung: "Hat sich die Kasse verrechnet?", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, artWahl] });
+const zrWahl = G.zrWahl(T, () => neu());
+G.menue(T, { titel: "Kassenbon prüfen", beschreibung: "Hat sich die Kasse verrechnet?", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, artWahl, zrWahl] });
 
 // ---------- Aufgaben ----------
 const z = T.zufall;
@@ -76,23 +78,28 @@ const rueckMode = () => artWahl.wert === "rueck";
 function neu() {
   T.stop(); rf = 0; schritt = 1; hilfe.hidden = true; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
   const n = stufe + 1;
-  const namen = T.mischen(WAREN).slice(0, n);
-  posten = namen.map(nm => [nm, stufe === 1 ? z(5, 40) * 10 : z(50, 650)]);
-  summe = G.summe(posten.map(p => p[1]));
-  bezahlt = [500, 1000, 2000, 5000].find(x => x > summe) || 10000;
+  // Preise im Zahlenraum (bis 20: nur volle Euro), Summe und Bezahlt ebenso
+  for (let k = 0; k < 500; k++) {
+    posten = T.mischen(WAREN).slice(0, n).map(nm => [nm, G.ganz() ? z(1, 6) * 100 : stufe === 1 ? z(5, 40) * 10 : z(50, 650)]);
+    summe = G.summe(posten.map(p => p[1]));
+    bezahlt = [500, 1000, 2000, 5000].find(x => x > summe) || 10000;
+    if (G.passt(summe) && G.passt(bezahlt)) break;
+  }
   richtig = rueckMode() ? bezahlt - summe : summe;
   // in gut der Hälfte der Fälle steht ein Fehler auf dem Bon
-  const fehler = [richtig - 100, richtig + 100, richtig + 10, richtig - 10, richtig - (rueckMode() ? 0 : 100)].filter(x => x > 0 && x !== richtig);
-  gezeigt = T.zufall(0, 9) < 6 ? T.wahl(fehler) : richtig;
+  const fehler = [richtig - 100, richtig + 100, richtig + 10, richtig - 10, richtig - (rueckMode() ? 0 : 100)].filter(x => G.passt(x) && x !== richtig && (!G.ganz() || x % 100 === 0));
+  gezeigt = T.zufall(0, 9) < 6 && fehler.length ? T.wahl(fehler) : richtig;
   auftrag.textContent = rueckMode() ? "Stimmt das Rückgeld auf dem Kassenbon?" : "Stimmt die Summe auf dem Kassenbon?";
   const zeile = (a, b, cls = "") => `<div class="z ${cls}"><span>${a}</span><span>${b}</span></div>`;
-  bon.innerHTML = posten.map(([nm, p]) => zeile(nm, G.kz(p))).join("") + `<div class="strich"></div>` +
+  const K = G.zeig;
+  bon.innerHTML = posten.map(([nm, p]) => zeile(nm, K(p))).join("") + `<div class="strich"></div>` +
     (rueckMode()
-      ? zeile("Summe", G.kz(summe), "fett") + zeile("bezahlt", G.kz(bezahlt)) + zeile("Rückgeld", G.kz(gezeigt), "fett frag")
-      : zeile("Summe", G.kz(gezeigt), "fett frag"));
+      ? zeile("Summe", K(summe), "fett") + zeile("bezahlt", K(bezahlt)) + zeile("Rückgeld", K(gezeigt), "fett frag")
+      : zeile("Summe", K(gezeigt), "fett frag"));
+  const ctSumme = G.summe(posten.map(p => p[1] % 100));
   hilfe.innerHTML = rueckMode()
-    ? `Ergänze von ${G.kz(summe)} bis ${G.kz(bezahlt)}:<br>${G.kz(summe)} + ___ = ${G.kz(bezahlt)}`
-    : `Cent: ${posten.map(p => p[1] % 100 + " ct").join(" + ")} = ${G.summe(posten.map(p => p[1] % 100))} ct<br>` +
+    ? `Ergänze von ${K(summe)} bis ${K(bezahlt)}:<br>${K(summe)} + ___ = ${K(bezahlt)}`
+    : (G.ganz() ? "" : `Cent: ${posten.map(p => p[1] % 100 + " ct").join(" + ")} = ${ctSumme < 100 ? ctSumme + " ct" : `${Math.floor(ctSumme / 100)} € ${ctSumme % 100} ct`}<br>`) +
       `Euro: ${posten.map(p => Math.floor(p[1] / 100) + " €").join(" + ")} = ${G.summe(posten.map(p => Math.floor(p[1] / 100)))} €`;
   frageEl.textContent = rueckMode() ? "Stimmt das Rückgeld?" : "Stimmt die Summe?";
   karten = G.antworten(wahl, [{ html: "Stimmt.", ok: gezeigt === richtig }, { html: "Stimmt nicht.", ok: gezeigt !== richtig }], {
@@ -103,8 +110,8 @@ function neu() {
 function schritt2() {
   schritt = 2; T.melde(rueck, "", "");
   frageEl.textContent = rueckMode() ? "Wie viel Rückgeld ist richtig?" : "Wie viel ist die richtige Summe?";
-  const falsch = T.mischen([gezeigt, richtig + 100, richtig - 100, richtig + 10, richtig - 10].filter((x, i, l) => x > 0 && x !== richtig && l.indexOf(x) === i));
-  const opts = T.mischen([{ html: G.kzH(richtig), ok: true }, ...falsch.slice(0, 2).map(x => ({ html: G.kzH(x), ok: false }))]);
+  const falsch = T.mischen([gezeigt, richtig + 100, richtig - 100, richtig + 10, richtig - 10, richtig + 200].filter((x, i, l) => G.passt(x) && x !== richtig && l.indexOf(x) === i && (!G.ganz() || x % 100 === 0)));
+  const opts = T.mischen([{ html: G.zeigH(richtig), ok: true }, ...falsch.slice(0, 2).map(x => ({ html: G.zeigH(x), ok: false }))]);
   karten = G.antworten(wahl, opts, { onOk: () => geschafft(), onNein: () => { rf++; T.melde(rueck, "noch", "Noch nicht. Zähle erst die Cent, dann die Euro."); } });
 }
 function geschafft(lsg) {
@@ -112,7 +119,7 @@ function geschafft(lsg) {
   if (!lsg) T.melde(rueck, "ok", `${T.lob()} ${satz()}`);
   hilfeKn.hidden = true; weiterKn.hidden = false; if (!lsg) T.fertig(rf === 0);
 }
-const satz = () => rueckMode() ? `Richtig ist: ${G.kz(bezahlt)} − ${G.kz(summe)} = ${G.kz(richtig)}` : `Richtig ist: ${posten.map(p => G.kz(p[1])).join(" + ")} = ${G.kz(richtig)}`;
+const satz = () => rueckMode() ? `Richtig ist: ${G.zeig(bezahlt)} − ${G.zeig(summe)} = ${G.zeig(richtig)}` : `Richtig ist: ${posten.map(p => G.zeig(p[1])).join(" + ")} = ${G.zeig(richtig)}`;
 function loesung() {
   if (!karten) return;
   if (schritt === 1 && gezeigt !== richtig) schritt2();

@@ -87,6 +87,38 @@
     const T = window.Tafel; return (T ? T.mischen(out.slice(0, n + 2)) : out).slice(0, n);
   };
 
+  // ---------------- Zahlenraum ----------------
+  // Alle Zahlen (Euro-Zahl und Cent-Zahl) bleiben im Zahlenraum: SEP 2 bis 20, SEP 3 bis 100, Klasse 3 bis 1000, Klasse 4 ohne Grenze (0).
+  // Bis 20 gibt es keine Kommazahlen: nur volle Euro (höchstens 20 €) oder reine Cent-Beträge (höchstens 20 ct).
+  G.zr = 1000;
+  G.ZAHLENRAUM = { 20: "SEP 2", 100: "SEP 3", 1000: "Klasse 3", 0: "Klasse 4" };
+  G.ganz = (zr = G.zr) => zr === 20;
+  // passt der Betrag c (in Cent) in dieser Schreibweise in den Zahlenraum? form: "ct" (nur Cent) oder sonst Euro-Schreibweise
+  G.passt = (c, form = "kz", zr = G.zr) => {
+    if (!(c > 0)) return false;
+    if (!zr) return true;
+    if (form === "ct") return c <= zr;
+    if (zr === 20) return c <= 20 || (c % 100 === 0 && c <= 2000);
+    return Math.floor(c / 100) <= zr;
+  };
+  // Münzen und Scheine, deren Wert im Zahlenraum liegt
+  G.stueckOk = (v, zr = G.zr) => !zr || (zr === 20 ? v <= 20 || (v >= 100 && v <= 2000) : v <= zr * 100);
+  // Betrag zeigen: bis 20 ohne Komma (5 € · 15 ct), sonst als Kommazahl
+  G.zeig = c => G.ganz() ? G.nett(c) : G.kz(c);
+  G.zeigH = c => G.ganz() ? G.nettH(c) : G.kzH(c);
+  // f() so lange aufrufen, bis ok(wert) stimmt; sonst ersatz()
+  G.versuch = (f, ok, ersatz, n = 300) => { for (let i = 0; i < n; i++) { const v = f(); if (ok(v)) return v; } return ersatz(); };
+  // Auswahl „Zahlenraum“ im Lehrkraftmenü (gilt für alle Geld-Tafelbilder gemeinsam). min: kleinster sinnvoller Zahlenraum
+  G.zrWahl = (T, onChange, { min = 20 } = {}) => {
+    const alt = T.laden("ct-max999", null);                       // früherer Schalter „nur bis 999 ct“
+    const std = alt === false ? 0 : 1000;
+    const opts = [[20, "bis 20 (SEP 2)"], [100, "bis 100 (SEP 3)"], [1000, "bis 1000 (Klasse 3)"], [0, "ohne Grenze (Klasse 4)"]]
+      .filter(([w]) => !w || w >= min).map(([wert, text]) => ({ wert, text }));
+    const g = T.gruppe("Zahlenraum", opts, std, v => { G.zr = v; onChange(v); }, "zahlenraum");
+    G.zr = g.wert;
+    return g;
+  };
+
   // Speicher-Vorsatz für tafel.js (eigene Einstellungen für dieses Thema)
   window.TAFEL_PREFIX = window.TAFEL_PREFIX || "geld-";
   window.Geld = G;

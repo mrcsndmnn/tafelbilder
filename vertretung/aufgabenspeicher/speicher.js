@@ -246,9 +246,17 @@
   const sepT = c => c % 100 ? `${Math.floor(c / 100)} € ${c % 100} ct` : `${c / 100} €`;
   const ctT = c => `${c} ct`;
   const FORM = { kz: kzT, sep: sepT, ct: ctT };
-  // Reine Cent-Beträge: bis Klasse 3 höchstens 999 ct (Zahlenraum bis 1000), erst ab Klasse 4 darüber
-  const ctMax = cfg => cfg && cfg.klasse === "Klasse 4" ? Infinity : 999;
-  const unter = (f, max) => () => { const v = f(); return v <= max ? v : 0; };
+  // Zahlenraum nach Klassenstufe: SEP 1/2 bis 20, SEP 3 bis 100, Klasse 3 bis 1000, Klasse 4 ohne Grenze (0).
+  // Euro-Zahl und Cent-Zahl bleiben im Zahlenraum; bis 20 keine Kommazahlen (Regeln: Geld.passt in geld.js).
+  const zrVon = cfg => { const z = { "SEP 1": 20, "SEP 2": 20, "SEP 3": 100, "Klasse 3": 1000, "Klasse 4": 0 }[cfg && cfg.klasse]; return z === undefined ? 1000 : z; };
+  const ctMax = cfg => zrVon(cfg) || Infinity;
+  const passtZ = (c, form, zr) => GG().passt(c, form, zr);
+  // Betrag, der auch als „nur Cent“ in den Zahlenraum passt
+  const betragCt = (n, rnd, zr) => {
+    if (zr && zr <= 100) return n === 2 ? z(1, 10, rnd) * 10 : T_wahl([z(1, 9, rnd), z(11, 99, rnd), z(1, 9, rnd) * 10, 100], rnd);
+    for (let i = 0; i < 300; i++) { const v = betragS(n, rnd); if (!zr || v <= zr) return v; }
+    return z(1, 9, rnd) * 100 + z(1, 9, rnd) * 10;
+  };
   // Münze oder Schein in Druckgröße (Münzen und Scheine im gleichen Maßstab zueinander verkleinert)
   const gstk = v => {
     const s = GG().stueck(v), w = +s.match(/width="(\d+)"/)[1], h = +s.match(/height="(\d+)"/)[1], f = v >= 500 ? .16 / 1.5 : .5 / 4.4;
@@ -263,14 +271,18 @@
   T.BAUSTEINE.push({
     id: "geld-zaehlen", thema: "geld", titel: "Wie viel Geld ist das?", klassen: ["SEP 2", ...GELD], niveaus: [1, 2, 3], minuten: { 1: 5, 2: 6, 3: 7 }, symbole: ["lupe", "stift"],
     auftrag: n => n === 3 ? "Wie viel Geld ist das? Schrei-be Eu-ro und Cent auf." : "Wie viel Geld ist das? Schrei-be den Be-trag auf.",
-    baue(n, rnd) {
+    baue(n, rnd, D, cfg) {
+      const zr = zrVon(cfg);
       const art = { 1: [[100, 200, 500, 1000], 3, 5, s => s <= 2000], 2: [[100, 200, 500, 1000, 2000, 5000, 10000, 20000], 4, 6, s => s <= 100000],
         3: [[1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000], 4, 7, s => s <= 10000 && s % 100 > 0 && s >= 100] }[n];
-      const l = []; for (let i = 0; i < 4; i++) l.push(zieh(art[0], art[1], art[2], s => art[3](s) && !l.some(x => x.reduce((a, b) => a + b, 0) === s), rnd).sort(() => rnd() - .5));
-      const zeile = n === 3 ? `${kasten(14)} € ${kasten(14)} ct` : `${kasten(22)} €`;
+      // bis 20: nur Euro oder nur Cent; sonst nur Münzen und Scheine im Zahlenraum
+      const ganz = zr === 20, pal = () => ganz ? T_wahl([[1, 2, 5, 10, 20], [100, 200, 500, 1000, 2000]], rnd) : art[0].filter(v => GG().stueckOk(v, zr));
+      const bed = s => (ganz ? s <= 2000 : art[3](s)) && passtZ(s, "kz", zr);
+      const l = []; for (let i = 0; i < 4; i++) l.push(zieh(pal(), art[1], art[2], s => bed(s) && !l.some(x => x.reduce((a, b) => a + b, 0) === s), rnd).sort(() => rnd() - .5));
+      const zeile = ganz ? `${kasten(22)}` : n === 3 ? `${kasten(14)} € ${kasten(14)} ct` : `${kasten(22)} €`;
       return {
         html: `<div class="ag-2spalten">${l.map(x => `<div class="ag-feld">${boerse(x)}<div class="ag-antwort">${zeile}</div></div>`).join("")}</div>`,
-        loesung: l.map((x, i) => `${i + 1}. ${n === 3 ? sepT(x.reduce((a, b) => a + b, 0)) : nett(x.reduce((a, b) => a + b, 0))}`).join(" · "),
+        loesung: l.map((x, i) => `${i + 1}. ${n === 3 && !ganz ? sepT(x.reduce((a, b) => a + b, 0)) : nett(x.reduce((a, b) => a + b, 0))}`).join(" · "),
       };
     },
   });
@@ -279,8 +291,9 @@
   T.BAUSTEINE.push({
     id: "geld-wenigste", thema: "geld", titel: "Möglichst wenige Scheine und Münzen", klassen: GELD, niveaus: [2, 3], minuten: { 2: 6, 3: 7 }, symbole: ["lupe", "stift"],
     auftrag: () => "Le-ge mit mög-lichst we-ni-gen Schei-nen und Mün-zen. Schrei-be auf.",
-    baue(n, rnd) {
-      const c = verschieden(4, () => n === 2 ? z(12, 999, rnd) * 100 : z(11, 99, rnd) * 100 + z(1, 99, rnd));
+    baue(n, rnd, D, cfg) {
+      const zr = zrVon(cfg), eMax = Math.min(999, zr || 999);
+      const c = verschieden(4, () => n === 2 ? z(12, eMax, rnd) * 100 : z(11, Math.min(99, eMax), rnd) * 100 + z(1, 99, rnd));
       return {
         html: `<div class="ag-zeilen">${c.map(x => `<div><b>${nett(x)}</b> = ${kasten(130)}</div>`).join("")}</div>`,
         loesung: c.map(x => `${nett(x)} = ${wenigste(x).map(v => GG().wert(v)).join(" + ")}`).join("<br>"),
@@ -294,8 +307,8 @@
   T.BAUSTEINE.push({
     id: "geld-scheine", thema: "geld", titel: "Mit 3, 4 und 5 Scheinen", klassen: GELD, niveaus: [2, 3], minuten: { 2: 6, 3: 6 }, symbole: ["lupe", "stift"],
     auftrag: () => "Le-ge den Be-trag mit drei, vier und fünf Schei-nen.",
-    baue(n, rnd) {
-      const max = n === 2 ? 20000 : 100000;
+    baue(n, rnd, D, cfg) {
+      const zr = zrVon(cfg), max = Math.min(n === 2 ? 20000 : 100000, zr ? zr * 100 : Infinity);
       const c = verschieden(2, () => { const v = z(n === 2 ? 3 : 10, max / 500, rnd) * 500; return [3, 4, 5].every(k => zerlege(v, k)) ? v : 0; });
       return {
         html: `<div class="ag-2spalten">${c.map(x => `<div class="ag-zeilen">${[3, 4, 5].map(k => `<div><b>${nett(x)}</b> = ${Array(k).fill(kasten(12)).join(" + ")}</div>`).join("")}</div>`).join("")}</div>`,
@@ -312,7 +325,7 @@
     id: "geld-schreibweisen", thema: "geld", titel: "Drei Schreibweisen", klassen: GELD, niveaus: [2, 3], minuten: { 2: 6, 3: 6 }, symbole: ["stift"],
     auftrag: () => "Schrei-be je-den Be-trag auf drei Ar-ten.",
     baue(n, rnd, D, cfg) {
-      const c = verschieden(5, unter(() => betragS(n, rnd), ctMax(cfg))), sp = ["sep", "kz", "ct"];
+      const c = verschieden(5, () => betragCt(n, rnd, zrVon(cfg))), sp = ["sep", "kz", "ct"];
       return {
         html: `<table class="ab-tab ag-tab"><tr><th>Euro und Cent</th><th>Kommazahl</th><th>nur Cent</th></tr>${c.map((x, i) => `<tr>${sp.map((f, j) => `<td>${j === i % 3 ? FORM[f](x) : ""}</td>`).join("")}</tr>`).join("")}</table>`,
         loesung: c.map(x => `${sepT(x)} = ${kzT(x)} = ${ctT(x)}`).join("<br>"),
@@ -325,7 +338,7 @@
     id: "geld-stellenwert", thema: "geld", titel: "Stellenwerttafel Euro und Cent", klassen: GELD, niveaus: [2, 3], minuten: { 2: 6, 3: 7 }, symbole: ["stift"],
     auftrag: n => n === 2 ? "Tra-ge in die Ta-fel ein. Schrei-be mit Kom-ma." : "Tra-ge in die Ta-fel ein. Schrei-be in Eu-ro o-der in Cent.",
     baue(n, rnd, D, cfg) {
-      const c = verschieden(5, unter(() => betragS(3, rnd), ctMax(cfg))).map((x, i) => ({ x, zuCt: n === 3 && i % 2 === 1 }));
+      const c = verschieden(5, () => betragCt(3, rnd, zrVon(cfg))).map((x, i) => ({ x, zuCt: n === 3 && i % 2 === 1 }));
       return {
         html: `<table class="ab-tab ag-stw"><tr><th></th><th>100 €</th><th>10 €</th><th class="ag-komma">1 €</th><th>10 ct</th><th>1 ct</th><th></th></tr>${c.map(({ x, zuCt }) =>
           `<tr><td class="ag-l">${zuCt ? kzT(x) : ctT(x)} =</td><td></td><td></td><td class="ag-komma"></td><td></td><td></td><td class="ag-l">${kasten(24)} ${zuCt ? "ct" : "€"}</td></tr>`).join("")}</table>
@@ -347,7 +360,7 @@
     id: "geld-vergleichen", thema: "geld", titel: "Beträge vergleichen", klassen: GELD, niveaus: [2, 3], minuten: { 2: 4, 3: 5 }, symbole: ["lupe", "stift"],
     auftrag: () => "Set-ze ein: <, > o-der =",
     baue(n, rnd, D, cfg) {
-      const max = ctMax(cfg), passt = ([a, b, fa, fb]) => (fa !== "ct" || a <= max) && (fb !== "ct" || b <= max);
+      const zr = zrVon(cfg), passt = ([a, b, fa, fb]) => passtZ(a, fa, zr) && passtZ(b, fb, zr);
       const l = Array.from({ length: 8 }, () => { let p; do { p = paarV(n, rnd); } while (!passt(p)); return p; });
       const zei = ([a, b]) => a < b ? "<" : a > b ? ">" : "=";
       return {
@@ -361,9 +374,10 @@
   T.BAUSTEINE.push({
     id: "geld-doppelt-halb", thema: "geld", titel: "Doppelt und halb", klassen: GELD, niveaus: [2, 3], minuten: { 2: 5, 3: 6 }, symbole: ["stift"],
     auftrag: () => "Ver-dopp-le und hal-bie-re die Be-trä-ge.",
-    baue(n, rnd) {
-      const d = verschieden(4, () => n === 2 ? z(1, 9, rnd) * 500 + T_wahl([0, 100, 200], rnd) : T_wahl([z(11, 49, rnd) * 1000 + T_wahl([0, 500], rnd), z(1, 9, rnd) * 100 + z(1, 9, rnd) * 10 + T_wahl([0, 5], rnd)], rnd));
-      const h = verschieden(4, () => n === 2 ? z(1, 10, rnd) * 1000 + T_wahl([0, 200, 400, 600], rnd) : T_wahl([z(10, 49, rnd) * 2000 + T_wahl([0, 1000], rnd), z(1, 9, rnd) * 200 + z(1, 9, rnd) * 20], rnd));
+    baue(n, rnd, D, cfg) {
+      const zr = zrVon(cfg), im = (g, erg) => () => { const v = g(); return passtZ(v, "kz", zr) && passtZ(erg(v), "kz", zr) && (zr !== 20 || v % 200 === 0) ? v : 0; };
+      const d = verschieden(4, im(() => n === 2 ? z(1, 9, rnd) * 500 + T_wahl([0, 100, 200], rnd) : T_wahl([z(11, 49, rnd) * 1000 + T_wahl([0, 500], rnd), z(1, 9, rnd) * 100 + z(1, 9, rnd) * 10 + T_wahl([0, 5], rnd)], rnd), x => 2 * x));
+      const h = verschieden(4, im(() => n === 2 ? z(1, 10, rnd) * 1000 + T_wahl([0, 200, 400, 600], rnd) : T_wahl([z(10, 49, rnd) * 2000 + T_wahl([0, 1000], rnd), z(1, 9, rnd) * 200 + z(1, 9, rnd) * 20], rnd), x => x / 2));
       const tab = (kopf, l) => `<table class="ab-tab ag-tab"><tr><th>Betrag</th><th>${kopf}</th></tr>${l.map(x => `<tr><td>${nett(x)}</td><td></td></tr>`).join("")}</table>`;
       return {
         html: `<div class="ag-2spalten">${tab("das Doppelte", d)}${tab("die Hälfte", h)}</div>`,
@@ -427,8 +441,8 @@
     id: "geld-gleiche", thema: "geld", titel: "Gleiche Beträge finden", klassen: GELD, niveaus: [2, 3], minuten: { 2: 5, 3: 6 }, symbole: ["lupe", "stift"],
     auftrag: () => "Im-mer drei Kar-ten zei-gen den glei-chen Be-trag. Ma-le sie in der glei-chen Far-be an.",
     baue(n, rnd, D, cfg) {
-      let c; const max = ctMax(cfg);
-      if (n === 2) c = verschieden(3, unter(() => betragS(2, rnd), max));
+      let c; const zr = zrVon(cfg), max = ctMax(cfg);
+      if (n === 2 || (zr && zr <= 100)) c = verschieden(n === 2 ? 3 : 4, () => betragCt(n, rnd, zr));
       else { const e = z(1, 9, rnd), a = z(1, 9, rnd), b = z(1, 9, rnd); c = [e * 100 + a * 10 + b, e * 100 + b * 10 + a, e * 100 + a].filter((v, i, l) => l.indexOf(v) === i); while (c.length < 4) { const v = betragS(3, rnd); if (!c.includes(v) && v <= max) c.push(v); } }
       const karten = misch(c.flatMap(x => ["sep", "kz", "ct"].map(f => FORM[f](x))), rnd);
       return {
@@ -469,6 +483,21 @@
         loesung: bons.map((b, i) => `${i + 1}. ${b.gezeigt === b.s ? "stimmt" : `stimmt nicht, richtig: ${kzT(b.s)}`}`).join(" · "),
       };
     },
+  });
+
+  // Sicherheitsnetz Zahlenraum: Jede Geld-Aufgabe wird geprüft und bei Bedarf neu gebaut
+  const zrOk = (h, zr) => {
+    if (!zr) return true;
+    let t = String(h).replace(/<svg[\s\S]*?<\/svg>/g, " | ").replace(/<[^>]+>/g, " | ").replace(/&nbsp;/g, " ");
+    let ok = true;
+    t = t.replace(/(\d+),(\d\d) ?€/g, (m, e) => { if (zr === 20 || +e > zr) ok = false; return " | "; });
+    t = t.replace(/(\d+) € (\d+) ct/g, (m, e) => { if (zr === 20 || +e > zr) ok = false; return " | "; });
+    t.replace(/(\d+) ?(ct|€)/g, (m, v) => { if (+v > zr) ok = false; });
+    return ok;
+  };
+  T.BAUSTEINE.filter(b => b.thema === "geld").forEach(b => {
+    const bau = b.baue;
+    b.baue = function (n, rnd, D, cfg) { let e; for (let i = 0; i < 30; i++) { e = bau.call(this, n, rnd, D, cfg); if (zrOk(e.html + " | " + e.loesung, zrVon(cfg))) break; } return e; };
   });
 
   // ---------------- Ausgewertete Vorlagen (nur Kurzangaben) ----------------

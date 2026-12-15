@@ -39,6 +39,7 @@ window.HINWEISE = {
     "Wer einen Betrag einträgt oder bei **Beträge** etwas wählt, schaltet automatisch auf **Eigener Bereich**. Die Übungsrunde und die Aufgaben-Pakete übernehmen den eigenen Bereich.",
     "**Mit wenigsten Stücken**: Der Betrag zählt erst, wenn er mit möglichst wenigen Münzen und Scheinen gelegt ist.",
     "**Zwischensumme zeigen** schreibt unter die Schale, wie viel schon liegt (Hilfe, beim Öffnen aus).",
+    "**Zahlenraum** (gilt für alle Geld-Tafelbilder): bis 20 (SEP 2), bis 100 (SEP 3), bis 1000 (Klasse 3) oder ohne Grenze (Klasse 4). Euro-Zahl und Cent-Zahl bleiben im Zahlenraum. Bis 20 gibt es keine Kommazahlen, nur volle Euro oder reine Cent. Der eigene Bereich gilt unabhängig vom Zahlenraum.",
     "**Lösung zeigen** legt den Weg mit den wenigsten Stücken." ] } ]
 };
 </script>
@@ -88,12 +89,17 @@ function eigenDaten() {
   const pal = G.ALLE.filter(v => v >= schritt && (v <= Math.max(bis, schritt === 100 ? 200 : 50)));
   return { schritt, lo, hi, pal };
 }
-function palette_() { return stufe === "eigen" ? eigenDaten().pal : PAL[stufe]; }
+// Geld zum Legen: bei den Stufen nur Stücke im Zahlenraum (bis 20: alle Münzen und Scheine bis 20 ct bzw. 20 €)
+function palette_() {
+  if (stufe === "eigen") return eigenDaten().pal;
+  return G.ganz() ? G.ALLE.filter(v => G.stueckOk(v)) : PAL[stufe].filter(v => G.stueckOk(v));
+}
 let wenig = T.laden("lg-wenig", false);
 const wenigSch = T.schalter("Mit wenigsten Stücken", wenig, v => { wenig = v; T.merken("lg-wenig", v); neu(); });
 const zwischenSch = T.schalter("Zwischensumme zeigen", false, v => { zwischen = v; zeigeStand(); });
 stufe = stufenWahl.wert;
-G.menue(T, { titel: "Beträge legen", beschreibung: "Einen Betrag mit Münzen und Scheinen legen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, ein, artWahl, wenigSch], hilfen: [zwischenSch] });
+const zrWahl = G.zrWahl(T, () => neu());
+G.menue(T, { titel: "Beträge legen", beschreibung: "Einen Betrag mit Münzen und Scheinen legen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, zrWahl, ein, artWahl, wenigSch], hilfen: [zwischenSch] });
 
 // ---------- Ablauf ----------
 function neu() {
@@ -108,7 +114,11 @@ function neu() {
       let z, n = 0; do { z = T.zufall(d.lo, d.hi) * d.schritt; } while (z === ziel && d.hi > d.lo && ++n < 20);
       ziel = z;
     }
-  } else ziel = stufe === 1 ? T.zufall(3, 20) * 10 : stufe === 2 ? T.zufall(21, 200) * 5 : T.zufall(1001, 5000);
+  } else {
+    const ziehe = () => stufe === 1 ? T.zufall(3, 20) * 10 : stufe === 2 ? T.zufall(21, 200) * 5 : T.zufall(1001, 5000);
+    const ok = x => G.passt(x) && x !== ziel;
+    ziel = G.versuch(ziehe, ok, () => G.versuch(() => T.wahl([T.zufall(2, 20), T.zufall(1, 20) * 100]), ok, () => 500));
+  }
   zielEl.innerHTML = G.nettH(ziel);
   auftrag.textContent = wenig ? "Lege den Betrag mit möglichst wenigen Münzen und Scheinen." : "Lege den Betrag.";
   palette.innerHTML = "";

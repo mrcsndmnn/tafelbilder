@@ -33,6 +33,7 @@ window.HINWEISE = {
   { h: "Im Lehrkraftmenü", punkte: [
     "**Rechnung**: Verdoppeln, Halbieren oder gemischt.",
     "**Stufe** 1: volle Euro bis 100 €. 2: volle Euro bis 1000 €. 3: Kommazahlen (z. B. 2,35 €).",
+    "**Zahlenraum** (gilt für alle Geld-Tafelbilder): bis 20 (SEP 2), bis 100 (SEP 3), bis 1000 (Klasse 3) oder ohne Grenze (Klasse 4). Euro-Zahl und Cent-Zahl bleiben im Zahlenraum. Bis 20 gibt es keine Kommazahlen, nur volle Euro oder reine Cent.",
     "**Lösung zeigen** zeigt das Geld und das Ergebnis." ] } ]
 };
 </script>
@@ -58,7 +59,8 @@ T.kinderknoepfe(hilfeKn, weiterKn);
 const artWahl = T.gruppe("Rechnung", [{ wert: "mix", text: "gemischt" }, { wert: "doppelt", text: "Verdoppeln" }, { wert: "halb", text: "Halbieren" }], "mix", () => neu(), "dh-art");
 const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 bis 100 €" }, { wert: 2, text: "2 bis 1000 €" }, { wert: 3, text: "3 Kommazahlen" }], 1, v => { stufe = v; neu(); }, "dh-stufe");
 stufe = stufenWahl.wert;
-G.menue(T, { titel: "Doppelt und halb", beschreibung: "Geldbeträge verdoppeln und halbieren.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [artWahl, stufenWahl] });
+const zrWahl = G.zrWahl(T, () => neu());
+G.menue(T, { titel: "Doppelt und halb", beschreibung: "Geldbeträge verdoppeln und halbieren.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [artWahl, stufenWahl, zrWahl] });
 
 // ---------- Aufgaben ----------
 const z = T.zufall;
@@ -72,7 +74,11 @@ const muster = x => G.wenigste(x).map(v => G.stueck(v, v >= 500 ? .5 : .75)).joi
 function neu() {
   T.stop(); rf = 0; bild.hidden = true; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
   art = artWahl.wert === "mix" ? T.wahl(["doppelt", "halb"]) : artWahl.wert;
-  do { c = betrag(art === "doppelt"); } while (c === letzte); letzte = c;
+  // Betrag und Ergebnis im Zahlenraum; sonst volle Euro, die hineinpassen
+  const dop = art === "doppelt", ergVon = x => dop ? x * 2 : x / 2;
+  const ok = x => x !== letzte && G.passt(x) && G.passt(ergVon(x));
+  const halbMax = Math.floor(Math.min(G.zr || 1000, 1000) / 2);
+  c = G.versuch(() => betrag(dop), ok, () => G.versuch(() => T.zufall(1, halbMax) * (dop ? 100 : 200), ok, () => dop ? 500 : 1000)); letzte = c;
   erg = art === "doppelt" ? c * 2 : c / 2;
   auftrag.textContent = art === "doppelt" ? "Wie viel ist das Doppelte?" : "Wie viel ist die Hälfte?";
   frage.innerHTML = G.nettH(c);
@@ -81,7 +87,7 @@ function neu() {
     : `<div class="boerse">${muster(c / 2)}</div><span class="zeichen">|</span><div class="boerse">${muster(c / 2)}</div>`;
   // typische Fehler: das andere gerechnet, Übertrag vergessen, um 10 oder 100 daneben
   const kand = [art === "doppelt" ? c / 2 : c * 2, erg + 100, erg - 100, erg + 10, erg - 10, erg + 1000, erg - 1000];
-  const falsch = T.mischen(kand.filter(x => x > 0 && x !== erg && x % 1 === 0 && (stufe === 3 || x % 100 === 0)));
+  const falsch = T.mischen(kand.filter(x => G.passt(x) && x !== erg && x % 1 === 0 && ((stufe === 3 && !G.ganz()) || x % 100 === 0)));
   const auswahl = [...new Set(falsch)].slice(0, 2);
   const opts = T.mischen([{ html: G.nettH(erg), ok: true }, ...auswahl.map(x => ({ html: G.nettH(x), ok: false }))]);
   karten = G.antworten(wahl, opts, {

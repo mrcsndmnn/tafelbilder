@@ -48,6 +48,7 @@ window.HINWEISE = {
     "Im Menü: **Bezahlt mit** zeigt nach der Summe das Rückgeld oder wie viel fehlt. **Große Einkäufe** zeigt auch teure Dinge (Fahrrad, Fernseher). **Korb leeren** unter Steuerung." ] },
   { h: "Im Lehrkraftmenü", punkte: [
     "**Stufe** (Aufgabe) 1: zwei Preise in 50-ct-Schritten. 2: zwei Preise in 10-ct-Schritten. 3: drei Preise mit beliebigen Cent.",
+    "**Zahlenraum** (gilt für alle Geld-Tafelbilder): bis 20 (SEP 2), bis 100 (SEP 3), bis 1000 (Klasse 3) oder ohne Grenze (Klasse 4). Euro-Zahl und Cent-Zahl bleiben im Zahlenraum. Bis 20 gibt es keine Kommazahlen, nur volle Euro oder reine Cent.",
     "**Farben (Euro/Cent)** färbt Euro blau und Cent rot." ] } ]
 };
 </script>
@@ -59,7 +60,7 @@ window.HINWEISE = {
 const T = Tafel, G = Geld, S = T.buehne();
 const DINGE = ["Brötchen", "Apfel", "Banane", "Radiergummi", "Schulheft", "Bleistift", "Lineal", "Spitzer", "Kleber", "Saft", "Joghurt", "Kakao"];
 const LADEN = [["Brötchen", 50], ["Apfel", 40], ["Radiergummi", 80], ["Schulheft", 90], ["Bleistift", 100], ["Liter Milch", 120],
-  ["Buntstifte", 800], ["Kinokarte", 900], ["Fußball", 2500], ["Schulranzen", 20000, 1], ["Kinderfahrrad", 35000, 1], ["Fernseher", 50000, 1]];
+  ["Malblock", 200], ["Comic", 300], ["Spielzeugauto", 600], ["Buntstifte", 800], ["Kinokarte", 900], ["Kuscheltier", 1200], ["Fußball", 2500], ["Schulranzen", 20000, 1], ["Kinderfahrrad", 35000, 1], ["Fernseher", 50000, 1]];
 let stufe = 1, art = "aufgabe", rf = 0, karten = null, korb = {}, summeAn = false, ueberAn = false, gross = false, letzte = "";
 
 // ---------- Kinderansicht ----------
@@ -80,11 +81,13 @@ const stufenWahl = T.gruppe("Stufe (Aufgabe)", [{ wert: 1, text: "1 zwei Preise,
 const bezahlt = T.gruppe("Bezahlt mit (Freier Laden)", [{ wert: 0, text: "–" }, { wert: 500, text: "5 €" }, { wert: 1000, text: "10 €" }, { wert: 2000, text: "20 €" }, { wert: 5000, text: "50 €" }, { wert: 100000, text: "1000 €" }], 0, () => zeigeKorb(), "ld-bezahlt");
 const grossSch = T.schalter("Große Einkäufe (Freier Laden)", false, v => { gross = v; if (!v) LADEN.forEach((d, i) => { if (d[2]) delete korb[i]; }); zeigeRegal(); zeigeKorb(); });
 stufe = stufenWahl.wert; art = artWahl.wert;
-G.menue(T, { titel: "Klassen-Laden", beschreibung: "Preise zusammenrechnen.", onNeu: () => start(), onLoesung: () => loesung(), extra: [artWahl, stufenWahl, bezahlt, grossSch] });
+const zrWahl = G.zrWahl(T, () => { korb = {}; start(); });
+G.menue(T, { titel: "Klassen-Laden", beschreibung: "Preise zusammenrechnen.", onNeu: () => start(), onLoesung: () => loesung(), extra: [artWahl, stufenWahl, zrWahl, bezahlt, grossSch] });
 T.menue.steuer("Korb leeren", () => { korb = {}; summeAn = ueberAn = false; zeigeKorb(); });
 
 // ---------- Art „Aufgabe“ ----------
 function preis() {
+  if (G.ganz()) return T.zufall(1, 9) * 100;
   if (stufe === 1) return T.zufall(1, 8) * 50;
   if (stufe === 2) return T.zufall(3, 60) * 10;
   return T.zufall(19, 599);
@@ -92,15 +95,19 @@ function preis() {
 function neu() {
   T.stop(); rf = 0; weiterKn.hidden = true; T.melde(rueck, "", "");
   let dinge, preise, k;
-  do { dinge = T.mischen(DINGE).slice(0, stufe === 3 ? 3 : 2); preise = dinge.map(preis); k = dinge.join(); } while (k === letzte);
+  // Preise und Summe im Zahlenraum (bis 20: nur volle Euro)
+  const ziehe = () => { const d = T.mischen(DINGE).slice(0, stufe === 3 ? 3 : 2); return [d, d.map(preis)]; };
+  [dinge, preise] = G.versuch(ziehe, ([d, p]) => d.join() !== letzte && p.every(x => G.passt(x)) && G.passt(G.summe(p)),
+    () => { const d = T.mischen(DINGE).slice(0, 2); return [d, [300, 500]]; });
+  k = dinge.join();
   letzte = k;
   const s = G.summe(preise);
   auftrag.textContent = "Wie viel kostet das zusammen?";
-  schilder.innerHTML = dinge.map((d, i) => `<div class="schild"><span class="nm">${d}</span><span class="pr">${G.kzH(preise[i])}</span></div>`).join('<span class="plus">+</span>');
+  schilder.innerHTML = dinge.map((d, i) => `<div class="schild"><span class="nm">${d}</span><span class="pr">${G.zeigH(preise[i])}</span></div>`).join('<span class="plus">+</span>');
   const ohneUebertrag = (G.summe(preise.map(G.euro)) * 100) + G.summe(preise.map(p => p % 100)) % 100;
-  const opts = T.mischen([{ html: G.kzH(s), ok: true }, ...G.ablenker(s, 2, [ohneUebertrag !== s ? ohneUebertrag : s + 100, s - 10, s + 10]).map(x => ({ html: G.kzH(x), ok: false }))]);
+  const opts = T.mischen([{ html: G.zeigH(s), ok: true }, ...[...G.ablenker(s, 6, [ohneUebertrag !== s ? ohneUebertrag : s + 100, s - 10, s + 10]), s + 100, s - 100, s + 200].filter((x, i, l) => x !== s && l.indexOf(x) === i && G.passt(x)).slice(0, 2).map(x => ({ html: G.zeigH(x), ok: false }))]);
   karten = G.antworten(wahl, opts, {
-    onOk: () => { T.melde(rueck, "ok", `${T.lob()} Zusammen ${G.kz(s)}.`); weiterKn.hidden = false; T.fertig(rf === 0); },
+    onOk: () => { T.melde(rueck, "ok", `${T.lob()} Zusammen ${G.zeig(s)}.`); weiterKn.hidden = false; T.fertig(rf === 0); },
     onNein: () => { rf++; T.melde(rueck, "noch", "Noch nicht. Rechne erst die Euro, dann die Cent zusammen."); } });
   return `ld-${stufe}-${k}-${preise.join("-")}`;
 }
@@ -108,21 +115,25 @@ function neu() {
 // ---------- Art „Freier Laden“ ----------
 function zeigeRegal() {
   regal.innerHTML = "";
+  let anzahl = 0;
   LADEN.forEach(([n, p, teuer], i) => {
     if (teuer && !gross) return;
-    const b = T.el("button", "schild", `<span class="nm">${n}</span><span class="pr">${G.kzH(p)}</span>`); b.type = "button";
+    if (!G.passt(p)) return;                     // nur Preise im Zahlenraum
+    anzahl++;
+    const b = T.el("button", "schild", `<span class="nm">${n}</span><span class="pr">${G.zeigH(p)}</span>`); b.type = "button";
     b.addEventListener("click", () => { korb[i] = (korb[i] || 0) + 1; summeAn = ueberAn = false; zeigeKorb(); });
     regal.appendChild(b);
   });
+  regal.style.gridTemplateColumns = `repeat(${anzahl > 12 ? 4 : 3},1fr)`;
 }
 function zeigeKorb() {
   if (art !== "frei") return;
   const ks = Object.keys(korb).filter(k => korb[k] > 0), sum = ks.reduce((s, k) => s + LADEN[k][1] * korb[k], 0);
   const ue = ks.reduce((s, k) => s + Math.round(LADEN[k][1] / 100) * korb[k], 0);
   korbEl.innerHTML = `<h2>Einkaufskorb</h2><ul>${ks.length ? ks.map(k => `<li><span>${korb[k]} × ${LADEN[k][0]}</span><button type="button" data-k="${k}" aria-label="Eins weniger">−</button></li>`).join("") : '<li class="leer">Tippe auf ein Preisschild.</li>'}</ul>` +
-    `<div class="ueber">${ueberAn && ks.length ? `Ungefähr ${ue} €` : ""}</div><div class="zus"><span>Zusammen</span><span>${summeAn && ks.length ? G.kzH(sum) : "? €"}</span></div>`;
+    `<div class="ueber">${ueberAn && ks.length ? `Ungefähr ${ue} €` : ""}</div><div class="zus"><span>Zusammen</span><span>${summeAn && ks.length ? G.zeigH(sum) : "? €"}</span></div>`;
   const b = bezahlt.wert;
-  if (summeAn && ks.length && b) T.melde(rueck, b >= sum ? "ok" : "noch", b >= sum ? `Bezahlt mit ${G.nett(b)}. Rückgeld: ${G.kzH(b - sum)}` : `Bezahlt mit ${G.nett(b)}. Es fehlen ${G.kzH(sum - b)}.`);
+  if (summeAn && ks.length && b) T.melde(rueck, b >= sum ? "ok" : "noch", b >= sum ? `Bezahlt mit ${G.nett(b)}. Rückgeld: ${G.zeigH(b - sum)}` : `Bezahlt mit ${G.nett(b)}. Es fehlen ${G.zeigH(sum - b)}.`);
   else T.melde(rueck, "", "");
 }
 korbEl.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; korb[b.dataset.k]--; summeAn = ueberAn = false; zeigeKorb(); });

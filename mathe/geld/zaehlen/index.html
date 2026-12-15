@@ -30,6 +30,7 @@ window.HINWEISE = {
   { h: "Im Lehrkraftmenü", punkte: [
     "**Stufe** 1: bis 20 €, nur Euro. 2: bis 1000 €, nur Euro (Scheine bis 200 €). 3: Euro und Cent, bis 100 €.",
     "**Antwort als**: Kommazahl (3,45 €) oder Euro und Cent (3 € 45 ct). Gilt für Stufe 3.",
+    "**Zahlenraum** (gilt für alle Geld-Tafelbilder): bis 20 (SEP 2), bis 100 (SEP 3), bis 1000 (Klasse 3) oder ohne Grenze (Klasse 4). Euro-Zahl und Cent-Zahl bleiben im Zahlenraum. Bis 20 gibt es keine Kommazahlen, nur volle Euro oder reine Cent.",
     "**Lösung zeigen** ordnet das Geld und zeigt den Betrag." ] } ]
 };
 </script>
@@ -60,19 +61,24 @@ T.kinderknoepfe(hilfeKn, weiterKn);
 const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 bis 20 €" }, { wert: 2, text: "2 bis 1000 €" }, { wert: 3, text: "3 Euro und Cent" }], 1, v => { stufe = v; neu(); }, "zl-stufe");
 const formWahl = T.gruppe("Antwort als", [{ wert: "kz", text: "Kommazahl" }, { wert: "sep", text: "Euro und Cent" }], "kz", () => neu(), "zl-form");
 stufe = stufenWahl.wert;
-G.menue(T, { titel: "Wie viel Geld ist das?", beschreibung: "Münzen und Scheine zählen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, formWahl] });
+const zrWahl = G.zrWahl(T, () => neu());
+G.menue(T, { titel: "Wie viel Geld ist das?", beschreibung: "Münzen und Scheine zählen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, formWahl, zrWahl] });
 
 // ---------- Ablauf ----------
-const form = x => stufe === 3 ? (formWahl.wert === "sep" ? G.sepH(x) : G.kzH(x)) : G.nettH(x);
+const form = x => G.ganz() ? G.nettH(x) : stufe === 3 ? (formWahl.wert === "sep" ? G.sepH(x) : G.kzH(x)) : G.nettH(x);
 function zieh() {
   const a = ART[stufe];
-  for (;;) {
-    const n = T.zufall(a.n[0], a.n[1]);
-    const l = Array.from({ length: n }, () => T.wahl(a.pal));
+  // nur Geldstücke im Zahlenraum; bis 20 entweder nur Euro oder nur Cent (keine Kommazahlen)
+  const pal = () => G.ganz() ? T.wahl([[1, 2, 5, 10, 20], [100, 200, 500, 1000, 2000]]) : a.pal.filter(v => G.stueckOk(v));
+  const gemischt = stufe === 3 && !G.ganz();
+  for (let k = 0; k < 3000; k++) {
+    const p = pal(), n = T.zufall(a.n[0], a.n[1]);
+    const l = Array.from({ length: n }, () => T.wahl(p));
     const s = G.summe(l);
     // Stufe 3: Euro und Cent sollen beide vorkommen
-    if (s <= a.max && s !== letzte && (stufe < 3 || (s % 100 && s >= 100))) return l;
+    if (s <= a.max && G.passt(s) && s !== letzte && (!gemischt || (s % 100 && s >= 100))) return l;
   }
+  return [100, 200];
 }
 function zeige(geordnet) {
   const l = geordnet ? [...stuecke].sort((a, b) => b - a) : stuecke;
@@ -85,7 +91,7 @@ function neu() {
   zeige(false);
   // falsche Karten: ein Stück vergessen oder doppelt gezählt
   const fehl = [];
-  for (const v of T.mischen([...new Set(stuecke)])) { for (const x of [c - v, c + v]) if (x > 0 && x !== c && !fehl.includes(x)) fehl.push(x); }
+  for (const v of T.mischen([...new Set(stuecke)])) { for (const x of [c - v, c + v]) if (G.passt(x) && x !== c && !fehl.includes(x)) fehl.push(x); }
   const falsch = T.mischen(fehl).slice(0, 2);
   const opts = T.mischen([{ html: form(c), ok: true }, ...falsch.map(x => ({ html: form(x), ok: false }))]);
   karten = G.antworten(wahl, opts, {

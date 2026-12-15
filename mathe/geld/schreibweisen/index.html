@@ -30,7 +30,7 @@ window.HINWEISE = {
   { h: "Im Lehrkraftmenü", punkte: [
     "**Stufe** 1: bis 10 €, Cent in Zehnern (3,40 €). 2: bis 20 €, beliebige Cent. 3: Stolperfallen wie 2,05 € und 0,45 €, bis 100 €.",
     "**Von – nach**: gemischt oder eine feste Richtung.",
-    "**Cent-Beträge nur bis 999 ct** (beim Öffnen an): Beträge in reiner Cent-Schreibweise bleiben im Zahlenraum bis 1000. Gilt auch für „Beträge vergleichen“.",
+    "**Zahlenraum** (gilt für alle Geld-Tafelbilder): bis 100 (SEP 3), bis 1000 (Klasse 3) oder ohne Grenze (Klasse 4). Euro-Zahl und Cent-Zahl bleiben im Zahlenraum, „nur Cent“ also bis 100 ct oder 1000 ct. Den Zahlenraum bis 20 gibt es hier nicht, weil dort noch keine Kommazahlen vorkommen.",
     "**Farben (Euro/Cent)** färbt Euro blau und Cent rot.",
     "Merkregel: 1 € = 100 ct. Hinter dem Komma stehen immer zwei Ziffern." ] } ]
 };
@@ -59,11 +59,9 @@ T.kinderknoepfe(hilfeKn, weiterKn);
 const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 bis 10 €, 10-ct-Schritte" }, { wert: 2, text: "2 bis 20 €" }, { wert: 3, text: "3 Stolperfallen" }], 1, v => { stufe = v; neu(); }, "sw-stufe");
 const richtung = T.gruppe("Von – nach", [{ wert: "mix", text: "gemischt" }, { wert: "sep-kz", text: "€ und ct → Komma" }, { wert: "kz-ct", text: "Komma → nur ct" }, { wert: "ct-kz", text: "nur ct → Komma" }], "mix", () => neu(), "sw-richtung");
 stufe = stufenWahl.wert;
-// Zahlenraum: reine Cent-Beträge höchstens 999 ct (gilt für alle Geld-Tafelbilder, beim Öffnen an)
-let ct999 = T.laden("ct-max999", true);
-const ctSch = T.schalter("Cent-Beträge nur bis 999 ct", ct999, v => { ct999 = v; T.merken("ct-max999", v); neu(); });
-const ctOk = (x, form) => form !== "ct" || !ct999 || x <= 999;
-G.menue(T, { titel: "Drei Schreibweisen", beschreibung: "Euro und Cent, Kommazahl, nur Cent.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, richtung, ctSch] });
+// Zahlenraum (gilt für alle Geld-Tafelbilder). Kommazahlen erst ab dem Zahlenraum bis 100.
+const zrWahl = G.zrWahl(T, () => neu(), { min: 100 });
+G.menue(T, { titel: "Drei Schreibweisen", beschreibung: "Euro und Cent, Kommazahl, nur Cent.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, richtung, zrWahl] });
 
 // ---------- Aufgaben ----------
 function betrag() {
@@ -76,11 +74,13 @@ function neu() {
   T.stop(); rf = 0; stwBox.hidden = true; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
   const r = richtung.wert === "mix" ? T.wahl(["sep-kz", "kz-ct", "ct-kz", "kz-sep", "sep-ct"]) : richtung.wert;
   [von, nach] = r.split("-");
-  do { c = betrag(); } while (c === letzte || !ctOk(c, von) || !ctOk(c, nach)); letzte = c;
+  const ok = x => x !== letzte && G.passt(x, von) && G.passt(x, nach);
+  // passt kein Betrag der Stufe in den Zahlenraum (z. B. „nur Cent“ bis 100): kleine Beträge derselben Art nehmen
+  c = G.versuch(betrag, ok, () => G.versuch(() => stufe === 1 ? T.zufall(1, 10) * 10 : T.wahl([T.zufall(1, 99), T.zufall(1, 9), 100]), ok, () => 100)); letzte = c;
   auftrag.textContent = `Wie heißt der Betrag als ${NAME[nach]}?`;
   frage.innerHTML = FORM[von](c);
   stwBox.innerHTML = stw(c);
-  const opts = T.mischen([{ html: FORM[nach](c), ok: true }, ...G.ablenker(c, 8).filter(x => ctOk(x, nach)).slice(0, 2).map(x => ({ html: FORM[nach](x), ok: false }))]);
+  const opts = T.mischen([{ html: FORM[nach](c), ok: true }, ...[...G.ablenker(c, 8), c + 1, c - 1, c + 5, c - 5].filter((x, i, l) => x !== c && l.indexOf(x) === i && G.passt(x, nach)).slice(0, 2).map(x => ({ html: FORM[nach](x), ok: false }))]);
   karten = G.antworten(wahl, opts, {
     onOk: () => { T.melde(rueck, "ok", `${T.lob()} ${G.ohne(FORM[von](c))} = ${G.ohne(FORM[nach](c))}`); fertig(); },
     onNein: () => { rf++; T.melde(rueck, "noch", c % 100 < 10 && c % 100 ? "Noch nicht. Hinter dem Komma stehen immer zwei Ziffern." : "Noch nicht. Denk an: 1 € = 100 ct."); } });

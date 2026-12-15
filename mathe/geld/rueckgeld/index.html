@@ -40,6 +40,7 @@ window.HINWEISE = {
   { h: "Im Lehrkraftmenü", punkte: [
     "**Stufe** 1: bezahlt mit 1 € oder 2 €, Preise in 10-ct-Schritten. 2: bezahlt mit 5 € oder 10 €, Preise in 5-ct-Schritten. 3: bezahlt mit 10 €, 20 € oder 50 €, beliebige Preise.",
     "**Sprünge zeigen** zeigt alle Sprünge sofort (Hilfe, beim Öffnen aus).",
+    "**Zahlenraum** (gilt für alle Geld-Tafelbilder): bis 20 (SEP 2), bis 100 (SEP 3), bis 1000 (Klasse 3) oder ohne Grenze (Klasse 4). Euro-Zahl und Cent-Zahl bleiben im Zahlenraum. Bis 20 gibt es keine Kommazahlen, nur volle Euro oder reine Cent.",
     "**Lösung zeigen** zeigt alle Sprünge und das Rückgeld." ] } ]
 };
 </script>
@@ -66,7 +67,8 @@ auftrag.textContent = "Wie viel Rückgeld bekommst du?";
 const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 mit 1 € oder 2 €" }, { wert: 2, text: "2 mit 5 € oder 10 €" }, { wert: 3, text: "3 bis 50 €" }], 1, v => { stufe = v; neu(); }, "rg-stufe");
 const sprSch = T.schalter("Sprünge zeigen", false, v => { alleSpruenge = v; zeichne(); });
 stufe = stufenWahl.wert;
-G.menue(T, { titel: "Rückgeld durch Ergänzen", beschreibung: "Vom Preis bis zum bezahlten Betrag ergänzen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl], hilfen: [sprSch] });
+const zrWahl = G.zrWahl(T, () => neu());
+G.menue(T, { titel: "Rückgeld durch Ergänzen", beschreibung: "Vom Preis bis zum bezahlten Betrag ergänzen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, zrWahl], hilfen: [sprSch] });
 
 // ---------- Rechnen ----------
 // Sprünge wie an der Kasse: zum nächsten 10-ct-Schritt, zum vollen Euro, zu 5 €, 10 € …
@@ -78,15 +80,19 @@ function spruenge() {
 }
 function neu() {
   T.stop(); rf = 0; sichtbar = 0; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
-  do {
-    if (stufe === 1) { bezahlt = T.wahl([100, 200]); preis = T.zufall(1, bezahlt / 10 - 1) * 10; }
-    else if (stufe === 2) { bezahlt = T.wahl([500, 1000]); preis = T.zufall(Math.ceil(bezahlt * .3 / 5), bezahlt / 5 - 1) * 5; }
-    else { bezahlt = T.wahl([1000, 2000, 5000]); preis = T.zufall(Math.ceil(bezahlt * .3), bezahlt - 1); }
-  } while (preis === letzte);
+  const ziehe = () => {
+    let b, p;
+    if (G.ganz()) { b = T.wahl([500, 1000, 2000]); p = T.zufall(1, b / 100 - 1) * 100; }       // bis 20: nur volle Euro
+    else if (stufe === 1) { b = T.wahl([100, 200]); p = T.zufall(1, b / 10 - 1) * 10; }
+    else if (stufe === 2) { b = T.wahl([500, 1000]); p = T.zufall(Math.ceil(b * .3 / 5), b / 5 - 1) * 5; }
+    else { b = T.wahl([1000, 2000, 5000]); p = T.zufall(Math.ceil(b * .3), b - 1); }
+    return [p, b];
+  };
+  [preis, bezahlt] = G.versuch(ziehe, ([p, b]) => p !== letzte && G.passt(p) && G.passt(b), () => [300, 500]);
   letzte = preis;
-  kopf.innerHTML = `<span><small>Preis</small><b>${G.kzH(preis)}</b></span><span><small>Du bezahlst mit</small><b>${G.nettH(bezahlt)}</b></span>`;
+  kopf.innerHTML = `<span><small>Preis</small><b>${G.zeigH(preis)}</b></span><span><small>Du bezahlst mit</small><b>${G.nettH(bezahlt)}</b></span>`;
   const r = bezahlt - preis;
-  const opts = T.mischen([{ html: G.nettH(r), ok: true }, ...G.ablenker(r, 2, [r + 100, r - 100]).map(x => ({ html: G.nettH(x), ok: false }))]);
+  const opts = T.mischen([{ html: G.nettH(r), ok: true }, ...[...G.ablenker(r, 6, [r + 100, r - 100]), r + 100, r - 100, r + 200, r + 1].filter((x, i, l) => x !== r && l.indexOf(x) === i && G.passt(x)).slice(0, 2).map(x => ({ html: G.nettH(x), ok: false }))]);
   karten = G.antworten(wahl, opts, {
     onOk: () => { sichtbar = spruenge().length; zeichne(); T.melde(rueck, "ok", `${T.lob()} Du bekommst ${G.nett(r)} zurück.`); hilfeKn.hidden = true; weiterKn.hidden = false; T.fertig(rf === 0); },
     onNein: () => { rf++; T.melde(rueck, "noch", "Noch nicht. Ergänze vom Preis bis zum bezahlten Geld."); } });
@@ -101,7 +107,7 @@ function zeichne() {
   let s = `<line class="ax" x1="${m - 40}" y1="${y}" x2="${W - m + 40}" y2="${y}"/>`;
   P.forEach((c, i) => {
     if (i !== 0 && i !== last && i > n) return;
-    s += `<line class="tk" x1="${X[i]}" y1="${y - 16}" x2="${X[i]}" y2="${y + 16}"/><text x="${X[i]}" y="${y + 52}" text-anchor="middle" class="${i === 0 || i === last ? "ende" : ""}">${G.kz(c)}</text>`;
+    s += `<line class="tk" x1="${X[i]}" y1="${y - 16}" x2="${X[i]}" y2="${y + 16}"/><text x="${X[i]}" y="${y + 52}" text-anchor="middle" class="${i === 0 || i === last ? "ende" : ""}">${G.zeig(c)}</text>`;
   });
   J.forEach(([a, b], i) => {
     if (i >= n) return;
@@ -109,7 +115,7 @@ function zeichne() {
     s += `<path class="bogen" d="M${x1} ${y - 8}Q${(x1 + x2) / 2} ${y - 8 - 2 * h} ${x2} ${y - 8}"/><path d="M${x2 - 12} ${y - 22} L${x2} ${y - 8} L${x2 - 16} ${y - 4}" class="bogen"/>` +
       `<text class="spr" x="${(x1 + x2) / 2}" y="${y - 20 - h}" text-anchor="middle">+${G.nett(b - a)}</text>`;
   });
-  strich.innerHTML = `<svg viewBox="0 0 ${W} 250" role="img" aria-label="Rechenstrich von ${G.kz(preis)} bis ${G.kz(bezahlt)}">${s}</svg>`;
+  strich.innerHTML = `<svg viewBox="0 0 ${W} 250" role="img" aria-label="Rechenstrich von ${G.zeig(preis)} bis ${G.zeig(bezahlt)}">${s}</svg>`;
 }
 function loesung() { if (!karten) return; karten.zeigeLoesung(); sichtbar = spruenge().length; zeichne(); hilfeKn.hidden = true; weiterKn.hidden = false; T.melde(rueck, "grau", `Rückgeld: ${G.nett(bezahlt - preis)}`); }
 

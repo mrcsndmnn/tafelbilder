@@ -37,7 +37,7 @@ window.HINWEISE = {
   { h: "Im Lehrkraftmenü", punkte: [
     "**Stufe** 1: beide als Kommazahl, bis 10 €. 2: verschiedene Schreibweisen, bis 20 €. 3: Stolperfallen wie 6,09 € und 690 ct oder 5 ct und 0,50 €.",
     "**Farben (Euro/Cent)** färbt Euro blau und Cent rot.",
-    "**Cent-Beträge nur bis 999 ct** (beim Öffnen an): Beträge in reiner Cent-Schreibweise bleiben im Zahlenraum bis 1000. Gilt auch für „Drei Schreibweisen“.",
+    "**Zahlenraum** (gilt für alle Geld-Tafelbilder): bis 20 (SEP 2) nur volle Euro und reine Cent, z. B. 2 € und 20 ct; bis 100 (SEP 3); bis 1000 (Klasse 3); ohne Grenze (Klasse 4). Euro-Zahl und Cent-Zahl bleiben im Zahlenraum.",
     "Etwa jede vierte Aufgabe ist „gleich viel“." ] } ]
 };
 </script>
@@ -48,7 +48,7 @@ window.HINWEISE = {
 <script>
 const T = Tafel, G = Geld, S = T.buehne();
 let stufe = 1, a = 0, b = 0, fa = "kz", fb = "kz", rf = 0, karten = null;
-const FORM = { sep: G.sepH, kz: G.kzH, ct: G.ctH };
+const FORM = { sep: G.sepH, kz: G.kzH, ct: G.ctH, nett: G.nettH };
 
 // ---------- Kinderansicht ----------
 const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
@@ -63,21 +63,27 @@ T.kinderknoepfe(hilfeKn, weiterKn);
 // ---------- Lehrkraftmenü ----------
 const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 Kommazahlen bis 10 €" }, { wert: 2, text: "2 gemischt bis 20 €" }, { wert: 3, text: "3 Stolperfallen" }], 1, v => { stufe = v; neu(); }, "vg-stufe");
 stufe = stufenWahl.wert;
-// Zahlenraum: reine Cent-Beträge höchstens 999 ct (gilt für alle Geld-Tafelbilder, beim Öffnen an)
-let ct999 = T.laden("ct-max999", true);
-const ctSch = T.schalter("Cent-Beträge nur bis 999 ct", ct999, v => { ct999 = v; T.merken("ct-max999", v); neu(); });
-const ctOk = (x, form) => form !== "ct" || !ct999 || x <= 999;
-G.menue(T, { titel: "Beträge vergleichen", beschreibung: "<, > oder = einsetzen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, ctSch] });
+// Zahlenraum (gilt für alle Geld-Tafelbilder)
+const zrWahl = G.zrWahl(T, () => neu());
+G.menue(T, { titel: "Beträge vergleichen", beschreibung: "<, > oder = einsetzen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, zrWahl] });
 
 // ---------- Aufgaben ----------
 const z = T.zufall;
-function paar() {
-  if (stufe === 1) {
+// Zahlenraum bis 20: nur volle Euro und reine Cent (z. B. 2 € und 20 ct)
+function paar20() {
+  const eu = () => z(1, 20) * 100, ct = () => z(1, 20);
+  const x = T.wahl([eu, ct])();
+  const y = T.wahl([x, x >= 100 ? x + T.wahl([-100, 100, -200, 200]) : x + T.wahl([-1, 1, -2, 2, 5]), x >= 100 ? ct() : eu(), x >= 100 ? (x / 100) : x * 100]);
+  return [x, y, "nett", "nett"];
+}
+function paar(st = stufe) {
+  if (G.ganz()) return paar20();
+  if (st === 1) {
     const x = z(1, 9) * 100 + z(0, 9) * 10;
     const y = T.wahl([x, x + T.wahl([10, 20, 100, -10, -100]), x + T.wahl([10, -10, 90, -90]), z(1, 9) * 100 + z(0, 9) * 10]);
     return [x, Math.max(10, y), "kz", "kz"];
   }
-  if (stufe === 2) {
+  if (st === 2) {
     const x = z(1, 19) * 100 + z(0, 99);
     const d = () => T.wahl([1, 10, 100, -1, -10, -100]);
     const y = T.wahl([x, x + d(), x + d(), z(1, 19) * 100 + z(0, 99)]);
@@ -100,20 +106,23 @@ function paar() {
 const zeichen = () => a < b ? "<" : a > b ? ">" : "=";
 function neu() {
   T.stop(); rf = 0; um.hidden = true; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
-  let p; do { p = paar(); } while (p[0] < 1 || p[1] < 1 || !ctOk(p[0], p[2]) || !ctOk(p[1], p[3]));
+  const ok = p => G.passt(p[0], p[2]) && G.passt(p[1], p[3]);
+  const p = G.versuch(paar, ok, () => G.versuch(() => paar(1), ok, () => [120, 210, "kz", "kz"]));
   [a, b, fa, fb] = p;
   auftrag.textContent = "Setze ein: <, > oder =";
   vgl.innerHTML = `<div class="betrag links">${FORM[fa](a)}</div><div class="mitte" aria-label="Lücke"></div><div class="betrag rechts">${FORM[fb](b)}</div>`;
-  um.innerHTML = `<div class="links">${G.kzH(a)}</div><div></div><div class="rechts">${G.kzH(b)}</div>`;
+  um.innerHTML = G.ganz() ? `<div></div><div style="text-align:center;white-space:nowrap">1 € = 100 ct</div><div></div>`
+    : `<div class="links">${G.kzH(a)}</div><div></div><div class="rechts">${G.kzH(b)}</div>`;
   const opts = ["<", "=", ">"].map(s => ({ html: s, ok: s === zeichen() }));
   karten = G.antworten(wahl, opts, {
-    onOk: () => { setze(); T.melde(rueck, "ok", `${T.lob()} ${G.ohne(G.kzH(a))} ${zeichen()} ${G.ohne(G.kzH(b))}`); fertig(); },
-    onNein: () => { rf++; T.melde(rueck, "noch", "Noch nicht. Schreibe beide Beträge als Kommazahl und vergleiche."); } });
+    onOk: () => { setze(); T.melde(rueck, "ok", `${T.lob()} ${satz()}`); fertig(); },
+    onNein: () => { rf++; T.melde(rueck, "noch", G.ganz() ? "Noch nicht. Denk an: 1 € = 100 ct." : "Noch nicht. Schreibe beide Beträge als Kommazahl und vergleiche."); } });
   return `vg-${a}-${b}-${fa}-${fb}`;
 }
+const satz = () => G.ganz() ? `${G.nett(a)} ${zeichen()} ${G.nett(b)}` : `${G.ohne(G.kzH(a))} ${zeichen()} ${G.ohne(G.kzH(b))}`;
 function setze() { const m = vgl.querySelector(".mitte"); m.textContent = zeichen(); m.classList.add("ok"); }
 function fertig(gezeigt) { hilfeKn.hidden = true; weiterKn.hidden = false; if (!gezeigt) T.fertig(rf === 0); }
-function loesung() { if (!karten) return; karten.zeigeLoesung(); setze(); um.hidden = false; T.melde(rueck, "grau", `${G.ohne(G.kzH(a))} ${zeichen()} ${G.ohne(G.kzH(b))}`); fertig(true); }
+function loesung() { if (!karten) return; karten.zeigeLoesung(); setze(); um.hidden = false; T.melde(rueck, "grau", satz()); fertig(true); }
 
 if (!T.runde({ id: "vergleichen", neu: s => { stufe = s; return neu(); } })) neu();
 </script>
