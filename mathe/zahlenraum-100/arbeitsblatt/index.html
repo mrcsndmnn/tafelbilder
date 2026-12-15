@@ -6,7 +6,7 @@
 <!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
 <meta name="robots" content="noindex, nofollow">
 <title>Arbeitsblätter Zahlenraum bis 100 – Druckvorlage</title>
-<link rel="stylesheet" href="../../zahlenstrahl/gemeinsam/druck.css?v=2026112101">
+<link rel="stylesheet" href="../../zahlenstrahl/gemeinsam/druck.css?v=2026121601">
 <style>
 /* ---------- Steuerung: Themen-Auswahl ---------- */
 .steuer{position:static}
@@ -26,6 +26,11 @@
 .th-inhalt .zlabel{font-size:14px;font-weight:700;color:var(--soft);flex-basis:100%}
 .steuer .th-inhalt button{min-height:38px;font-size:15px;padding:0 10px}
 .steuer .th-inhalt input{width:4.2em;min-height:38px}
+.th-kopf .pfeile{display:flex;flex-direction:column;gap:4px;flex:none}
+.steuer .th-kopf .pfeil-kn{flex:none;min-height:30px;height:30px;padding:0 9px;font-size:12px;border-width:1.5px}
+.th-kopf .pfeil-kn:disabled{opacity:.3;cursor:default}
+.th-inhalt .typ{display:inline-flex;gap:3px;align-items:center}
+.steuer .th-inhalt .klein-kn{min-height:38px;padding:0 7px;font-size:12px;border-width:1.5px;color:var(--soft)}
 .th .warnung{font-size:14px;color:#a52a23;font-weight:700}
 
 /* ---------- Blatt: Abschnitte und Aufgaben ---------- */
@@ -38,7 +43,7 @@
 .ab-auf > .ab-nr{align-self:flex-start}
 .satz{line-height:1.9}
 .nw{white-space:nowrap}
-.ab-nr{font-size:10pt;font-weight:700;color:#5d6862;min-width:4mm;align-self:flex-start;padding-top:1mm}
+.ab-nr{font-size:11pt;font-weight:700;color:#5d6862;min-width:6mm;align-self:flex-start;padding-top:1mm}
 .zahl{font-weight:700;font-size:16pt}
 .lz{display:inline-block;min-width:16mm;min-height:8mm;line-height:8mm;border-bottom:.4mm solid #000;text-align:center;font-weight:700;vertical-align:-1.5mm}
 .lz.k{min-width:10mm}
@@ -47,7 +52,7 @@
 .bk.leer{min-width:22mm;height:9mm}
 .pf{width:6mm;height:6mm;stroke:#000;stroke-width:2.3;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .loes .pf,.pf.loes{stroke:#2667c9}
-.kx{display:inline-flex;align-items:center;gap:1.5mm;margin-right:3mm;white-space:nowrap}
+.kx{display:inline-flex;align-items:center;gap:1.5mm;margin-right:2.5mm;white-space:nowrap}
 .kx i{display:inline-block;width:5mm;height:5mm;border:.35mm solid #000;font-style:normal;text-align:center;line-height:4.6mm;font-size:11pt;color:#2667c9;font-weight:700}
 .spalte{display:flex;flex-direction:column;gap:1mm}
 .hw{font-size:12.5pt;line-height:1.3}
@@ -84,12 +89,17 @@ table.ht{border-collapse:collapse}
 .farben .m.e{fill:#d6e3f7;stroke:#1d4f9c}
 .loes-gs .m,.loes-gs .m-l{stroke:#2667c9}
 .hinweis{font-size:12pt;margin:1mm 0 0;color:#333}
+table.ht100{border-collapse:collapse;margin:4mm auto 0}
+.ht100 td{width:17.5mm;height:20.5mm;border:.4mm solid #000;text-align:center;font-size:21pt;font-weight:700;padding:0}
+.ht100 tr:nth-child(5) td{border-bottom-width:1.2mm}
+.ht100 td:nth-child(5){border-right-width:1.2mm}
+.farben .ht100 td:nth-child(10){background:#fff4c2}
 .leer-blatt{font-size:16pt;margin-top:20mm;text-align:center;color:#5d6862}
 </style>
 </head>
 <body>
 <script src="../../zahlenstrahl/gemeinsam/strahl.js?v=2026112902"></script>
-<script src="../../zahlenstrahl/gemeinsam/druck.js?v=2026112101"></script>
+<script src="../../zahlenstrahl/gemeinsam/druck.js?v=2026121601"></script>
 <script>
 "use strict";
 const D = Druck;
@@ -310,7 +320,7 @@ const THEMEN = [
     typen: [
       { id: "welche", text: "Welche Linie?", spalten: 1, auftrag: () => "Welche Linie ist das? Kreuze an.",
         neu(cfg, r, o) { const f = linie(cfg, r, o), typ = TYP(f.ri);
-          return { key: f.n.join(), html: l => `<span class="zahl" style="min-width:68mm">${f.n.join(", ")}</span>${["waagerecht", "senkrecht", "diagonal"].map(t => kx(t, t === typ, l)).join("")}` }; } },
+          return { key: f.n.join(), html: l => `<span class="zahl" style="min-width:62mm">${f.n.join(", ")}</span>${["waagerecht", "senkrecht", "diagonal"].map(t => kx(t, t === typ, l)).join("")}` }; } },
       { id: "weiter", text: "Linie weiterschreiben", spalten: 1, auftrag: () => "Wie geht die Linie weiter? Schreibe die Zahlen.",
         neu(cfg, r, o) { const f = linie(cfg, r, o, true), geg = cfg.niveau === 3 ? 2 : 3;
           return { key: f.n.join(), html: l => `<span class="folge">${f.n.map((n, i) => `<span>${i < geg ? n : l ? `<span class="loes">${n}</span>` : ""}</span>`).join("")}</span>` }; } },
@@ -480,6 +490,10 @@ function thStd(t) {
   return { an: STD_AN.includes(t.id), typen: Object.fromEntries(t.typen.map(x => [x.id, true])),
     opt: Object.fromEntries(t.optionen.map(x => [x.key, x.std])), n: 6, einheit: "aufgaben" };
 }
+// Reihenfolge: gespeicherte Liste behalten, Unbekanntes weglassen, Neues hinten anhängen
+const ordne = (alle, gespeichert) => (Array.isArray(gespeichert) ? gespeichert.filter(id => alle.includes(id)) : []).filter((id, i, a) => a.indexOf(id) === i).concat(alle.filter(id => !(gespeichert || []).includes(id)));
+const nachReihe = (liste, ids) => ids.map(id => liste.find(x => x.id === id));
+const schiebe = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
 function thCfg(cfg) {
   if (!cfg.th || typeof cfg.th !== "object") cfg.th = {};
   THEMEN.forEach(t => {
@@ -489,7 +503,9 @@ function thCfg(cfg) {
     s.typen = Object.assign(std.typen, s.typen || {}); s.opt = Object.assign(std.opt, s.opt || {});
     if (!["aufgaben", "seiten"].includes(s.einheit)) s.einheit = "aufgaben";
     s.n = Math.max(1, Math.min(s.einheit === "seiten" ? 10 : 40, parseInt(s.n, 10) || 6));
+    s.folge = ordne(t.typen.map(x => x.id), s.folge);
   });
+  cfg.reihe = ordne(THEMEN.map(t => t.id), cfg.reihe);
   return cfg.th;
 }
 const MAX_SEITEN = 10, MAX_AUFGABEN = 40;
@@ -519,10 +535,11 @@ function platz() {
   return 267 - m.getBoundingClientRect().height / PX - 8;
 }
 const kopfHTML = (s, abstand) => `<div class="ab-kopf${abstand ? " abstand" : ""}"><span class="ab-thema">${s.thema}</span><p class="b-auftrag">${s.auftrag}</p>${s.extra || ""}</div>`;
+const buchstabe = i => (i >= 26 ? "abcdefghijklmnopqrstuvwxyz"[Math.floor(i / 26) - 1] : "") + "abcdefghijklmnopqrstuvwxyz"[i % 26] + ")";
 function reihen(items, sp, l) {
   const out = [];
   for (let i = 0; i < items.length; i += sp)
-    out.push(`<div class="ab-reihe" style="--sp:${sp}">${items.slice(i, i + sp).map((it, j) => `<div class="ab-auf"><span class="ab-nr">${i + j + 1}</span>${it.html(l)}</div>`).join("")}</div>`);
+    out.push(`<div class="ab-reihe" style="--sp:${sp}">${items.slice(i, i + sp).map((it, j) => `<div class="ab-auf"><span class="ab-nr">${buchstabe(i + j)}</span>${it.html(l)}</div>`).join("")}</div>`);
   return out;
 }
 // Abschnitte auf Seiten verteilen. Gemessen wird die höhere von Aufgabe und Lösung, damit beide gleich umbrechen.
@@ -556,20 +573,26 @@ function vorrat(typ, cfg, rnd, o, anzahl) {
   return liste;
 }
 
+function hunderterTafel() {
+  let h = '<p class="b-auftrag">Die Hundertertafel zum Nachschauen</p><table class="ht100">';
+  for (let r = 0; r < 10; r++) { h += "<tr>"; for (let c = 0; c < 10; c++) h += `<td>${num(r, c)}</td>`; h += "</tr>"; }
+  return h + "</table>";
+}
 const DEF = {
   id: "zr100-arbeitsblatt", titel: "Zahlen bis 100",
-  optionen: [{ key: "neueSeite", label: "Jedes Thema auf neuer Seite", std: false }],
+  optionen: [{ key: "neueSeite", label: "Jedes Thema auf neuer Seite", std: false }, { key: "tafel", label: "100er-Tafel mit drucken", std: false }],
+  klassensatz: true,
   info: cfg => { const an = THEMEN.filter(t => cfg.th && cfg.th[t.id].an); return an.length === 1 ? an[0].titel : an.length + " Themen"; },
   extraSteuer: (st, cfg) => baueAuswahl(st, cfg),
   baue(cfg, rnd, l) {
     cache = new Map();
     const th = thCfg(cfg), frei = platz();
-    const aktiv = THEMEN.filter(t => th[t.id].an && t.typen.some(x => th[t.id].typen[x.id]));
+    const aktiv = nachReihe(THEMEN, cfg.reihe).filter(t => th[t.id].an && t.typen.some(x => th[t.id].typen[x.id]));
     DEF.titel = aktiv.length === 1 ? aktiv[0].titel : "Zahlen bis 100";
-    if (!aktiv.length) return [`<p class="leer-blatt">Bitte wählen Sie oben mindestens ein Thema und einen Aufgabentyp aus.</p>`];
+    if (!aktiv.length) return (cfg.tafel && !l ? [hunderterTafel()] : []).concat([`<p class="leer-blatt">Bitte wählen Sie oben mindestens ein Thema und einen Aufgabentyp aus.</p>`]);
     let alle = [], neueSeite = false;
     aktiv.forEach((t, ti) => {
-      const s = th[t.id], typen = t.typen.filter(x => s.typen[x.id]);
+      const s = th[t.id], typen = nachReihe(t.typen, s.folge).filter(x => s.typen[x.id]);
       const abschnitt = (typ, items, erster) => ({ thema: t.titel, auftrag: typ.auftrag(cfg), extra: erster && t.extra ? t.extra(s.opt) : "",
         sp: typeof typ.spalten === "function" ? typ.spalten(cfg) : typ.spalten, items, neueSeite: erster && (neueSeite || (cfg.neueSeite && ti > 0)) });
       if (s.einheit === "seiten") {
@@ -597,7 +620,9 @@ const DEF = {
         neueSeite = false;
       }
     });
-    return verteile(alle, frei, l);
+    const seiten = verteile(alle, frei, l);
+    // 100er-Tafel als eigene erste Seite (nur für die Kinder, nicht im Lösungsblatt)
+    return cfg.tafel && !l ? [hunderterTafel()].concat(seiten) : seiten;
   },
 };
 
@@ -607,7 +632,7 @@ function speichern(cfg) { try { localStorage.setItem("zs-druck-" + DEF.id, JSON.
 function baueAuswahl(st, cfg) {
   const th = thCfg(cfg);
   const kopf = document.createElement("div"); kopf.className = "themen-kopf";
-  kopf.innerHTML = `<h2>Themen und Aufgaben</h2><span class="klein">Je Thema: Aufgabentypen, Unterthemen und Anzahl (Aufgaben oder ganze Seiten) wählen.</span>`;
+  kopf.innerHTML = `<h2>Themen und Aufgaben</h2><span class="klein">Je Thema: Aufgabentypen, Unterthemen und Anzahl (Aufgaben oder ganze Seiten) wählen. Reihenfolge: ▲ ▼ verschiebt ein Thema, ◀ zieht einen Aufgabentyp nach vorne.</span>`;
   const alleAn = document.createElement("button"); alleAn.type = "button"; alleAn.textContent = "Alle Themen an";
   const alleAus = document.createElement("button"); alleAus.type = "button"; alleAus.textContent = "Alle aus";
   kopf.append(alleAn, alleAus); st.appendChild(kopf);
@@ -618,16 +643,25 @@ function baueAuswahl(st, cfg) {
   const knopf = (text, an, onKlick) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.setAttribute("aria-pressed", !!an); b.addEventListener("click", onKlick); return b; };
   function zeigeKarten() {
     box.innerHTML = "";
-    THEMEN.forEach(t => {
+    nachReihe(THEMEN, cfg.reihe).forEach((t, ti) => {
       const s = th[t.id], k = document.createElement("div"); k.className = "th" + (s.an ? " an" : "");
       const kk = document.createElement("div"); kk.className = "th-kopf";
       const haupt = knopf("", s.an, () => { s.an = !s.an; neu(); });
       haupt.innerHTML = `<span class="haken" aria-hidden="true">${s.an ? "✓" : ""}</span><span>${t.titel}<br><span class="tafel-link">Tafelbild: ${t.tafeln}</span></span>`;
-      kk.appendChild(haupt); k.appendChild(kk);
+      const pfeil = (zeichen, d, text) => { const b = knopf(zeichen, false, () => { schiebe(cfg.reihe, ti, d); neu(); }); b.className = "pfeil-kn"; b.removeAttribute("aria-pressed");
+        b.setAttribute("aria-label", t.titel + " " + text); b.title = text; b.disabled = ti + d < 0 || ti + d >= THEMEN.length; return b; };
+      const pf2 = document.createElement("span"); pf2.className = "pfeile"; pf2.append(pfeil("▲", -1, "nach vorne"), pfeil("▼", 1, "nach hinten"));
+      kk.append(haupt, pf2); k.appendChild(kk);
       const inh = document.createElement("div"); inh.className = "th-inhalt"; k.appendChild(inh);
       const zeile = (label) => { const z = document.createElement("div"); z.className = "zeile"; z.innerHTML = `<span class="zlabel">${label}</span>`; inh.appendChild(z); return z; };
       const zt = zeile("Aufgabentypen");
-      t.typen.forEach(x => zt.appendChild(knopf(x.text, s.typen[x.id], () => { s.typen[x.id] = !s.typen[x.id]; neu(); })));
+      nachReihe(t.typen, s.folge).forEach((x, xi) => {
+        const g = document.createElement("span"); g.className = "typ";
+        g.appendChild(knopf(x.text, s.typen[x.id], () => { s.typen[x.id] = !s.typen[x.id]; neu(); }));
+        if (xi > 0) { const v = knopf("◀", false, () => { schiebe(s.folge, xi, -1); neu(); }); v.className = "pfeil-kn klein-kn"; v.removeAttribute("aria-pressed");
+          v.setAttribute("aria-label", x.text + " weiter nach vorne"); v.title = "weiter nach vorne"; g.appendChild(v); }
+        zt.appendChild(g);
+      });
       if (!t.typen.some(x => s.typen[x.id])) inh.insertAdjacentHTML("beforeend", `<span class="warnung">Bitte mindestens einen Aufgabentyp wählen.</span>`);
       if (t.optionen.length) { const zo = zeile("Unterthemen"); t.optionen.forEach(o => zo.appendChild(knopf(o.text, s.opt[o.key], () => { s.opt[o.key] = !s.opt[o.key]; neu(); }))); }
       const za = zeile("Anzahl");

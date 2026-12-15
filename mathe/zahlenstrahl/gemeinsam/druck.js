@@ -1,7 +1,8 @@
 /* =====================================================================
    Zahlenstrahl bis 1000 – Grundgerüst der Druckvorlagen
-   Druck.start({ id, titel, auftrag, optionen, niveau, farben, mitLoesung, ohneKopf, baue })
-     baue(cfg, rnd, loesung) → Array von Seiten-Inhalten (HTML-Text oder Element)
+   Druck.start({ id, titel, auftrag, optionen, niveau, farben, mitLoesung, ohneKopf, klassensatz, extraSteuer, baue })
+     baue(cfg, rnd, loesung, nummer) → Array von Seiten-Inhalten (HTML-Text oder Element)
+     klassensatz (aus): Nummernfeld für mehrere verschiedene Blätter (je eigene Blatt-Nummer), Lösungen am Ende
    Die Zufallszahlen hängen nur an der Blatt-Nummer: gleiche Nummer = gleiches Blatt.
    ===================================================================== */
 (function () {
@@ -20,6 +21,7 @@
     if (def.niveau !== false && ![1, 2, 3].includes(cfg.niveau)) cfg.niveau = 1;
     if (typeof cfg.farben !== "boolean") cfg.farben = false;
     if (typeof cfg.loesung !== "boolean") cfg.loesung = false;
+    if (def.klassensatz && !(cfg.saetze >= 1 && cfg.saetze <= 30)) cfg.saetze = 1;
     let nr = neueNummer();
 
     // ---------- Steuerleiste ----------
@@ -56,6 +58,15 @@
     const misch = document.createElement("button"); misch.type = "button"; misch.textContent = "Neu mischen";
     misch.addEventListener("click", () => { nr = neueNummer(); inp.value = nr; zeichne(); });
     nrBox.appendChild(misch); st.appendChild(nrBox);
+    if (def.klassensatz) {
+      const ks = document.createElement("div"); ks.className = "gruppe";
+      ks.innerHTML = `<label class="glabel" for="saetze">Klassensatz</label><input id="saetze" type="number" min="1" max="30" inputmode="numeric" value="${cfg.saetze}"><span class="klein">verschiedene Blätter (1–30)</span>`;
+      const si = ks.querySelector("input");
+      const setze = () => { const v = Math.max(1, Math.min(30, parseInt(si.value, 10) || 1)); si.value = v; aendern("saetze", v); };
+      si.addEventListener("change", setze);
+      const kb = document.createElement("button"); kb.type = "button"; kb.textContent = "Klassensatz erstellen"; kb.addEventListener("click", setze);
+      ks.appendChild(kb); st.appendChild(ks);
+    }
     if (def.mitLoesung !== false) st.appendChild(schalter("Lösungsblatt zeigen", cfg.loesung, v => aendern("loesung", v)));
     const db = document.createElement("div"); db.className = "druckbox";
     const dk = document.createElement("button"); dk.type = "button"; dk.className = "haupt"; dk.textContent = "Drucken"; dk.addEventListener("click", () => window.print());
@@ -69,24 +80,27 @@
     function zeichne() {
       vorschau.innerHTML = "";
       const sorten = [false].concat(def.mitLoesung !== false && cfg.loesung ? [true] : []);
-      sorten.forEach(loes => {
-        const rnd = Strahl.zufallMit(nr * 7919 + 17);      // gleiche Nummer → gleiche Zahlen (Aufgabe und Lösung)
-        const seiten = def.baue(cfg, rnd, loes);
+      const saetze = def.klassensatz ? cfg.saetze : 1;
+      // Klassensatz: erst alle Aufgabenblätter, dann alle Lösungen
+      sorten.forEach(loes => { for (let k = 0; k < saetze; k++) {
+        const bnr = nr + k;
+        const rnd = Strahl.zufallMit(bnr * 7919 + 17);      // gleiche Nummer → gleiche Zahlen (Aufgabe und Lösung)
+        const seiten = def.baue(cfg, rnd, loes, bnr);
         seiten.forEach((inhalt, si) => {
           const b = document.createElement("section"); b.className = "blatt" + (cfg.farben ? " farben" : "");
           b.setAttribute("aria-label", (loes ? "Lösung" : "Arbeitsblatt") + (seiten.length > 1 ? " Seite " + (si + 1) : ""));
           const innen = document.createElement("div"); innen.className = "innen"; b.appendChild(innen);
           if (!def.ohneKopf) {
             innen.insertAdjacentHTML("beforeend", `<div class="b-kopf"><span class="feld">Name:</span><span class="feld kurz">Datum:</span></div>
-              <div class="b-titel"><h2>${esc(def.titel)}</h2>${loes ? '<span class="loesung">Lösung</span>' : ""}${def.niveau !== false ? `<span class="sterne" aria-label="Niveau ${cfg.niveau}">${D.sterne(cfg.niveau)}</span>` : ""}</div>`);
+              <div class="b-titel"><h2>${esc(def.titel)}</h2>${loes ? '<span class="loesung">Lösung</span>' : ""}${def.niveau !== false ? `<span class="sterne" aria-label="Niveau ${cfg.niveau}">${D.sterne(cfg.niveau)}</span>` : ""}${saetze > 1 ? `<span class="blattnr">Nr. ${bnr}</span>` : ""}</div>`);
           }
           if (typeof inhalt === "string") innen.insertAdjacentHTML("beforeend", inhalt); else innen.appendChild(inhalt);
           const info = def.info ? def.info(cfg) : "";
-          innen.insertAdjacentHTML("beforeend", `<div class="b-fuss">Blatt ${nr}${def.niveau !== false ? " · Niveau " + cfg.niveau : ""}${info ? " · " + esc(info) : ""}${loes ? " · Lösung" : ""}</div>`);
+          innen.insertAdjacentHTML("beforeend", `<div class="b-fuss">Blatt ${bnr}${def.niveau !== false ? " · Niveau " + cfg.niveau : ""}${info ? " · " + esc(info) : ""}${loes ? " · Lösung" : ""}</div>`);
           vorschau.appendChild(b);
           if (def.nachher) def.nachher(b, cfg, loes);
         });
-      });
+      } });
       if (def.nachZeichnen) def.nachZeichnen(cfg);
     }
     zeichne();
