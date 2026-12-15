@@ -59,6 +59,9 @@ const loeschen = () => cx.clearRect(0, 0, cv.width, cv.height);
 const vorschreiben = () => { spur.classList.remove("lauf"); void spur.getBoundingClientRect(); spur.classList.add("lauf"); };
 
 E.kinder(E.knopf("Vorschreiben", vorschreiben), E.knopf("Löschen", loeschen, "haupt"));
+// Übungsrunde: Jedes Kind schreibt einmal das ß nach, die Lehrkraft schaut zu
+let nr = 0;
+if (Runde.aktiv) Runde.verbinde({ id: "schreiben", neueAufgabe() { loeschen(); Runde.gestartet("schreiben-" + (++nr)); }, hilfe(an) { pad.classList.toggle("hilfe", an); } });
 E.menue({
   titel: "So schreibe ich ß",
   beschreibung: "Schreibspur in der Vierlinien-Lineatur. Das ß reicht von der Grundlinie bis in die Oberlänge.",

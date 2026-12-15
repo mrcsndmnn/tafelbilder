@@ -151,7 +151,8 @@ function drehen() {
   const start = winkel, ziel = Math.ceil(start / 360) * 360 + 360 * 4 - (i * W + W / 2) + (Math.random() - .5) * W * .6;
   aktuell = null; zeigeAlltag(); P.melde(streifen, "", "");
   P.anim(3200, p => { const e = 1 - Math.pow(1 - p, 3); winkel = start + (ziel - start) * e; dreh.setAttribute("transform", `rotate(${winkel} ${M} ${M})`); },
-    () => { dreht = false; aktuell = ALLTAG[i]; zeigeAlltag(); satz(); });
+    () => { dreht = false; aktuell = ALLTAG[i]; zeigeAlltag(); satz();
+      if (window.Runde && Runde.aktiv && Runde.hilfeAn) { ideeEl.hidden = false; ideeKnopf.setze(true); } });
 }
 rad.addEventListener("click", drehen);
 rad.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); drehen(); } });
@@ -163,7 +164,8 @@ function neu() {
 }
 P.kopf({ titel: "Was gehört zusammen?", auftrag: "Dreh am Rad. Was soll-test du da-nach tun?", say: "Nach dem Sport soll-te ich du-schen, weil …", onNeu: neu });
 Lehrkraftmenue.kinder(S, ideeKnopf, drehKnopf);
-neu();
+// Übungsrunde: Jedes Kind dreht einmal am Rad, legt passende Pflegekarten und begründet (die Lehrkraft prüft)
+if (!P.runde({ id: "zusammen", neu: () => { neu(); }, hilfe: an => { if (aktuell) { ideeEl.hidden = !an; ideeKnopf.setze(an); } } })) neu();
 </script>
 </body>
 </html>

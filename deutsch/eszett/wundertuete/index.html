@@ -37,7 +37,7 @@
 <script>
 {
 const E = Eszett, S = E.buehne();
-let modus = "ss", stapel = [], wort = null, markiere = false;
+let modus = "ss", stapel = [], wort = null, markiere = false, fehler = 0;
 const tuete = document.getElementById("tuete"), tBild = document.getElementById("tueteBild");
 const wortEl = document.getElementById("wort"), antw = document.getElementById("antworten"), rueck = document.getElementById("rueck"), auftrag = document.getElementById("auftrag");
 const karte = E.karte(560, 120, 460); karte.hidden = true;
@@ -55,7 +55,8 @@ function ziehen() {
   setTimeout(() => {
     tuete.hidden = true; karte.hidden = false; E.zeige(karte, wort);
     auftrag.textContent = modus === "ss" ? "Was ist das? Sprich das Wort." : "Was ist das? Hörst du ein ß?";
-    antw.hidden = modus === "ss"; antw.querySelectorAll("button").forEach(b => { b.disabled = false; E.status(b, null); });
+    antw.hidden = modus === "ss"; antw.querySelectorAll("button").forEach(b => { b.disabled = false; E.status(b, null); }); fehler = 0;
+    if (Runde.aktiv && modus === "ss" && Runde.hilfeAn) { wortEl.hidden = false; wortEl.innerHTML = E.wortHtml(wort, { markiere: true }); }
     wortKnopf.hidden = false; weiter.hidden = false;
   }, E.bewegt === false ? 0 : 700);
 }
@@ -65,11 +66,12 @@ antw.addEventListener("click", e => {
   const ok = (b.dataset.a === "ja") === (wort.k === "ß");
   E.status(b, ok ? "ok" : "noch"); E.status(karte, ok ? "ok" : "noch");
   E.rueck(rueck, ok ? "ok" : "noch", ok ? null : "Sprich das Wort noch einmal langsam.");
-  if (ok) antw.querySelectorAll("button").forEach(x => x.disabled = true);
+  if (ok) antw.querySelectorAll("button").forEach(x => x.disabled = true); else fehler++;
+  if (ok && Runde.aktiv) Runde.fertig({ ohneFehler: fehler === 0 });
 });
 tuete.addEventListener("click", ziehen);
 
-const wortKnopf = E.knopf("Wort", zeigeWort), weiter = E.knopf("Weiter", zurTuete, "haupt");
+const wortKnopf = E.knopf("Wort", zeigeWort), weiter = E.knopf("Weiter", zurTuete, "haupt"); weiter.dataset.runde = "aus";
 E.kinder(wortKnopf, weiter);
 E.menue({
   titel: "Wundertüte",
@@ -78,7 +80,16 @@ E.menue({
   hilfen: [E.schalter("ß im Wort unterstreichen", an => { markiere = an; if (!wortEl.hidden) zeigeWort(); })],
   steuerung: { neu: () => { stapel = []; zurTuete(); } }
 });
-zurTuete();
+// Übungsrunde: eine Karte je Kind (Niveau 1: nur ß-Wörter benennen · Niveau 2: gemischt, „Hörst du ein ß?“ prüft selbst)
+if (Runde.aktiv) Runde.verbinde({ id: "wundertuete",
+  neueAufgabe(niveau, aus) {
+    modus = niveau >= 2 ? "mix" : "ss";
+    const satz = modus === "ss" ? E.W.filter(x => x.k === "ß") : E.W, frei = satz.filter(x => !(aus || []).includes("tuete-" + x.id));
+    const w = E.mischen(frei.length ? frei : satz)[0];
+    zurTuete(); stapel = [w]; ziehen(); Runde.gestartet("tuete-" + w.id);
+  },
+  hilfe(an) { if (modus === "ss" && wort) { wortEl.hidden = !an; wortEl.innerHTML = E.wortHtml(wort, { markiere: an }); } } });
+else zurTuete();
 }
 </script>
 <script src="../../../gemeinsam/hinweise.js?v=2026112803"></script>

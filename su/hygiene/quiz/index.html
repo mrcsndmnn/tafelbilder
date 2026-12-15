@@ -100,7 +100,7 @@ const rm = P.blk(600, 650, 980, 0, "rm"); const streifen = P.streifen(rm);
 const punkteEl = P.blk(600, 770, 0, 0, "punkte");
 
 let anzahl = P.laden("quiz-anzahl", 3), teams = P.laden("quiz-teams", false), dran = 0, punkte = [0, 0];
-let akt = null, fragen = [], fnr = 0, fehlerTeil = false, fehlerGesamt = false, sperre = false;
+let akt = null, fragen = [], fnr = 0, fehlerTeil = false, fehlerGesamt = false, sperre = false, rundeModus = false;
 
 function zeigePunkte() {
   punkteEl.hidden = !teams;
@@ -110,7 +110,7 @@ function startText() {
   panel.innerHTML = `<div class="start">${P.w(teams ? `Team ${dran ? "B" : "A"} ist dran: Wählt ein Puzz-le-teil!` : "Wäh-le ein Puzz-le-teil!")}</div>`;
 }
 function waehle(t) {
-  if (sperre || t.fertig) return;
+  if (sperre || t.fertig || rundeModus) return;
   TEILE.forEach(x => x.el.classList.toggle("aktiv", x === t));
   akt = t; fnr = 0; fehlerTeil = false;
   fragen = P.mischen(t.fragen).slice(0, anzahl);
@@ -131,6 +131,7 @@ function antworte(o, b) {
   if (sperre || b.classList.contains("falsch")) return;
   if (!o.ok) { b.classList.add("falsch"); fehlerTeil = fehlerGesamt = true; P.melde(streifen, "noch", "Noch nicht. Ü-ber-le-ge noch-mal."); return; }
   b.classList.add("richtig"); sperre = true; P.melde(streifen, "ok", "Rich-tig!");
+  if (rundeModus) { P.fertig(!fehlerTeil); return; }   // Übungsrunde: eine Frage je Kind
   P.nach(1000, () => {
     sperre = false; fnr++;
     if (fnr < fragen.length) { P.melde(streifen, "", ""); zeigeFrage(); return; }
@@ -151,8 +152,16 @@ function neu() {
 }
 const anzahlWahl = P.gruppe("Fragen pro Teil", [{ wert: 2, text: "2" }, { wert: 3, text: "3" }], anzahl, v => { anzahl = v; P.merken("quiz-anzahl", v); neu(); });
 const teamSchalter = P.schalter("Zwei Teams", teams, v => { teams = v; P.merken("quiz-teams", v); neu(); });
-P.kopf({ titel: "Abschlussquiz", auftrag: "Be-ant-wor-te die Fra-gen. Dann fällt das Puzz-le-teil weg.", onNeu: neu, extra: [anzahlWahl, teamSchalter] });
-neu();
+const kopf = P.kopf({ titel: "Abschlussquiz", auftrag: "Be-ant-wor-te die Fra-gen. Dann fällt das Puzz-le-teil weg.", onNeu: neu, extra: [anzahlWahl, teamSchalter] });
+// Übungsrunde: Jedes Kind beantwortet eine Frage; das Puzzleteil zeigt das Thema
+if (!P.runde({ id: "quiz", neu: (n, aus) => {
+  rundeModus = true; teams = false; neu(); if (kopf && kopf.auftrag) kopf.auftrag("Be-ant-wor-te die Fra-ge.");
+  const alle = []; TEILE.forEach((t, ti) => t.fragen.forEach((f, fi) => alle.push([t, ti, fi])));
+  const frei = alle.filter(([, ti, fi]) => !aus.includes(`quiz-${ti}-${fi}`)), [t, ti, fi] = P.mischen(frei.length ? frei : alle)[0];
+  TEILE.forEach(x => x.el.classList.toggle("aktiv", x === t));
+  akt = t; fnr = 0; fehlerTeil = false; fragen = [t.fragen[fi]]; zeigeFrage();
+  return `quiz-${ti}-${fi}`;
+} })) neu();
 </script>
 </body>
 </html>
