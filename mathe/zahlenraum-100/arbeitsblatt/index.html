@@ -38,6 +38,7 @@
 .ab-kopf.abstand{padding-top:3mm}
 .ab-thema{display:block;font-size:9.5pt;font-weight:700;color:#5d6862;text-transform:uppercase;letter-spacing:.3mm}
 .ab-kopf .b-auftrag{margin:0}
+.ab-anr{font-size:12.5pt;font-weight:700;color:#1d2320;text-transform:none;letter-spacing:0;margin-right:.5mm}
 .ab-reihe{display:grid;grid-template-columns:repeat(var(--sp),minmax(0,1fr));gap:0 6mm;padding:0 0 4.5mm}
 .ab-auf{display:flex;align-items:center;gap:2.5mm;font-size:14.5pt}
 .ab-auf > .ab-nr{align-self:flex-start}
@@ -534,7 +535,7 @@ function platz() {
   m.innerHTML = `<div class="b-kopf"><span class="feld">Name:</span><span class="feld kurz">Datum:</span></div><div class="b-titel"><h2>X</h2><span class="sterne">★★★</span></div><div style="height:1px"></div>`;
   return 267 - m.getBoundingClientRect().height / PX - 8;
 }
-const kopfHTML = (s, abstand) => `<div class="ab-kopf${abstand ? " abstand" : ""}"><span class="ab-thema">${s.thema}</span><p class="b-auftrag">${s.auftrag}</p>${s.extra || ""}</div>`;
+const kopfHTML = (s, abstand) => `<div class="ab-kopf${abstand ? " abstand" : ""}"><span class="ab-thema">${s.nr ? `<b class="ab-anr">Aufgabe ${s.nr}</b> – ` : ""}${s.thema}</span><p class="b-auftrag">${s.auftrag}</p>${s.extra || ""}</div>`;
 const buchstabe = i => (i >= 26 ? "abcdefghijklmnopqrstuvwxyz"[Math.floor(i / 26) - 1] : "") + "abcdefghijklmnopqrstuvwxyz"[i % 26] + ")";
 function reihen(items, sp, l) {
   const out = [];
@@ -620,6 +621,7 @@ const DEF = {
         neueSeite = false;
       }
     });
+    alle.forEach((a, i) => { a.nr = i + 1; });   // Aufgaben durchnummerieren: Aufgabe 1, Aufgabe 2, …
     const seiten = verteile(alle, frei, l);
     // 100er-Tafel als eigene erste Seite (nur für die Kinder, nicht im Lösungsblatt)
     return cfg.tafel && !l ? [hunderterTafel()].concat(seiten) : seiten;
