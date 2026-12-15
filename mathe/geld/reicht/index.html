@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Reicht das Geld? – Rechnen mit Geld</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120401">
+<link rel="stylesheet" href="../gemeinsam/geld.css?v=2026121502">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120901">
+<style>
+.hast{position:absolute;left:0;width:1600px;top:100px;text-align:center;font-size:52px}
+.hast b{font-size:80px}
+.schilder{position:absolute;left:0;width:1600px;top:220px;display:flex;justify-content:center;gap:40px}
+.schilder .schild{min-width:280px;min-height:160px}
+.schilder .ca{font-size:32px;color:#55605a;margin-top:6px;white-space:nowrap}
+.plus{align-self:center;font-size:72px;font-weight:700}
+.wahl{position:absolute;left:0;width:1600px;top:510px}
+.wahl .knopf{font-size:44px;min-width:420px}
+.ruhig .rueck{top:660px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ titel: "Reicht das Geld?",
+ teile: [
+  { h: "Worum geht es?", text: "Ein Kind hat einen bestimmten Betrag. Es möchte zwei oder drei Dinge kaufen. Reicht das Geld? Die Kinder entscheiden mit einem Überschlag: Sie runden die Preise und rechnen ungefähr." },
+  { h: "So geht es", punkte: [
+    "Oben steht, wie viel Geld das Kind hat. Darunter stehen die Preise.",
+    "Die Kinder tippen „Das Geld reicht.“ oder „Das Geld reicht nicht.“",
+    "**Hilfe** schreibt unter jeden Preis den gerundeten Betrag („ungefähr 3 €“).",
+    "Nach der richtigen Antwort zeigt die Tafel den genauen Gesamtpreis und wie viel übrig bleibt oder fehlt." ] },
+  { h: "Im Lehrkraftmenü", punkte: [
+    "**Stufe** 1: volle Euro, zwei Dinge. 2: Kommazahlen, zwei Dinge. 3: drei Dinge, knappe Fälle.",
+    "**Lösung zeigen** zeigt die Antwort und die genaue Rechnung." ] } ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026121001"></script>
+<script src="../gemeinsam/geld.js?v=2026121501"></script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120401"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script>
+const T = Tafel, G = Geld, S = T.buehne();
+let stufe = 1, geld = 0, preise = [], dinge = [], rf = 0, karten = null;
+// eigene Warenliste: [Name, kleinster Preis, größter Preis] in Cent
+const WAREN = [["Heft", 80, 250], ["Buntstifte", 300, 900], ["Ball", 500, 1500], ["Buch", 600, 1600], ["Puzzle", 500, 1400], ["Brotdose", 400, 1000],
+  ["Trinkflasche", 500, 1200], ["Kuscheltier", 700, 1900], ["Brettspiel", 1000, 2500], ["Mütze", 600, 1500], ["Pinsel", 150, 450], ["Kleber", 120, 350],
+  ["Schere", 250, 600], ["Malblock", 200, 500], ["Springseil", 300, 800], ["Comic", 300, 700]];
+
+// ---------- Kinderansicht ----------
+const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
+const hast = T.blk(0, 100, 1600, 0, "hast");
+const schilder = T.blk(0, 220, 1600, 0, "schilder");
+const wahl = T.blk(0, 510, 1600, 0, "wahl antworten");
+const rueck = T.blk(100, 660, 1400, 0, "rueck");
+const hilfeKn = T.knopf("Hilfe", () => { schilder.querySelectorAll(".ca").forEach(x => x.hidden = false); hilfeKn.hidden = true; rf++; });
+const weiterKn = T.knopf("Weiter", () => neu(), "haupt"); weiterKn.dataset.runde = "aus";
+T.kinderknoepfe(hilfeKn, weiterKn);
+
+// ---------- Lehrkraftmenü ----------
+const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 volle Euro" }, { wert: 2, text: "2 Kommazahlen" }, { wert: 3, text: "3 drei Dinge" }], 1, v => { stufe = v; neu(); }, "re-stufe");
+stufe = stufenWahl.wert;
+G.menue(T, { titel: "Reicht das Geld?", beschreibung: "Überschlagen: Reicht das Geld für den Einkauf?", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl] });
+
+// ---------- Aufgaben ----------
+const z = T.zufall;
+const preis = ([, lo, hi]) => stufe === 1 ? z(Math.ceil(lo / 100), Math.floor(hi / 100)) * 100 || 100
+  : T.wahl([z(lo / 10, hi / 10) * 10, Math.round(z(lo, hi) / 100) * 100 - T.wahl([1, 5, 10, 20]), z(lo, hi)]);
+const rund = p => Math.round(p / 100) * 100;
+function neu() {
+  T.stop(); rf = 0; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
+  const n = stufe === 3 ? 3 : 2;
+  const w = T.mischen(WAREN).slice(0, n);
+  dinge = w.map(x => x[0]); preise = w.map(preis);
+  const summe = G.summe(preise);
+  // Geldbetrag: mal knapp darüber, mal knapp darunter (Stufe 3 besonders knapp)
+  const reicht = T.zufall(0, 1) === 1;
+  const abstand = stufe === 3 ? T.wahl([50, 100, 150, 200]) : T.wahl([100, 200, 300, 500]);
+  let g = reicht ? summe + abstand : summe - abstand;
+  g = stufe === 1 ? (reicht ? Math.ceil(g / 100) * 100 : Math.floor(g / 100) * 100) : (reicht ? Math.ceil(g / 50) * 50 : Math.floor(g / 50) * 50);
+  if (g === summe) g += reicht ? 100 : -100;
+  geld = Math.max(100, g);
+  const ok = geld >= summe;
+  // Stufe 1 und 2: Der Überschlag muss zur richtigen Antwort führen (Stufe 3 darf knapp sein)
+  if (stufe < 3 && (G.summe(preise.map(rund)) <= geld) !== ok) return neu();
+  auftrag.textContent = "Reicht das Geld für den Einkauf?";
+  hast.innerHTML = `Du hast <b>${G.nettH(geld)}</b>.`;
+  schilder.innerHTML = dinge.map((d, i) => `<div><div class="schild"><span class="nm">${d}</span><span class="pr">${stufe === 1 ? G.nettH(preise[i]) : G.kzH(preise[i])}</span></div><div class="ca" hidden>ungefähr ${rund(preise[i]) / 100} €</div></div>`).join('<span class="plus">+</span>');
+  karten = G.antworten(wahl, [{ html: "Das Geld reicht.", ok }, { html: "Das Geld reicht nicht.", ok: !ok }], {
+    onOk: () => { T.melde(rueck, "ok", `${T.lob()} ${rechnung()}`); fertig(); },
+    onNein: () => { rf++; T.melde(rueck, "noch", "Noch nicht. Runde die Preise und rechne ungefähr."); } });
+  return `re-${stufe}-${geld}-${preise.join(".")}`;
+}
+function rechnung() {
+  const s = G.summe(preise), d = geld - s;
+  return `Zusammen ${G.nett(s)}. ` + (d >= 0 ? `Es bleiben ${G.nett(d)} übrig.` : `Es fehlen ${G.nett(-d)}.`);
+}
+function fertig(gezeigt) { hilfeKn.hidden = true; weiterKn.hidden = false; if (!gezeigt) T.fertig(rf === 0); }
+function loesung() { if (!karten) return; karten.zeigeLoesung(); schilder.querySelectorAll(".ca").forEach(x => x.hidden = false); T.melde(rueck, "grau", rechnung()); fertig(true); }
+
+if (!T.runde({ id: "reicht", neu: s => { stufe = s; return neu(); } })) neu();
+</script>
+</body>
+</html>

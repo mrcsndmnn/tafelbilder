@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Wie viel Geld ist das? – Rechnen mit Geld</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120401">
+<link rel="stylesheet" href="../gemeinsam/geld.css?v=2026121502">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120901">
+<style>
+.boerse{position:absolute;left:120px;width:1360px;top:100px;height:380px}
+.wahl{position:absolute;left:0;width:1600px;top:520px}
+.ruhig .rueck{top:670px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ titel: "Wie viel Geld ist das?",
+ teile: [
+  { h: "Worum geht es?", text: "In der Geldbörse liegen Münzen und Scheine durcheinander. Die Kinder zählen, wie viel Geld es ist, und tippen den passenden Betrag an." },
+  { h: "So geht es", punkte: [
+    "Geschickt zählen: mit dem größten Wert anfangen, dann immer kleinere dazu.",
+    "**Hilfe** ordnet das Geld vom größten zum kleinsten Wert.",
+    "Die falschen Karten sind typische Fehler: ein Stück vergessen oder doppelt gezählt.",
+    "**Weiter** zeigt die nächste Geldbörse." ] },
+  { h: "Im Lehrkraftmenü", punkte: [
+    "**Stufe** 1: bis 20 €, nur Euro. 2: bis 1000 €, nur Euro (Scheine bis 200 €). 3: Euro und Cent, bis 100 €.",
+    "**Antwort als**: Kommazahl (3,45 €) oder Euro und Cent (3 € 45 ct). Gilt für Stufe 3.",
+    "**Lösung zeigen** ordnet das Geld und zeigt den Betrag." ] } ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026121001"></script>
+<script src="../gemeinsam/geld.js?v=2026121501"></script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120401"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script>
+const T = Tafel, G = Geld, S = T.buehne();
+let stufe = 1, stuecke = [], c = 0, rf = 0, karten = null, letzte = -1;
+// Welche Geldstücke kommen vor, wie viele, bis zu welchem Betrag?
+const ART = {
+  1: { pal: [100, 200, 500, 1000], n: [3, 6], max: 2000 },
+  2: { pal: [100, 200, 500, 1000, 2000, 5000, 10000, 20000], n: [4, 7], max: 100000 },
+  3: { pal: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000], n: [5, 8], max: 10000 },
+};
+
+// ---------- Kinderansicht ----------
+const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
+const boerse = T.blk(120, 100, 1360, 380, "boerse");
+const wahl = T.blk(0, 520, 1600, 0, "wahl antworten");
+const rueck = T.blk(100, 670, 1400, 0, "rueck");
+const hilfeKn = T.knopf("Hilfe", () => { zeige(true); hilfeKn.hidden = true; rf++; T.melde(rueck, "grau", "Zähle vom größten zum kleinsten Wert."); });
+const weiterKn = T.knopf("Weiter", () => neu(), "haupt"); weiterKn.dataset.runde = "aus";
+T.kinderknoepfe(hilfeKn, weiterKn);
+
+// ---------- Lehrkraftmenü ----------
+const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 bis 20 €" }, { wert: 2, text: "2 bis 1000 €" }, { wert: 3, text: "3 Euro und Cent" }], 1, v => { stufe = v; neu(); }, "zl-stufe");
+const formWahl = T.gruppe("Antwort als", [{ wert: "kz", text: "Kommazahl" }, { wert: "sep", text: "Euro und Cent" }], "kz", () => neu(), "zl-form");
+stufe = stufenWahl.wert;
+G.menue(T, { titel: "Wie viel Geld ist das?", beschreibung: "Münzen und Scheine zählen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, formWahl] });
+
+// ---------- Ablauf ----------
+const form = x => stufe === 3 ? (formWahl.wert === "sep" ? G.sepH(x) : G.kzH(x)) : G.nettH(x);
+function zieh() {
+  const a = ART[stufe];
+  for (;;) {
+    const n = T.zufall(a.n[0], a.n[1]);
+    const l = Array.from({ length: n }, () => T.wahl(a.pal));
+    const s = G.summe(l);
+    // Stufe 3: Euro und Cent sollen beide vorkommen
+    if (s <= a.max && s !== letzte && (stufe < 3 || (s % 100 && s >= 100))) return l;
+  }
+}
+function zeige(geordnet) {
+  const l = geordnet ? [...stuecke].sort((a, b) => b - a) : stuecke;
+  boerse.innerHTML = l.map(v => G.stueck(v, v >= 500 ? (stufe === 2 ? .8 : 1) : 1.35)).join("");
+}
+function neu() {
+  T.stop(); rf = 0; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
+  stuecke = T.mischen(zieh()); c = G.summe(stuecke); letzte = c;
+  auftrag.textContent = "Wie viel Geld ist in der Geldbörse?";
+  zeige(false);
+  // falsche Karten: ein Stück vergessen oder doppelt gezählt
+  const fehl = [];
+  for (const v of T.mischen([...new Set(stuecke)])) { for (const x of [c - v, c + v]) if (x > 0 && x !== c && !fehl.includes(x)) fehl.push(x); }
+  const falsch = T.mischen(fehl).slice(0, 2);
+  const opts = T.mischen([{ html: form(c), ok: true }, ...falsch.map(x => ({ html: form(x), ok: false }))]);
+  karten = G.antworten(wahl, opts, {
+    onOk: () => { T.melde(rueck, "ok", `${T.lob()} Das sind ${G.ohne(form(c))}.`); fertig(); },
+    onNein: () => { rf++; T.melde(rueck, "noch", "Noch nicht. Hast du jedes Stück genau einmal gezählt?"); } });
+  return `zl-${stufe}-${stuecke.join(".")}`;
+}
+function fertig(gezeigt) { hilfeKn.hidden = true; weiterKn.hidden = false; if (!gezeigt) T.fertig(rf === 0); }
+function loesung() {
+  if (!karten) return; karten.zeigeLoesung(); zeige(true);
+  const l = [...stuecke].sort((a, b) => b - a);
+  T.melde(rueck, "grau", `${l.map(G.wert).join(" + ")} = ${G.ohne(form(c))}`); fertig(true);
+}
+
+if (!T.runde({ id: "zaehlen", neu: s => { stufe = s; return neu(); } })) neu();
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Beträge vergleichen – Rechnen mit Geld</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120401">
+<link rel="stylesheet" href="../gemeinsam/geld.css?v=2026121502">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120901">
+<style>
+.vergleich{position:absolute;left:0;width:1600px;top:150px;display:grid;grid-template-columns:1fr 150px 1fr;align-items:center}
+.vergleich .betrag{font-size:96px}
+.vergleich .links{text-align:right}.vergleich .rechts{text-align:left}
+.vergleich .mitte{justify-self:center;width:120px;height:120px;border:3px dashed var(--line);border-radius:18px;display:grid;place-items:center;font-size:96px;font-weight:700}
+.vergleich .mitte.ok{border:3px solid var(--ok)}
+.umschrift{position:absolute;left:0;width:1600px;top:300px;display:grid;grid-template-columns:1fr 150px 1fr;font-size:52px;color:#55605a}
+.umschrift .links{text-align:right}.umschrift .rechts{text-align:left}
+.wahl{position:absolute;left:0;width:1600px;top:460px}
+.wahl .knopf{min-width:170px;font-size:80px}
+.ruhig .rueck{top:620px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ titel: "Beträge vergleichen",
+ teile: [
+  { h: "Worum geht es?", text: "Zwei Geldbeträge stehen nebeneinander, oft in verschiedenen Schreibweisen. Welcher ist mehr? Die Kinder setzen <, > oder = ein." },
+  { h: "So geht es", punkte: [
+    "Die Kinder tippen das passende Zeichen an. Es erscheint im Kästchen zwischen den Beträgen.",
+    "**Hilfe** schreibt beide Beträge als Kommazahl darunter. So lassen sie sich leichter vergleichen.",
+    "Merkhilfe: Die Spitze zeigt zum kleineren Betrag.",
+    "**Weiter** zeigt die nächste Aufgabe." ] },
+  { h: "Im Lehrkraftmenü", punkte: [
+    "**Stufe** 1: beide als Kommazahl, bis 10 €. 2: verschiedene Schreibweisen, bis 20 €. 3: Stolperfallen wie 6,09 € und 690 ct oder 5 ct und 0,50 €.",
+    "**Farben (Euro/Cent)** färbt Euro blau und Cent rot.",
+    "Etwa jede vierte Aufgabe ist „gleich viel“." ] } ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026121001"></script>
+<script src="../gemeinsam/geld.js?v=2026121501"></script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120401"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script>
+const T = Tafel, G = Geld, S = T.buehne();
+let stufe = 1, a = 0, b = 0, fa = "kz", fb = "kz", rf = 0, karten = null;
+const FORM = { sep: G.sepH, kz: G.kzH, ct: G.ctH };
+
+// ---------- Kinderansicht ----------
+const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
+const vgl = T.blk(0, 150, 1600, 0, "vergleich");
+const um = T.blk(0, 300, 1600, 0, "umschrift"); um.hidden = true;
+const wahl = T.blk(0, 460, 1600, 0, "wahl antworten");
+const rueck = T.blk(100, 620, 1400, 0, "rueck");
+const hilfeKn = T.knopf("Hilfe", () => { um.hidden = false; hilfeKn.hidden = true; rf++; });
+const weiterKn = T.knopf("Weiter", () => neu(), "haupt"); weiterKn.dataset.runde = "aus";
+T.kinderknoepfe(hilfeKn, weiterKn);
+
+// ---------- Lehrkraftmenü ----------
+const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 Kommazahlen bis 10 €" }, { wert: 2, text: "2 gemischt bis 20 €" }, { wert: 3, text: "3 Stolperfallen" }], 1, v => { stufe = v; neu(); }, "vg-stufe");
+stufe = stufenWahl.wert;
+G.menue(T, { titel: "Beträge vergleichen", beschreibung: "<, > oder = einsetzen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl] });
+
+// ---------- Aufgaben ----------
+const z = T.zufall;
+function paar() {
+  if (stufe === 1) {
+    const x = z(1, 9) * 100 + z(0, 9) * 10;
+    const y = T.wahl([x, x + T.wahl([10, 20, 100, -10, -100]), x + T.wahl([10, -10, 90, -90]), z(1, 9) * 100 + z(0, 9) * 10]);
+    return [x, Math.max(10, y), "kz", "kz"];
+  }
+  if (stufe === 2) {
+    const x = z(1, 19) * 100 + z(0, 99);
+    const d = () => T.wahl([1, 10, 100, -1, -10, -100]);
+    const y = T.wahl([x, x + d(), x + d(), z(1, 19) * 100 + z(0, 99)]);
+    const f = T.mischen(["kz", T.wahl(["sep", "ct"])]);
+    return [x, Math.max(1, y), f[0], f[1]];
+  }
+  // Stufe 3: Ziffern vertauscht, Null vergessen, Euro und Cent verwechselt
+  const e = z(1, 9), ct = z(1, 9) * 10 + z(0, 9);
+  const fallen = [
+    () => [e * 100 + Math.floor(ct / 10), e * 100 + ct - ct % 10, "kz", "ct"],   // 6,09 € und 690 ct
+    () => [z(1, 9), z(1, 9) * 10, "ct", "kz"],                                    // 5 ct und 0,50 €
+    () => { const v = z(11, 99); return [v, v * 100, "ct", "kz"]; },             // 88 ct und 88,00 €
+    () => { const v = z(1, 9) * 100; return [v, v, "ct", "kz"]; },               // 300 ct und 3,00 €
+    () => { const v = z(10, 99) * 100 + z(1, 9); return [v, v, "sep", "kz"]; },  // 12 € 5 ct und 12,05 €
+    () => { const v = z(10, 99) * 100 + z(1, 99); return [v, v + T.wahl([-100, 100, -1, 1]), "kz", "ct"]; },
+  ];
+  const [x, y, f1, f2] = T.wahl(fallen)();
+  return T.zufall(0, 1) ? [x, y, f1, f2] : [y, x, f2, f1];
+}
+const zeichen = () => a < b ? "<" : a > b ? ">" : "=";
+function neu() {
+  T.stop(); rf = 0; um.hidden = true; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
+  let p; do { p = paar(); } while (p[0] < 1 || p[1] < 1);
+  [a, b, fa, fb] = p;
+  auftrag.textContent = "Setze ein: <, > oder =";
+  vgl.innerHTML = `<div class="betrag links">${FORM[fa](a)}</div><div class="mitte" aria-label="Lücke"></div><div class="betrag rechts">${FORM[fb](b)}</div>`;
+  um.innerHTML = `<div class="links">${G.kzH(a)}</div><div></div><div class="rechts">${G.kzH(b)}</div>`;
+  const opts = ["<", "=", ">"].map(s => ({ html: s, ok: s === zeichen() }));
+  karten = G.antworten(wahl, opts, {
+    onOk: () => { setze(); T.melde(rueck, "ok", `${T.lob()} ${G.ohne(G.kzH(a))} ${zeichen()} ${G.ohne(G.kzH(b))}`); fertig(); },
+    onNein: () => { rf++; T.melde(rueck, "noch", "Noch nicht. Schreibe beide Beträge als Kommazahl und vergleiche."); } });
+  return `vg-${a}-${b}-${fa}-${fb}`;
+}
+function setze() { const m = vgl.querySelector(".mitte"); m.textContent = zeichen(); m.classList.add("ok"); }
+function fertig(gezeigt) { hilfeKn.hidden = true; weiterKn.hidden = false; if (!gezeigt) T.fertig(rf === 0); }
+function loesung() { if (!karten) return; karten.zeigeLoesung(); setze(); um.hidden = false; T.melde(rueck, "grau", `${G.ohne(G.kzH(a))} ${zeichen()} ${G.ohne(G.kzH(b))}`); fertig(true); }
+
+if (!T.runde({ id: "vergleichen", neu: s => { stufe = s; return neu(); } })) neu();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+/* Aufgabenspeicher – Druckbausteine „Rechnen mit Geld“ (Präfix ag-) */
+.ag-2spalten{display:grid;grid-template-columns:1fr 1fr;gap:4mm 8mm;align-items:start}
+.ag-feld{display:flex;flex-direction:column;gap:2mm}
+.ag-boerse{border:.4mm solid #000;border-radius:4mm;min-height:22mm;padding:2mm 3mm;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1.5mm 2.5mm;background:#fff}
+.ag-boerse svg,.ag-rest svg{display:inline-block;vertical-align:middle}
+.ag-boerse svg text,.ag-rest svg text{font-family:Arial,sans-serif}
+.ag-antwort{font-size:14pt;text-align:right}
+.ag-zeilen{display:flex;flex-direction:column;gap:3mm;font-size:14pt;line-height:1.6}
+.ag-2spalten.ag-zeilen{display:grid}
+.ag-tab td,.ag-tab th{min-width:30mm}
+.ag-tab td{font-size:14pt}
+.ag-stw td{min-width:11mm;height:10mm}
+.ag-stw th{font-size:10pt;padding:1mm 1.5mm}
+.ag-stw .ag-l{text-align:left;white-space:nowrap;border:0;font-size:13pt;padding:0 2mm}
+.ag-stw tr:first-child th:first-child,.ag-stw tr:first-child th:last-child{border:0;background:none}
+.ag-stw .ag-komma{border-right:1.2mm solid #000}
+.ag-tipp{font-size:11pt;color:#444;margin-top:2mm}
+.ag-vgl>div{display:flex;align-items:center;gap:3mm;font-size:14pt}
+.ag-vgl>div span:first-child{flex:1;text-align:right}
+.ag-vgl>div span:last-child{flex:1}
+.ag-kreis{width:9mm;height:9mm;border:.4mm solid #000;border-radius:50%;flex:none}
+.ag-rest td{height:16mm}
+.ag-preise{display:flex;flex-wrap:wrap;gap:2mm 6mm;border:.35mm dashed #000;border-radius:2mm;padding:2mm 4mm;margin-bottom:3mm;font-size:13pt}
+.ag-karten{display:flex;flex-wrap:wrap;gap:3mm;margin-bottom:3mm}
+.ag-karten span{border:.4mm solid #000;border-radius:2mm;padding:2mm 4mm;font-size:14pt;min-width:26mm;text-align:center;background:#fff}
+.ag-bon{border:.4mm solid #000;border-radius:2mm;padding:2mm 4mm;font-size:13pt;display:flex;flex-direction:column;gap:1mm}
+.ag-bon>div:not(.ag-check){display:flex;justify-content:space-between;gap:4mm}
+.ag-bon .ag-summe{border-top:.5mm solid #000;padding-top:1mm;font-weight:700}
+.ag-check{margin:2mm 0 1mm;font-size:12pt}

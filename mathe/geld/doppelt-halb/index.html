@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Doppelt und halb – Rechnen mit Geld</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120401">
+<link rel="stylesheet" href="../gemeinsam/geld.css?v=2026121502">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120901">
+<style>
+.frage{position:absolute;left:0;width:1600px;top:110px}
+.bild{position:absolute;left:100px;width:1400px;top:250px;height:200px;display:flex;justify-content:center;align-items:center;gap:40px}
+.bild .boerse{padding:10px 18px;gap:8px 12px;min-height:170px}
+.bild .zeichen{font-size:72px;font-weight:700}
+.wahl{position:absolute;left:0;width:1600px;top:490px}
+.ruhig .rueck{top:640px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ titel: "Doppelt und halb",
+ teile: [
+  { h: "Worum geht es?", text: "Geldbeträge verdoppeln und halbieren. Die Kinder tippen das Ergebnis an." },
+  { h: "So geht es", punkte: [
+    "Oben steht der Betrag und die Frage: das Doppelte oder die Hälfte?",
+    "**Hilfe** zeigt das Geld: beim Verdoppeln zweimal dasselbe Geld, beim Halbieren das Geld in zwei gleichen Teilen.",
+    "Tipp zum Halbieren: erst die Hunderter, dann die Zehner, dann die Einer halbieren.",
+    "**Weiter** zeigt die nächste Aufgabe." ] },
+  { h: "Im Lehrkraftmenü", punkte: [
+    "**Rechnung**: Verdoppeln, Halbieren oder gemischt.",
+    "**Stufe** 1: volle Euro bis 100 €. 2: volle Euro bis 1000 €. 3: Kommazahlen (z. B. 2,35 €).",
+    "**Lösung zeigen** zeigt das Geld und das Ergebnis." ] } ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026121001"></script>
+<script src="../gemeinsam/geld.js?v=2026121501"></script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120401"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script>
+const T = Tafel, G = Geld, S = T.buehne();
+let stufe = 1, c = 0, erg = 0, art = "doppelt", rf = 0, karten = null, letzte = -1;
+
+// ---------- Kinderansicht ----------
+const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
+const frage = T.blk(0, 110, 1600, 0, "frage betrag");
+const bild = T.blk(100, 250, 1400, 200, "bild"); bild.hidden = true;
+const wahl = T.blk(0, 490, 1600, 0, "wahl antworten");
+const rueck = T.blk(100, 640, 1400, 0, "rueck");
+const hilfeKn = T.knopf("Hilfe", () => { bild.hidden = false; hilfeKn.hidden = true; rf++; });
+const weiterKn = T.knopf("Weiter", () => neu(), "haupt"); weiterKn.dataset.runde = "aus";
+T.kinderknoepfe(hilfeKn, weiterKn);
+
+// ---------- Lehrkraftmenü ----------
+const artWahl = T.gruppe("Rechnung", [{ wert: "mix", text: "gemischt" }, { wert: "doppelt", text: "Verdoppeln" }, { wert: "halb", text: "Halbieren" }], "mix", () => neu(), "dh-art");
+const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 bis 100 €" }, { wert: 2, text: "2 bis 1000 €" }, { wert: 3, text: "3 Kommazahlen" }], 1, v => { stufe = v; neu(); }, "dh-stufe");
+stufe = stufenWahl.wert;
+G.menue(T, { titel: "Doppelt und halb", beschreibung: "Geldbeträge verdoppeln und halbieren.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [artWahl, stufenWahl] });
+
+// ---------- Aufgaben ----------
+const z = T.zufall;
+// Ein Betrag, dessen Ergebnis gut zu legen ist (alles in Cent)
+function betrag(doppelt) {
+  if (stufe === 1) return doppelt ? z(1, 9) * 500 + T.wahl([0, 0, 100, 200]) : z(1, 10) * 1000 + T.wahl([0, 0, 200, 400]);
+  if (stufe === 2) return doppelt ? z(2, 49) * 1000 + T.wahl([0, 500, 0]) : z(1, 49) * 2000 + T.wahl([0, 1000, 0]);
+  return doppelt ? z(1, 9) * 100 + z(1, 9) * 10 + T.wahl([0, 5]) : z(1, 9) * 200 + z(1, 9) * 20;
+}
+const muster = x => G.wenigste(x).map(v => G.stueck(v, v >= 500 ? .5 : .75)).join("");
+function neu() {
+  T.stop(); rf = 0; bild.hidden = true; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
+  art = artWahl.wert === "mix" ? T.wahl(["doppelt", "halb"]) : artWahl.wert;
+  do { c = betrag(art === "doppelt"); } while (c === letzte); letzte = c;
+  erg = art === "doppelt" ? c * 2 : c / 2;
+  auftrag.textContent = art === "doppelt" ? "Wie viel ist das Doppelte?" : "Wie viel ist die Hälfte?";
+  frage.innerHTML = G.nettH(c);
+  bild.innerHTML = art === "doppelt"
+    ? `<div class="boerse">${muster(c)}</div><span class="zeichen">+</span><div class="boerse">${muster(c)}</div>`
+    : `<div class="boerse">${muster(c / 2)}</div><span class="zeichen">|</span><div class="boerse">${muster(c / 2)}</div>`;
+  // typische Fehler: das andere gerechnet, Übertrag vergessen, um 10 oder 100 daneben
+  const kand = [art === "doppelt" ? c / 2 : c * 2, erg + 100, erg - 100, erg + 10, erg - 10, erg + 1000, erg - 1000];
+  const falsch = T.mischen(kand.filter(x => x > 0 && x !== erg && x % 1 === 0 && (stufe === 3 || x % 100 === 0)));
+  const auswahl = [...new Set(falsch)].slice(0, 2);
+  const opts = T.mischen([{ html: G.nettH(erg), ok: true }, ...auswahl.map(x => ({ html: G.nettH(x), ok: false }))]);
+  karten = G.antworten(wahl, opts, {
+    onOk: () => { T.melde(rueck, "ok", `${T.lob()} ${satz()}`); fertig(); },
+    onNein: () => { rf++; T.melde(rueck, "noch", art === "doppelt" ? "Noch nicht. Rechne den Betrag zweimal." : "Noch nicht. Verteile auf zwei gleiche Teile."); } });
+  return `dh-${art}-${c}`;
+}
+const satz = () => art === "doppelt" ? `Das Doppelte von ${G.nett(c)} ist ${G.nett(erg)}.` : `Die Hälfte von ${G.nett(c)} ist ${G.nett(erg)}.`;
+function fertig(gezeigt) { hilfeKn.hidden = true; weiterKn.hidden = false; if (!gezeigt) T.fertig(rf === 0); }
+function loesung() { if (!karten) return; karten.zeigeLoesung(); bild.hidden = false; T.melde(rueck, "grau", satz()); fertig(true); }
+
+if (!T.runde({ id: "doppelt-halb", neu: s => { stufe = s; return neu(); } })) neu();
+</script>
+</body>
+</html>

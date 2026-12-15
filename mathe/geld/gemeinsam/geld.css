@@ -29,3 +29,11 @@
 .stw-geld .h{font-size:22px;font-weight:700;border-bottom:3px solid var(--ink)}
 .stw-geld .d{font-size:64px;font-weight:700;line-height:1.1}
 .stw-geld .k{font-size:64px;font-weight:700;display:grid;place-items:end center;line-height:1.1}
+/* Preisschilder (Klassen-Laden, Reicht das Geld?) */
+.schild{position:relative;display:flex;flex-direction:column;justify-content:space-between;text-align:left;background:#fff;border:3px solid var(--ink);
+  border-radius:10px 30px 30px 10px;padding:16px 22px 16px 54px;font-family:var(--font);color:var(--ink)}
+.schild::before{content:"";position:absolute;left:18px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:3px solid var(--ink)}
+.schild .nm{font-size:30px;line-height:1.15}
+.schild .pr{font-size:52px;font-weight:700;white-space:nowrap}
+/* Geldbörse: Geldstücke zum Zählen */
+.boerse{border:3px solid var(--line);border-radius:22px;background:#fff;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:12px 22px;padding:16px}

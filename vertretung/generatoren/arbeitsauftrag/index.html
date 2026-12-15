@@ -8,6 +8,7 @@
 <title>Arbeitsauftrag zusammenstellen – Vertretungsbaukasten</title>
 <link rel="stylesheet" href="../../../gemeinsam/silben.css">
 <link rel="stylesheet" href="../../gemeinsam/druck.css?v=2026112301">
+<link rel="stylesheet" href="../../aufgabenspeicher/geld.css?v=2026121501">
 <style>
 .steuer [hidden]{display:none!important}
 /* Einstellungen: Gewichtung */
@@ -104,7 +105,8 @@ table.ab-100{border-collapse:collapse;font-size:8pt}
 <script src="../../gemeinsam/inhalte.js?v=2026112301"></script>
 <script src="../../gemeinsam/bilder.js?v=2026112301"></script>
 <script src="../../gemeinsam/geschichten.js?v=2026120401"></script>
-<script src="../../aufgabenspeicher/speicher.js?v=2026112701"></script>
+<script src="../../../mathe/geld/gemeinsam/geld.js?v=2026121501"></script>
+<script src="../../aufgabenspeicher/speicher.js?v=2026121501"></script>
 <script src="../../gemeinsam/druck.js?v=2026112301"></script>
 <script>
 const D = Druck, A = AUFGABEN;
@@ -122,6 +124,18 @@ const themenMit = cfg => { const p = passend(cfg); return THEMEN.filter(t => p.s
 const zeitVon = cfg => cfg.zeit === "frei" ? Math.max(5, Math.min(240, +cfg.zeitFrei || 30)) : cfg.zeit;
 // Grundeinstellung der Inhalte: alle Fächer und Themen gewählt
 const inhaltStd = () => Object.fromEntries(FAECHER.map(f => [f, { an: true, modus: "wahl", themen: Object.fromEntries(themenVon(f).map(t => [t, true])), anzahl: 1 }]));
+// Aufruf mit ?thema=… (z. B. von der Seite „Rechnen mit Geld“): nur dieses Thema wählen, danach Adresse aufräumen
+try {
+  const th = new URLSearchParams(location.search).get("thema");
+  if (th && A.THEMEN[th]) {
+    const c = JSON.parse(localStorage.getItem("vb-druck-arbeitsauftrag") || "{}"), fach = A.THEMEN[th].fach;
+    c.inhalt = Object.fromEntries(FAECHER.map(f => [f, { an: f === fach, modus: "wahl", themen: Object.fromEntries(themenVon(f).map(t => [t, t === th])), anzahl: 1 }]));
+    // Klasse und Niveau so setzen, dass es genug Aufgabenarten gibt
+    if (A.BAUSTEINE.filter(b => b.thema === th && b.klassen.includes(c.klasse) && b.niveaus.includes(c.niveau)).length < 3) { c.klasse = "Klasse 3"; c.niveau = 2; }
+    localStorage.setItem("vb-druck-arbeitsauftrag", JSON.stringify(c));
+    history.replaceState(null, "", location.pathname);
+  }
+} catch (e) {}
 
 // Anteile einer Gruppe auf 100 % bringen (10er-Schritte, mindestens 10 %) – gleich für Regler und Planung
 const normiere = (ids, roh) => {

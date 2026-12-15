@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Kassenbon prüfen – Rechnen mit Geld</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120401">
+<link rel="stylesheet" href="../gemeinsam/geld.css?v=2026121502">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120901">
+<style>
+.bon{position:absolute;left:100px;width:780px;top:100px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:22px 36px;font-size:52px;line-height:1.4}
+.bon .z{display:flex;justify-content:space-between;gap:20px}
+.bon .z span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bon .strich{border-top:3px solid var(--ink);margin:10px 0 14px}
+.bon .fett{font-weight:700}
+.bon .frag{outline:4px dashed var(--line);outline-offset:4px;border-radius:6px}
+.bon .frag.ok{outline:4px solid var(--ok)}
+.rechts{position:absolute;left:940px;width:600px;top:120px;display:flex;flex-direction:column;gap:26px}
+.rechts .frage{font-size:40px;font-weight:700}
+.rechts .antworten{justify-content:flex-start;gap:20px}
+.rechts .antworten .knopf{min-width:200px;font-size:44px;min-height:96px}
+.hilfe{position:absolute;left:940px;width:620px;top:470px;font-size:32px;line-height:1.5;color:#55605a}
+.ruhig .rueck{top:740px;left:100px;right:60px;text-align:left}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ titel: "Kassenbon prüfen",
+ teile: [
+  { h: "Worum geht es?", text: "Auf dem Kassenbon stehen Preise und eine Summe (oder das Rückgeld). Manchmal hat sich die Kasse verrechnet. Die Kinder prüfen nach." },
+  { h: "So geht es", punkte: [
+    "Schritt 1: „Stimmt.“ oder „Stimmt nicht.“ antippen.",
+    "Schritt 2 (nur wenn es nicht stimmt): den richtigen Betrag antippen.",
+    "**Hilfe** rechnet Euro und Cent getrennt vor: erst die Cent, dann die Euro zusammenzählen.",
+    "Typische Fehler auf dem Bon: Übertrag bei den Cent vergessen, um 10 ct oder 1 € verrechnet." ] },
+  { h: "Im Lehrkraftmenü", punkte: [
+    "**Stufe** 1: zwei Preise in 10-ct-Schritten. 2: drei Preise, beliebige Cent. 3: vier Preise.",
+    "**Prüfen**: die Summe oder das Rückgeld (dann steht auch „bezahlt“ auf dem Bon).",
+    "**Lösung zeigen** zeigt die richtige Rechnung." ] } ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026121001"></script>
+<script src="../gemeinsam/geld.js?v=2026121501"></script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120401"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script>
+const T = Tafel, G = Geld, S = T.buehne();
+let stufe = 1, posten = [], summe = 0, bezahlt = 0, richtig = 0, gezeigt = 0, rf = 0, schritt = 1, karten = null;
+const WAREN = ["Brot", "Milch", "Äpfel", "Käse", "Nudeln", "Reis", "Joghurt", "Bananen", "Butter", "Eier", "Tomaten", "Saft", "Müsli", "Gurke", "Honig", "Kekse"];
+
+// ---------- Kinderansicht ----------
+const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
+const bon = T.blk(100, 100, 780, 0, "bon");
+const rechts = T.blk(940, 120, 600, 0, "rechts");
+const frageEl = T.el("div", "frage"), wahl = T.el("div", "antworten");
+rechts.append(frageEl, wahl);
+const hilfe = T.blk(940, 470, 620, 0, "hilfe"); hilfe.hidden = true;
+const rueck = T.blk(100, 740, 1100, 0, "rueck");
+const hilfeKn = T.knopf("Hilfe", () => { hilfe.hidden = false; hilfeKn.hidden = true; rf++; });
+const weiterKn = T.knopf("Weiter", () => neu(), "haupt"); weiterKn.dataset.runde = "aus";
+T.kinderknoepfe(hilfeKn, weiterKn);
+
+// ---------- Lehrkraftmenü ----------
+const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 zwei Preise" }, { wert: 2, text: "2 drei Preise" }, { wert: 3, text: "3 vier Preise" }], 1, v => { stufe = v; neu(); }, "kb-stufe");
+const artWahl = T.gruppe("Prüfen", [{ wert: "summe", text: "Summe" }, { wert: "rueck", text: "Rückgeld" }], "summe", () => neu(), "kb-art");
+stufe = stufenWahl.wert;
+G.menue(T, { titel: "Kassenbon prüfen", beschreibung: "Hat sich die Kasse verrechnet?", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, artWahl] });
+
+// ---------- Aufgaben ----------
+const z = T.zufall;
+const rueckMode = () => artWahl.wert === "rueck";
+function neu() {
+  T.stop(); rf = 0; schritt = 1; hilfe.hidden = true; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
+  const n = stufe + 1;
+  const namen = T.mischen(WAREN).slice(0, n);
+  posten = namen.map(nm => [nm, stufe === 1 ? z(5, 40) * 10 : z(50, 650)]);
+  summe = G.summe(posten.map(p => p[1]));
+  bezahlt = [500, 1000, 2000, 5000].find(x => x > summe) || 10000;
+  richtig = rueckMode() ? bezahlt - summe : summe;
+  // in gut der Hälfte der Fälle steht ein Fehler auf dem Bon
+  const fehler = [richtig - 100, richtig + 100, richtig + 10, richtig - 10, richtig - (rueckMode() ? 0 : 100)].filter(x => x > 0 && x !== richtig);
+  gezeigt = T.zufall(0, 9) < 6 ? T.wahl(fehler) : richtig;
+  auftrag.textContent = rueckMode() ? "Stimmt das Rückgeld auf dem Kassenbon?" : "Stimmt die Summe auf dem Kassenbon?";
+  const zeile = (a, b, cls = "") => `<div class="z ${cls}"><span>${a}</span><span>${b}</span></div>`;
+  bon.innerHTML = posten.map(([nm, p]) => zeile(nm, G.kz(p))).join("") + `<div class="strich"></div>` +
+    (rueckMode()
+      ? zeile("Summe", G.kz(summe), "fett") + zeile("bezahlt", G.kz(bezahlt)) + zeile("Rückgeld", G.kz(gezeigt), "fett frag")
+      : zeile("Summe", G.kz(gezeigt), "fett frag"));
+  hilfe.innerHTML = rueckMode()
+    ? `Ergänze von ${G.kz(summe)} bis ${G.kz(bezahlt)}:<br>${G.kz(summe)} + ___ = ${G.kz(bezahlt)}`
+    : `Cent: ${posten.map(p => p[1] % 100 + " ct").join(" + ")} = ${G.summe(posten.map(p => p[1] % 100))} ct<br>` +
+      `Euro: ${posten.map(p => Math.floor(p[1] / 100) + " €").join(" + ")} = ${G.summe(posten.map(p => Math.floor(p[1] / 100)))} €`;
+  frageEl.textContent = rueckMode() ? "Stimmt das Rückgeld?" : "Stimmt die Summe?";
+  karten = G.antworten(wahl, [{ html: "Stimmt.", ok: gezeigt === richtig }, { html: "Stimmt nicht.", ok: gezeigt !== richtig }], {
+    onOk: () => gezeigt === richtig ? geschafft() : schritt2(),
+    onNein: () => { rf++; T.melde(rueck, "noch", "Noch nicht. Rechne selbst nach."); } });
+  return `kb-${artWahl.wert}-${posten.map(p => p[1]).join(".")}-${gezeigt}`;
+}
+function schritt2() {
+  schritt = 2; T.melde(rueck, "", "");
+  frageEl.textContent = rueckMode() ? "Wie viel Rückgeld ist richtig?" : "Wie viel ist die richtige Summe?";
+  const falsch = T.mischen([gezeigt, richtig + 100, richtig - 100, richtig + 10, richtig - 10].filter((x, i, l) => x > 0 && x !== richtig && l.indexOf(x) === i));
+  const opts = T.mischen([{ html: G.kzH(richtig), ok: true }, ...falsch.slice(0, 2).map(x => ({ html: G.kzH(x), ok: false }))]);
+  karten = G.antworten(wahl, opts, { onOk: () => geschafft(), onNein: () => { rf++; T.melde(rueck, "noch", "Noch nicht. Zähle erst die Cent, dann die Euro."); } });
+}
+function geschafft(lsg) {
+  bon.querySelector(".frag").classList.add("ok");
+  if (!lsg) T.melde(rueck, "ok", `${T.lob()} ${satz()}`);
+  hilfeKn.hidden = true; weiterKn.hidden = false; if (!lsg) T.fertig(rf === 0);
+}
+const satz = () => rueckMode() ? `Richtig ist: ${G.kz(bezahlt)} − ${G.kz(summe)} = ${G.kz(richtig)}` : `Richtig ist: ${posten.map(p => G.kz(p[1])).join(" + ")} = ${G.kz(richtig)}`;
+function loesung() {
+  if (!karten) return;
+  if (schritt === 1 && gezeigt !== richtig) schritt2();
+  karten.zeigeLoesung(); hilfe.hidden = false; T.melde(rueck, "grau", satz()); geschafft(true);
+}
+
+if (!T.runde({ id: "kassenbon", neu: s => { stufe = s; return neu(); } })) neu();
+</script>
+</body>
+</html>
