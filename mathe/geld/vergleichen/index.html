@@ -37,6 +37,7 @@ window.HINWEISE = {
   { h: "Im Lehrkraftmenü", punkte: [
     "**Stufe** 1: beide als Kommazahl, bis 10 €. 2: verschiedene Schreibweisen, bis 20 €. 3: Stolperfallen wie 6,09 € und 690 ct oder 5 ct und 0,50 €.",
     "**Farben (Euro/Cent)** färbt Euro blau und Cent rot.",
+    "**Cent-Beträge nur bis 999 ct** (beim Öffnen an): Beträge in reiner Cent-Schreibweise bleiben im Zahlenraum bis 1000. Gilt auch für „Drei Schreibweisen“.",
     "Etwa jede vierte Aufgabe ist „gleich viel“." ] } ]
 };
 </script>
@@ -62,7 +63,11 @@ T.kinderknoepfe(hilfeKn, weiterKn);
 // ---------- Lehrkraftmenü ----------
 const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 Kommazahlen bis 10 €" }, { wert: 2, text: "2 gemischt bis 20 €" }, { wert: 3, text: "3 Stolperfallen" }], 1, v => { stufe = v; neu(); }, "vg-stufe");
 stufe = stufenWahl.wert;
-G.menue(T, { titel: "Beträge vergleichen", beschreibung: "<, > oder = einsetzen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl] });
+// Zahlenraum: reine Cent-Beträge höchstens 999 ct (gilt für alle Geld-Tafelbilder, beim Öffnen an)
+let ct999 = T.laden("ct-max999", true);
+const ctSch = T.schalter("Cent-Beträge nur bis 999 ct", ct999, v => { ct999 = v; T.merken("ct-max999", v); neu(); });
+const ctOk = (x, form) => form !== "ct" || !ct999 || x <= 999;
+G.menue(T, { titel: "Beträge vergleichen", beschreibung: "<, > oder = einsetzen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, ctSch] });
 
 // ---------- Aufgaben ----------
 const z = T.zufall;
@@ -95,7 +100,7 @@ function paar() {
 const zeichen = () => a < b ? "<" : a > b ? ">" : "=";
 function neu() {
   T.stop(); rf = 0; um.hidden = true; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
-  let p; do { p = paar(); } while (p[0] < 1 || p[1] < 1);
+  let p; do { p = paar(); } while (p[0] < 1 || p[1] < 1 || !ctOk(p[0], p[2]) || !ctOk(p[1], p[3]));
   [a, b, fa, fb] = p;
   auftrag.textContent = "Setze ein: <, > oder =";
   vgl.innerHTML = `<div class="betrag links">${FORM[fa](a)}</div><div class="mitte" aria-label="Lücke"></div><div class="betrag rechts">${FORM[fb](b)}</div>`;
