@@ -13,6 +13,11 @@
   },
   {
    "fach": "Mathematik",
+   "pfad": "mathe/geld",
+   "titel": "Rechnen mit Geld"
+  },
+  {
+   "fach": "Mathematik",
    "pfad": "mathe/runden",
    "titel": "Runden"
   },

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Münzen und Scheine – Rechnen mit Geld</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120401">
+<link rel="stylesheet" href="../gemeinsam/geld.css?v=2026121501">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120901">
+<style>
+.reihe{position:absolute;left:40px;right:40px;display:flex;justify-content:center;align-items:flex-end;gap:14px 22px;flex-wrap:wrap}
+.reihe .gs-knopf{display:flex;flex-direction:column;align-items:center;gap:6px}
+.reihe .gs-knopf .nm{font-size:26px;font-weight:700;line-height:1.1;text-align:center}
+.reihe .gs-knopf .nm small{display:block;font-size:22px;font-weight:400;color:var(--soft)}
+.reihe .gs-knopf[aria-pressed="true"]{background:#fff4c2}
+.reihe .gs-knopf.weg{visibility:hidden}
+.leer-hinweis{position:absolute;left:0;width:1600px;top:330px;text-align:center;font-size:32px;color:var(--soft)}
+.ruhig .rueck{top:690px;font-size:64px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ titel: "Münzen und Scheine",
+ teile: [
+  { h: "Worum geht es?", text: "Überblick über unser Geld zum gemeinsamen Erarbeiten: 8 Münzen und 7 Scheine. Münzen und Scheine sind vereinfacht gezeichnet. Der 500-€-Schein wird nicht mehr neu ausgegeben, ist aber weiterhin gültig." },
+  { h: "So geht es", punkte: [
+    "Tippen Sie eine Münze oder einen Schein an: Unten erscheint der Wert groß, auf Wunsch auch als Kommazahl.",
+    "**Durcheinander** mischt die Reihe. Die Kinder ordnen mündlich nach dem Wert. **Ordnen** zeigt wieder die richtige Reihenfolge." ] },
+  { h: "Im Lehrkraftmenü", punkte: [
+    "**Zahlenraum**: Nur Geld bis zu diesem Wert wird gezeigt (bis 2 €, 10 €, 100 € oder alles).",
+    "**Kommazahl zeigen** schreibt beim Antippen auch die Kommazahl dazu (50 ct = 0,50 €).",
+    "**Farben (Euro/Cent)** färbt Euro blau und Cent rot.",
+    "Zum Üben mit Rückmeldung: Tafelbild „Nach Wert ordnen“." ] } ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026121001"></script>
+<script src="../gemeinsam/geld.js?v=2026121501"></script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120401"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script>
+const T = Tafel, G = Geld, S = T.buehne();
+let mix = null, gewaehlt = null;
+
+// ---------- Kinderansicht ----------
+const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
+const muenzen = T.blk(40, 150, 1520, 0, "reihe");
+const scheine = T.blk(40, 420, 1520, 0, "reihe");
+const leer = T.blk(0, 330, 1600, 0, "leer-hinweis");
+const rueck = T.blk(100, 690, 1400, 0, "rueck");
+
+// ---------- Lehrkraftmenü ----------
+const raum = T.gruppe("Zahlenraum", [{ wert: 200, text: "bis 2 €" }, { wert: 1000, text: "bis 10 €" }, { wert: 10000, text: "bis 100 €" }, { wert: 50000, text: "alles" }], 50000, () => { mix = null; zeige(); }, "ub-raum");
+let komma = T.laden("ub-komma", false);
+const kommaSch = T.schalter("Kommazahl zeigen", komma, v => { komma = v; T.merken("ub-komma", v); zeigeWert(); });
+G.menue(T, { titel: "Münzen und Scheine", beschreibung: "Unser Geld im Überblick.", extra: [raum, kommaSch] });
+T.menue.steuer("Durcheinander", () => { mix = T.mischen(G.ALLE); gewaehlt = null; zeige(); });
+T.menue.steuer("Ordnen", () => { mix = null; gewaehlt = null; zeige(); });
+
+function zeige() {
+  const liste = (mix || G.ALLE).filter(v => v <= raum.wert);
+  auftrag.textContent = mix ? "Ordne nach dem Wert." : "Unser Geld";
+  const knopf = v => `<button class="gs-knopf" type="button" data-v="${v}" aria-pressed="${v === gewaehlt}">${G.stueck(v, v >= 500 ? .82 : 1)}<span class="nm">${G.wert(v)}</span></button>`;
+  if (mix) { muenzen.innerHTML = liste.slice(0, Math.ceil(liste.length / 2)).map(knopf).join(""); scheine.innerHTML = liste.slice(Math.ceil(liste.length / 2)).map(knopf).join(""); }
+  else { muenzen.innerHTML = liste.filter(v => v < 500).map(knopf).join(""); scheine.innerHTML = liste.filter(v => v >= 500).map(knopf).join(""); }
+  leer.textContent = liste.length ? "" : "In diesem Zahlenraum gibt es kein Geld.";
+  zeigeWert();
+}
+function zeigeWert() {
+  S.querySelectorAll(".gs-knopf").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === gewaehlt));
+  if (gewaehlt == null) return T.melde(rueck, "", "");
+  const v = gewaehlt;
+  T.melde(rueck, "", v < 100 ? `<span class="ct">${v}</span> ct${komma ? ` = ${G.kzH(v)}` : ""}` : `<span class="eu">${v / 100}</span> €${komma ? ` = ${G.kzH(v)}` : ""}`);
+}
+S.addEventListener("click", e => { const b = e.target.closest(".gs-knopf"); if (!b) return; gewaehlt = +b.dataset.v === gewaehlt ? null : +b.dataset.v; zeigeWert(); });
+zeige();
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Nach Wert ordnen – Rechnen mit Geld</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120401">
+<link rel="stylesheet" href="../gemeinsam/geld.css?v=2026121501">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120901">
+<style>
+.vorrat{position:absolute;left:60px;width:1480px;top:130px;height:260px;display:flex;justify-content:center;align-items:center;gap:26px}
+.reihe-ziel{position:absolute;left:60px;width:1480px;top:440px;height:230px;justify-content:flex-start}
+.reihe-ziel .gs-knopf{cursor:default}
+.pfeil-zeile{position:absolute;left:60px;width:1480px;top:676px;display:flex;justify-content:space-between;font-size:26px;color:var(--soft)}
+.ruhig .rueck{top:730px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ titel: "Nach Wert ordnen",
+ teile: [
+  { h: "Worum geht es?", text: "Münzen und Scheine nach ihrem Wert ordnen. Wichtig: Eine große Münze ist nicht immer mehr wert (10 ct ist kleiner als 5 ct, 2 € ist mehr als 50 ct)." },
+  { h: "So geht es", punkte: [
+    "Oben liegen Münzen und Scheine durcheinander. Die Kinder tippen sie der Reihe nach an, **vom kleinsten Wert** zum größten (oder umgekehrt, siehe Menü).",
+    "Passt die Wahl, wandert das Geldstück in die Reihe darunter. Sonst kommt eine kurze Rückmeldung.",
+    "**Weiter** zeigt neue Geldstücke." ] },
+  { h: "Im Lehrkraftmenü", punkte: [
+    "**Stufe** 1: 4 Münzen. 2: 5 Münzen und Scheine bis 50 €. 3: 6 Geldstücke aus allem, mit Fallen wie 10 ct und 5 ct.",
+    "**Reihenfolge**: vom kleinsten oder vom größten Wert aus.",
+    "**Werte zeigen** schreibt den Wert unter jedes Geldstück (Hilfe, beim Öffnen aus)." ] } ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026121001"></script>
+<script src="../gemeinsam/geld.js?v=2026121501"></script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120401"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script>
+const T = Tafel, G = Geld, S = T.buehne();
+let stufe = 1, stuecke = [], gelegt = [], rf = 0, werteAn = false;
+
+// ---------- Kinderansicht ----------
+const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
+const vorrat = T.blk(60, 130, 1480, 260, "vorrat");
+const ziel = T.blk(60, 440, 1480, 230, "ablage reihe-ziel");
+const pfeile = T.blk(60, 676, 1480, 0, "pfeil-zeile");
+const rueck = T.blk(100, 730, 1400, 0, "rueck");
+const weiterKn = T.knopf("Weiter", () => neu(), "haupt"); weiterKn.dataset.runde = "aus";
+T.kinderknoepfe(weiterKn);
+
+// ---------- Lehrkraftmenü ----------
+const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 vier Münzen" }, { wert: 2, text: "2 bis 50 €" }, { wert: 3, text: "3 alles, mit Fallen" }], 1, v => { stufe = v; neu(); }, "or-stufe");
+const richtung = T.gruppe("Reihenfolge", [{ wert: "auf", text: "vom kleinsten Wert" }, { wert: "ab", text: "vom größten Wert" }], "auf", () => neu(), "or-richtung");
+const werteSch = T.schalter("Werte zeigen", false, v => { werteAn = v; zeichne(); });
+stufe = stufenWahl.wert;
+G.menue(T, { titel: "Nach Wert ordnen", beschreibung: "Münzen und Scheine der Reihe nach legen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, richtung], hilfen: [werteSch] });
+
+// ---------- Ablauf ----------
+const sortiert = l => [...l].sort((a, b) => richtung.wert === "auf" ? a - b : b - a);
+function neu() {
+  T.stop(); rf = 0; gelegt = []; weiterKn.hidden = true; T.melde(rueck, "", "");
+  if (stufe === 1) stuecke = T.mischen(G.MUENZEN).slice(0, 4);
+  else if (stufe === 2) stuecke = T.mischen(G.ALLE.filter(v => v >= 5 && v <= 5000)).slice(0, 5);
+  else { const falle = T.wahl([[5, 10], [50, 100], [10, 20], [200, 500]]); stuecke = [...falle, ...T.mischen(G.ALLE.filter(v => !falle.includes(v))).slice(0, 4)]; }
+  stuecke = T.mischen(stuecke);
+  const auf = richtung.wert === "auf";
+  auftrag.textContent = auf ? "Lege der Reihe nach: vom kleinsten Wert zum größten." : "Lege der Reihe nach: vom größten Wert zum kleinsten.";
+  pfeile.innerHTML = auf ? "<span>kleinster Wert</span><span>größter Wert →</span>" : "<span>größter Wert</span><span>kleinster Wert →</span>";
+  zeichne();
+  return `or-${stufe}-${stuecke.join("-")}`;
+}
+const bild = v => `${G.stueck(v, v >= 500 ? .9 : 1.4)}${werteAn ? `<span style="font-size:24px;font-weight:700">${G.wert(v)}</span>` : ""}`;
+function zeichne() {
+  vorrat.innerHTML = ""; ziel.innerHTML = "";
+  stuecke.forEach((v, i) => {
+    const b = T.el("button", "gs-knopf", bild(v)); b.type = "button"; b.setAttribute("aria-label", G.wert(v));
+    b.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:4px";
+    if (gelegt.includes(i)) { b.style.visibility = "hidden"; b.tabIndex = -1; }
+    else b.addEventListener("click", () => tippe(i, b));
+    vorrat.appendChild(b);
+  });
+  gelegt.forEach(i => { const d = T.el("div", "gs-knopf", bild(stuecke[i])); d.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:4px"; ziel.appendChild(d); });
+  ziel.classList.toggle("leer", !gelegt.length); ziel.dataset.leer = "Tippe das erste Geldstück an.";
+}
+function tippe(i, b) {
+  if (gelegt.length === stuecke.length) return;
+  const soll = sortiert(stuecke.filter((_, k) => !gelegt.includes(k)))[0];
+  if (stuecke[i] !== soll) {
+    rf++; b.classList.remove("wackelt"); void b.offsetWidth; b.classList.add("wackelt");
+    T.melde(rueck, "noch", `Noch nicht. Es gibt noch ein Geldstück, das ${richtung.wert === "auf" ? "weniger" : "mehr"} wert ist.`); return;
+  }
+  gelegt.push(i); T.melde(rueck, "", ""); zeichne();
+  if (gelegt.length === stuecke.length) { ziel.classList.add("ok"); T.melde(rueck, "ok", `${T.lob()} Die Reihe stimmt.`); weiterKn.hidden = false; T.fertig(rf === 0); }
+}
+function loesung() {
+  if (gelegt.length === stuecke.length) return;
+  gelegt = stuecke.map((v, i) => i).sort((a, b) => richtung.wert === "auf" ? stuecke[a] - stuecke[b] : stuecke[b] - stuecke[a]);
+  zeichne(); T.melde(rueck, "grau", "So ist die Reihe richtig."); weiterKn.hidden = false;
+}
+
+if (!T.runde({ id: "ordnen", neu: s => { stufe = s; return neu(); } })) neu();
+</script>
+</body>
+</html>

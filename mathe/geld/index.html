@@ -2,383 +2,85 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
 <meta name="robots" content="noindex, nofollow">
-<title>Rechnen mit Geld</title>
+<title>Rechnen mit Geld – Tafelbilder</title>
+<meta name="description" content="Sechs interaktive Tafelbilder zum Rechnen mit Geld.">
+<link rel="stylesheet" href="../../gemeinsam/zurueck.css">
 <style>
 @font-face{font-family:"Andika";src:url("../../fonts/Andika-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Andika";src:url("../../fonts/Andika-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10151d);--ink:light-dark(#18202c,#eef1f6);--soft:light-dark(#f1f4f9,#19212c);--line:light-dark(#d3d9e3,#2e3846);--e:light-dark(#1f4fd1,#8aabff);--c:light-dark(#d01f39,#ff7a8a);--g:light-dark(#a87a00,#f2c14e);--ok:light-dark(#0f7a45,#62d69c);--band:light-dark(#1f4fd1,#16308a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,h4{line-height:1.1;margin:0}
-b.e{color:var(--e)}b.c{color:var(--c)}
-button,input,select{font:inherit;font-size:17px;color:inherit}
-button,select{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:6px 14px;cursor:pointer}
-button:hover{border-color:var(--e)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--g);outline-offset:2px}
-button.pri{background:var(--e);border-color:var(--e);color:#fff;font-weight:700}
-input{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:6px 12px;font-size:17px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.card{background:var(--soft);border-radius:18px;padding:clamp(14px,2.4vw,26px)}
-.pc{display:block;filter:drop-shadow(0 2px 2px #0003)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{
+  --bg:#f4f7f4; --card:#ffffff; --ink:#1d2320; --soft:#5d6862; --line:#d5ddd7; --accent:#2f7d4f; --mathe:#2f6fb0; --mathe-bg:#e4eef8;
+  --font:"Andika","Segoe UI",system-ui,-apple-system,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#151a17; --card:#1f2622; --ink:#e8eee9; --soft:#a9b4ad; --line:#334039; --accent:#6cc28f; --mathe:#7fb0e6; --mathe-bg:#1e2c3b; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 56px}
+.zurueck-zeile{max-width:none;margin:0 0 20px}
+h1{font-size:clamp(30px,5vw,44px);margin:0 0 4px;line-height:1.15}
+.unter{margin:0;color:var(--soft);max-width:62ch}
+.regel{display:flex;gap:18px;align-items:center;margin:22px 0 0;padding:16px 20px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);max-width:720px}
+.regel strong{display:block;font-size:20px}
+.regel .gross{font-size:30px;font-weight:700;white-space:nowrap}
+.gruppe{margin-top:30px}.gruppe h2{font-size:22px;margin:0 0 12px;color:var(--soft);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.regel{flex-direction:column;align-items:flex-start}}
+a.kachel{display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr;gap:6px 16px;align-items:start;text-decoration:none;color:inherit;background:var(--card);
+  border:2px solid var(--line);border-radius:16px;padding:18px;min-width:0;transition:border-color .15s,transform .15s}
+a.kachel:hover{border-color:var(--mathe);transform:translateY(-2px)}
+a.kachel:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sym{grid-row:span 2;width:64px;height:64px;border-radius:14px;border:2px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+.sym svg{width:44px;height:44px}
+.nr{font-size:14px;font-weight:700;color:var(--mathe)}
+.kachel strong{font-size:21px;line-height:1.25}
+.kachel span.desc{color:var(--soft);font-size:16px}
+footer{margin-top:44px;color:var(--soft);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:inherit}
+@media (prefers-reduced-motion: reduce){a.kachel{transition:none}a.kachel:hover{transform:none}}
+.zurueck-zeile{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+a.runde-knopf{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 18px 6px 12px;border:2px solid #2f7d4f;border-radius:12px;background:#e3f2e8;color:#1d2320;
+  font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+a.runde-knopf svg{width:30px;height:30px;color:#2f7d4f}
+a.runde-knopf:hover{background:#cfe9d8}
+a.runde-knopf:focus-visible{outline:4px solid #2f7d4f;outline-offset:2px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<radialGradient id="cu" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f3b48a"/><stop offset="1" stop-color="#a5522a"/></radialGradient>
-<radialGradient id="au" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fbe6a0"/><stop offset="1" stop-color="#c79a2e"/></radialGradient>
-<radialGradient id="ag" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#9aa3ad"/></radialGradient>
-</defs></svg>
-
-<style>
-.top{background:var(--band);color:#fff;padding-block:clamp(18px,3vw,34px) 0}
-.top h1{font-size:clamp(32px,5vw,50px);font-weight:700}
-.top p{margin:4px 0 16px;opacity:.85}
-.tabs{position:sticky;top:0;z-index:5;background:var(--band);padding-block:8px 10px}
-.tabs .row{gap:8px}
-.tabs a{color:#fff;text-decoration:none;padding:9px 16px;border-radius:12px;min-height:44px;display:flex;align-items:center;font-weight:700;background:#ffffff1f}
-.tabs a[aria-current=page]{background:#fff;color:#1f4fd1}
-main section{padding-block:clamp(20px,3vw,40px)}
-main h2{font-size:clamp(28px,4vw,40px);margin-bottom:14px}
-</style>
-<header class="top"><div class="wrap"><a href="../../" style="color:#fff;font-weight:700;text-decoration:none;display:inline-block;margin-bottom:6px">← Startseite</a><h1>Rechnen mit Geld</h1><p>Tafelbilder für Klasse 3</p></div></header>
-<nav class="tabs" aria-label="Tafelbilder"><div class="wrap row">
-<a href="#schreibweisen">Schreibweisen</a><a href="#ueberblick">Unser Geld</a><a href="#legen">Beträge legen</a><a href="#rueckgeld">Rückgeld</a><a href="#laden">Klassen-Laden</a>
-</div></nav>
-
-<main>
-<style>
-.merk{font-size:clamp(40px,7vw,72px);font-weight:700;text-align:center;padding:12px;margin-bottom:18px;border:4px dashed var(--g);border-radius:20px}
-.g1{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){.g1{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
-.tw{overflow-x:auto}
-table.sw{border-collapse:collapse;width:100%;font-size:clamp(19px,2.4vw,26px)}
-.sw th{font-size:16px;text-align:left;padding:8px 10px;border-bottom:3px solid var(--ink)}
-.sw td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;position:relative}
-.sw tr.on td{background:light-dark(#fff6d6,#2a2615)}
-.sw td.hid,.sw td.hid b{color:transparent}
-.sw td.hid{background:repeating-linear-gradient(45deg,var(--soft) 0 8px,var(--line) 8px 10px)}
-.sw td.hid::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font-weight:700}
-.x{min-height:36px;padding:2px 10px;border:0;background:none;opacity:.5}
-.stw{display:grid;grid-template-columns:repeat(3,1fr) 22px repeat(2,1fr);text-align:center;border:3px solid var(--ink);border-radius:12px;overflow:hidden;margin:10px 0 4px}
-.stw div{padding:6px 2px;border-left:1px solid var(--line)}
-.stw .h{font-size:14px;font-weight:700;background:var(--bg);border-bottom:2px solid var(--ink)}
-.stw .d{font-size:clamp(30px,4vw,44px);font-weight:700}
-.stw .k{border:0;font-size:36px;font-weight:700;display:grid;place-items:end center}
-.stw .h.k{border-bottom:2px solid var(--ink)}
-.side h3{font-size:22px;margin:18px 0 6px}.side h3:first-child{margin-top:0}
-.side ul{margin:0;padding-left:22px}.side li{margin:4px 0}
-.fall{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:20px}
-.no{color:var(--c);font-weight:700}.ja{color:var(--ok);font-weight:700}
-.msg{color:var(--c);font-size:16px;min-height:1.4em;margin:6px 0 0}
-</style>
-<section id="schreibweisen"><div class="wrap">
-<h2>Drei Schreibweisen für einen Betrag</h2>
-<div class="merk"><b class="e">1 €</b> = <b class="c">100 ct</b></div>
-<div class="g1">
- <div class="card">
-  <div class="tw"><table class="sw"><thead><tr><th>Euro und Cent</th><th>Kommazahl</th><th>nur Cent</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="row" style="margin-top:14px">
-   <input id="in" placeholder="z. B. 4,75 € oder 475 ct" aria-label="Betrag eingeben" style="flex:1 1 220px">
-   <button id="add" class="pri">Eintragen</button><button id="rnd">Zufallsbetrag</button>
+<div class="wrap">
+  <div class="zurueck-zeile"><a class="zurueck" href="../../"><span class="pfeil" aria-hidden="true">←</span> Übersicht</a><a class="runde-knopf" href="../../gemeinsam/uebungsrunde/?thema=mathe/geld"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M34 14 A13 13 0 0 0 10 16"/><path d="M10 9 V16 H17"/><path d="M10 30 A13 13 0 0 0 34 28"/><path d="M34 35 V28 H27"/><path d="M22 15.5 L24 20 L28.8 20.4 L25.2 23.6 L26.3 28.3 L22 25.8 L17.7 28.3 L18.8 23.6 L15.2 20.4 L20 20 Z" fill="currentColor" stroke-width="1.5"/></svg>Übungsrunde</a></div>
+  <header>
+    <h1>Rechnen mit Geld</h1>
+    <p class="unter">Sechs Tafelbilder für Klasse 3 – geordnet nach dem Einsatz im Unterricht: einführen, üben, anwenden.</p>
+  </header>
+  <div class="regel">
+    <div><strong>Merke</strong><span class="gross">1 € = 100 ct</span><br>Hinter dem Komma stehen immer zwei Ziffern: 2 € 5 ct = 2,05 €.</div>
   </div>
-  <p class="msg" id="msg"></p>
-  <div class="row"><button id="ueb">Üben: je eine Schreibweise verdecken</button><button id="auf">Alles aufdecken</button></div>
- </div>
- <div class="card side">
-  <h3>Stellenwerttafel: <span id="swt"></span></h3>
-  <div class="stw" id="stw"></div>
-  <p style="font-size:15px;margin:0">Tippe in der Tabelle auf eine Zeile, um sie hier zu zeigen.</p>
-  <h3>Merkregeln</h3>
-  <ul><li>Das Komma trennt <b class="e">Euro</b> und <b class="c">Cent</b>.</li><li>Hinter dem Komma stehen immer <b>zwei</b> Ziffern.</li><li>Vom Cent-Betrag zur Kommazahl: zwei Stellen von rechts abzählen und das Komma setzen.</li></ul>
-  <h3>Stolperfallen</h3>
-  <div class="fall"><span class="no">✗</span><span>5 ct = 0,5 €</span><span class="ja">✓</span><span>5 ct = 0,<b class="c">05</b> €</span><span class="no">✗</span><span>2 € 5 ct = 2,50 €</span><span class="ja">✓</span><span>2 € 5 ct = 2,<b class="c">05</b> €</span><span class="ja">✓</span><span>3,5 € = 3,<b class="c">50</b> € = 350 ct</span></div>
- </div>
+  <main id="grid"></main>
+  <footer>Tipp: Tafelbild öffnen und mit F11 auf Vollbild schalten. Gebaut für das Smartboard (Bühne 1600 × 900). Auf jeder Seite öffnet das Zahnrad oben rechts das Lehrkraftmenü mit Einstellungen und Hinweisen. Münzen und Scheine sind vereinfacht gezeichnet.<br><a href="../../impressum.html">Impressum</a> · <a href="../../datenschutz.html">Datenschutz</a></footer>
 </div>
-</div></section>
-
-<style>
-.ctl{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.ctl{grid-template-columns:auto auto 1fr}}
-.ctl label{display:block;font-size:15px;font-weight:700;margin-bottom:4px}
-.ctl input{width:7.5em}
-.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{border:0;border-radius:0}
-.seg button[aria-pressed=true]{background:var(--e);color:#fff;font-weight:700}
-.grp h3{font-size:22px;margin:22px 0 10px}
-.pcs{display:flex;flex-wrap:wrap;gap:16px 18px;align-items:flex-end}
-figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
-figcaption{text-align:center;line-height:1.2;font-weight:700;font-size:19px}
-figcaption small{display:block;font-weight:400;font-size:15px;color:var(--e)}
-.amt{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-top:22px}
-.big{font-size:clamp(44px,8vw,80px);font-weight:700;line-height:1}
-.note{font-size:15px;opacity:.75;margin:10px 0 0}
-</style>
-<section id="ueberblick" hidden><div class="wrap">
-<h2>Unser Geld im Überblick</h2>
-<div class="card ctl">
- <div><label>Zahlenraum</label><div class="row"><span>von</span><input id="von" type="number" min="0" max="1000" step="0.01" inputmode="decimal"><span>bis</span><input id="bis" type="number" min="0" max="1000" step="0.01" inputmode="decimal"><span>€</span></div>
-  <div class="row" style="margin-top:8px" id="pre"><button data-b="10">bis 10 €</button><button data-b="20">bis 20 €</button><button data-b="100">bis 100 €</button><button data-b="1000">bis 1000 €</button></div></div>
- <div><label>Beträge</label><div class="seg"><button id="g1">Nur glatte Euro</button><button id="g2">Auch Kommazahlen</button></div></div>
- <div><label>Ordnen üben</label><div class="row"><button id="mix">Durcheinander</button><button id="ord">Nach Wert ordnen</button></div></div>
-</div>
-<div id="ov"></div>
-<p class="note">Der 500-€-Schein wird nicht mehr neu ausgegeben, ist aber weiterhin gültig. Münzen und Scheine sind vereinfacht gezeichnet.</p>
-<div class="card amt">
- <div class="row" style="justify-content:space-between"><h3 style="font-size:24px">Lege diesen Betrag</h3><div class="row"><button id="za" class="pri">Neuer Betrag</button><button id="zl">Lösung zeigen</button></div></div>
- <div class="big" id="zb"></div>
- <div class="pcs" id="zs"></div>
-</div>
-</div></section>
-
-<style>
-.l1{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){.l1{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}}
-.target{text-align:center;border:4px solid var(--e);border-radius:22px;padding:18px;background:var(--bg)}
-.way{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;background:var(--bg);cursor:pointer}
-.way.on{border-color:var(--e);border-width:3px}
-.way.best{border-style:dashed;border-color:var(--g);cursor:default}
-.way h4{font-size:18px;margin-bottom:8px}
-.way .pcs{gap:8px;min-height:50px}
-.pb{border:0;background:none;padding:0;min-height:0}
-.st{margin:8px 0 0;font-weight:700}.ok{color:var(--ok)}
-.pal{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.pal button{padding:4px;border-radius:12px;background:var(--bg)}
-</style>
-<section id="legen" hidden><div class="wrap">
-<h2>Beträge legen: viele Wege</h2>
-<div class="l1">
- <div>
-  <div class="target"><div style="font-size:17px">Lege</div><div class="big" id="lt"></div></div>
-  <div class="row" style="margin-top:12px"><button id="ln" class="pri">Neuer Betrag</button><label for="lmax" style="font-size:15px">bis</label><select id="lmax"><option value="200">2 €</option><option value="500">5 €</option><option value="1000" selected>10 €</option><option value="2000">20 €</option></select></div>
-  <div class="row" style="margin-top:10px"><button id="lb">Weg mit wenigsten Münzen</button><button id="lc">Alles leeren</button></div>
-  <p style="font-size:15px;margin-top:12px">Tippe einen Weg an und lege dann Geld hinein. Tippe auf ein gelegtes Geldstück, um es wieder wegzunehmen.</p>
- </div>
- <div><div id="lw"></div><div class="card"><h4 style="font-size:18px">Geld zum Legen</h4><div class="pal" id="lp"></div></div></div>
-</div>
-</div></section>
-
-<style>
-.r1{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
-.r1 label{display:block;font-size:15px;font-weight:700;margin-bottom:4px}
-#nlw{margin-top:18px;background:var(--bg);border-radius:16px;border:2px solid var(--line);overflow:hidden}
-#nl{display:block;width:100%;height:200px}
-#nl .ax{stroke:var(--ink);stroke-width:3}
-#nl .tk{stroke:var(--ink);stroke-width:2.5}
-#nl text{fill:var(--ink);font:16px Andika,sans-serif}
-#nl .end{font-weight:700;fill:var(--e)}
-#nl .arc{fill:none;stroke:var(--c);stroke-width:3}
-#nl .jl{fill:var(--c);font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:22px;margin-top:16px}
-.chip{background:var(--bg);border:2px solid var(--c);color:var(--c);font-weight:700;border-radius:999px;padding:2px 14px}
-.res{margin-top:14px;font-size:clamp(24px,3.5vw,34px);font-weight:700}
-</style>
-<section id="rueckgeld" hidden><div class="wrap">
-<h2>Rückgeld durch Ergänzen</h2>
-<div class="card">
- <div class="r1">
-  <div><label for="rp">Preis</label><input id="rp" inputmode="decimal" style="width:8em"></div>
-  <div><label for="rz">Ich bezahle mit</label><select id="rz"></select></div>
-  <button id="rn" class="pri">Nächster Sprung</button><button id="ra">Alle Sprünge</button><button id="r0">Von vorn</button><button id="rr">Neue Aufgabe</button>
- </div>
- <p class="msg" id="rm"></p>
- <div id="nlw"><svg id="nl" role="img" aria-label="Rechenstrich vom Preis bis zum bezahlten Betrag"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g id="nlg"></g></svg></div>
- <div class="chips" id="rc"></div>
- <div class="res" id="rres"></div>
- <div class="pcs" id="rpc" style="margin-top:10px"></div>
-</div>
-</div></section>
-
-<style>
-.s1{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){.s1{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
-.tags{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.tag{position:relative;text-align:left;background:light-dark(#fff8dc,#2b2614);border:2px solid var(--g);border-radius:8px 22px 22px 8px;padding:14px 14px 14px 40px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
-.tag::before{content:"";position:absolute;left:13px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--bg);border:2px solid var(--g)}
-.tn{font-size:17px;line-height:1.2}.tp{font-size:26px;font-weight:700}
-.bk ul{list-style:none;margin:0;padding:0}
-.bk li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:19px}
-.sum{display:flex;justify-content:space-between;font-size:clamp(24px,3vw,32px);font-weight:700;margin-top:12px}
-.pay{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.pay button[aria-pressed=true]{background:var(--e);color:#fff}
-</style>
-<section id="laden" hidden><div class="wrap">
-<h2>Klassen-Laden</h2>
-<div class="s1">
- <div>
-  <div class="row" style="justify-content:space-between;margin-bottom:12px"><span style="font-size:15px">Beispielpreise, gerundet</span><button id="sg" aria-pressed="false">Große Einkäufe zeigen</button></div>
-  <div class="tags" id="st"></div>
- </div>
- <div class="card bk">
-  <h3 style="font-size:24px;margin-bottom:10px">Einkaufskorb</h3>
-  <ul id="sb"></ul>
-  <div class="row" style="margin-top:12px"><button id="su">Überschlag zeigen</button><button id="ss" class="pri">Summe zeigen</button><button id="sc">Leeren</button></div>
-  <p id="sue" style="font-size:19px;margin:10px 0 0"></p>
-  <div class="sum"><span>Zusammen</span><span id="sv"></span></div>
-  <h4 style="font-size:18px;margin-top:16px">Ich bezahle mit</h4>
-  <div class="pay" id="sp"></div>
-  <p class="res" id="sr" style="font-size:24px"></p>
- </div>
-</div>
-</div></section>
-</main>
-
 <script>
-{
-const $=s=>document.querySelector(s);
-const C=[1,2,5,10,20,50,100,200],N=[500,1000,2000,5000,10000,20000,50000],ALL=[...C,...N];
-const pad=r=>String(r).padStart(2,'0');
-const eu=c=>Math.floor(c/100);
-const kz=c=>`${eu(c)},${pad(c%100)} €`;
-const kzH=c=>`<b class=e>${eu(c)}</b>,<b class=c>${pad(c%100)}</b> €`;
-const sepH=c=>`<b class=e>${eu(c)}</b> € <b class=c>${c%100}</b> ct`;
-const ctH=c=>c>=100?`<b class=e>${eu(c)}</b><b class=c>${pad(c%100)}</b> ct`:`<b class=c>${c}</b> ct`;
-const nice=c=>c<100?c+' ct':c%100?kz(c):c/100+' €';
-const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const D={1:16.25,2:18.75,5:21.25,10:19.75,20:22.25,50:24.25,100:23.25,200:25.75};
-const NS={500:[120,62,'#858b92'],1000:[127,67,'#c4483e'],2000:[133,72,'#3b6fc0'],5000:[140,77,'#e0822a'],10000:[147,82,'#3f9459'],20000:[153,82,'#c9a72c'],50000:[160,82,'#7a4e9e']};
-
-function coin(v,s){const d=Math.round(D[v]*2.6*s),k=v<=5?['cu']:v<100?['au']:v==100?['au','ag']:['ag','au'];
- return `<svg class=pc width=${d} height=${d} viewBox="0 0 100 100" role=img aria-label="${nice(v)}"><circle cx=50 cy=50 r=48 fill="url(#${k[0]})" stroke="#0005" stroke-width=1.5 /><circle cx=50 cy=50 r=43 fill=none stroke="#0002" stroke-width=1.5 />${k[1]?`<circle cx=50 cy=50 r=32 fill="url(#${k[1]})" stroke="#0003" />`:''}<text x=50 y=57 text-anchor=middle font-family="Andika,sans-serif" font-size=${v>=100?38:34} font-weight=700 fill="#2b2210">${v<100?v:v/100}</text><text x=50 y=75 text-anchor=middle font-family="Andika,sans-serif" font-size=11 font-weight=700 fill="#2b2210">${v<100?'CENT':'EURO'}</text></svg>`}
-function note(v,s){const[w,h,f]=NS[v],t=v/100;
- return `<svg class=pc width=${Math.round(w*1.2*s)} height=${Math.round(h*1.2*s)} viewBox="0 0 ${w} ${h}" role=img aria-label="${t} €"><rect x=.5 y=.5 width=${w-1} height=${h-1} rx=4 fill="${f}" stroke="#0004" /><rect x=${w*.66} y=6 width=${w*.26} height=${h-12} rx=3 fill="#fff" opacity=.28 /><path d="M${w*.24} ${h-7}V${h*.56}a${w*.12} ${w*.12} 0 0 1 ${w*.24} 0V${h-7}" fill=none stroke="#fff" stroke-width=3 opacity=.5 /><text x=8 y=${h*.38} font-family="Andika,sans-serif" font-size=${h*.32} font-weight=700 fill="#fff">${t}</text><text x=${w-8} y=${h-8} text-anchor=end font-family="Andika,sans-serif" font-size=${h*.17} font-weight=700 fill="#fff">EURO</text></svg>`}
-const piece=(v,s=1)=>v>=500?note(v,s):coin(v,s);
-function greedy(c,den){const out=[];for(const v of [...den].sort((a,b)=>b-a))while(c>=v){out.push(v);c-=v}return out}
-function parse(s){s=s.trim().toLowerCase().replace(/\s+/g,' ');let m;
- if(m=s.match(/^(\d+) ?(€|euro) ?(und )?(\d{1,2}) ?(ct|cent)?$/))return m[1]*100+ +m[4];
- if(m=s.match(/^(\d+)[,.](\d{1,2}) ?(€|euro)?$/))return m[1]*100+(m[2].length==1?m[2]*10:+m[2]);
- if(m=s.match(/^(\d+) ?(ct|cent)$/))return +m[1];
- if(m=s.match(/^(\d+) ?(€|euro)?$/))return m[1]*100;
- return null}
-
-/* 1 Schreibweisen */
-let rows=[345,50,205,700,1299,8],hide=rows.map(()=>-1),sel=0;
-function t1(){
- $('#tb').innerHTML=rows.map((c,i)=>`<tr data-i=${i} class="${i==sel?'on':''}">${[sepH(c),kzH(c),ctH(c)].map((h,j)=>`<td class="${hide[i]==j?'hid':''}" data-j=${j}>${h}</td>`).join('')}<td><button class=x data-del=${i} aria-label="Zeile löschen">×</button></td></tr>`).join('');
- const c=rows[sel]??0,e=String(eu(c)),ed=e.padStart(3,' ').split(''),cd=pad(c%100).split('');
- $('#swt').innerHTML=rows.length?kzH(c):'';
- $('#stw').innerHTML=['100 €','10 €','1 €',',','10 ct','1 ct'].map((l,i)=>`<div class="h${i==3?' k':''}">${i==3?'':l}</div>`).join('')
-  +ed.map(d=>`<div class=d><b class=e>${d.trim()}</b></div>`).join('')+'<div class="d k">,</div>'+cd.map(d=>`<div class=d><b class=c>${d}</b></div>`).join('');
-}
-$('#tb').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){const i=+d.dataset.del;rows.splice(i,1);hide.splice(i,1);sel=Math.max(0,Math.min(sel,rows.length-1));return t1()}
- const td=e.target.closest('td'),tr=e.target.closest('tr');if(!tr)return;const i=+tr.dataset.i;
- if(td&&td.classList.contains('hid'))hide[i]=-1;sel=i;t1()});
-function addRow(c){rows.push(c);hide.push(-1);sel=rows.length-1;t1()}
-$('#add').addEventListener('click',()=>{const c=parse($('#in').value);if(c==null||c<1||c>99999){$('#msg').textContent='Das kann ich nicht lesen. Beispiele: 3,45 €  ·  345 ct  ·  3 € 45 ct (bis 999,99 €)';return}$('#msg').textContent='';$('#in').value='';addRow(c)});
-$('#in').addEventListener('keydown',e=>{if(e.key=='Enter')$('#add').click()});
-$('#rnd').addEventListener('click',()=>{const k=rint(0,3);addRow(k==0?rint(1,99):k==1?rint(1,9)*100+rint(0,9):k==2?rint(1,20)*100+rint(1,99):rint(100,999)*10)});
-$('#ueb').addEventListener('click',()=>{hide=rows.map(()=>rint(0,2));t1()});
-$('#auf').addEventListener('click',()=>{hide=rows.map(()=>-1);t1()});
-
-/* 2 Überblick */
-let o={von:0,bis:20,glatt:false,mix:null,amt:null,sol:false};
-try{Object.assign(o,JSON.parse(localStorage.getItem('geld-ov')||'{}'),{mix:null,amt:null,sol:false})}catch(e){}
-const rng=()=>{let a=Math.round(o.von*100),b=Math.round(o.bis*100);return a>b?[b,a]:[a,b]};
-function t2(){
- try{localStorage.setItem('geld-ov',JSON.stringify({von:o.von,bis:o.bis,glatt:o.glatt}))}catch(e){}
- $('#von').value=o.von;$('#bis').value=o.bis;$('#von').step=$('#bis').step=o.glatt?1:0.01;
- $('#g1').setAttribute('aria-pressed',o.glatt);$('#g2').setAttribute('aria-pressed',!o.glatt);
- const[a,b]=rng(),list=ALL.filter(v=>v>=a&&v<=b&&(!o.glatt||v>=100));
- const fig=v=>`<figure>${piece(v,.95)}<figcaption>${v<100?v+' ct':v/100+' €'}${o.glatt?'':`<small>= ${kz(v)}</small>`}</figcaption></figure>`;
- let h;
- if(!list.length)h='<p class=grp style="margin-top:20px">In diesem Zahlenraum gibt es kein Geldstück. Wähle einen größeren Bereich.</p>';
- else if(o.mix)h=`<div class=grp><h3>Durcheinander: Ordne nach dem Wert!</h3><div class=pcs>${o.mix.filter(v=>list.includes(v)).map(fig).join('')}</div></div>`;
- else{const m=list.filter(v=>v<500),s=list.filter(v=>v>=500);h=(m.length?`<div class=grp><h3>Münzen</h3><div class=pcs>${m.map(fig).join('')}</div></div>`:'')+(s.length?`<div class=grp><h3>Scheine</h3><div class=pcs>${s.map(fig).join('')}</div></div>`:'')}
- $('#ov').innerHTML=h;
- $('#zb').innerHTML=o.amt==null?'<span style="font-size:20px;font-weight:400">Tippe auf „Neuer Betrag“.</span>':o.glatt?`<b class=e>${o.amt/100}</b> €`:kzH(o.amt);
- $('#zs').innerHTML=o.sol&&o.amt!=null?greedy(o.amt,ALL).map(v=>piece(v,.8)).join(''):'';
- $('#zl').textContent=o.sol?'Lösung verstecken':'Lösung zeigen';
-}
-function newAmt(){const[a,b]=rng();if(o.glatt){const lo=Math.max(1,Math.ceil(a/100)),hi=Math.floor(b/100);o.amt=hi>=lo?rint(lo,hi)*100:null}else{const lo=Math.max(1,a);o.amt=b>=lo?rint(lo,b):null}o.sol=false;t2()}
-const num=(id,k)=>$(id).addEventListener('change',e=>{let v=parseFloat(String(e.target.value).replace(',','.'));if(isNaN(v))v=0;v=Math.min(1000,Math.max(0,v));o[k]=o.glatt?Math.round(v):Math.round(v*100)/100;o.mix=null;newAmt()});
-num('#von','von');num('#bis','bis');
-$('#pre').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;o.von=0;o.bis=+b.dataset.b;o.mix=null;newAmt()});
-$('#g1').addEventListener('click',()=>{o.glatt=true;o.von=Math.round(o.von);o.bis=Math.round(o.bis);newAmt()});
-$('#g2').addEventListener('click',()=>{o.glatt=false;newAmt()});
-$('#mix').addEventListener('click',()=>{const a=[...ALL];for(let i=a.length-1;i>0;i--){const j=rint(0,i);[a[i],a[j]]=[a[j],a[i]]}o.mix=a;t2()});
-$('#ord').addEventListener('click',()=>{o.mix=null;t2()});
-$('#za').addEventListener('click',newAmt);
-$('#zl').addEventListener('click',()=>{o.sol=!o.sol;t2()});
-
-/* 3 Legen */
-const PAL=[...C,500,1000,2000];
-let L={t:385,max:1000,w:[[],[],[]],a:0,best:false};
-function t3(){
- $('#lt').innerHTML=kzH(L.t);
- const st=w=>{if(!w.length)return '';const s=w.reduce((x,y)=>x+y,0);return s==L.t?`<span class=ok>${kz(s)}: passt!</span>`:s<L.t?`${kz(s)}: es fehlen noch ${nice(L.t-s)}`:`${kz(s)}: ${nice(s-L.t)} zu viel`};
- $('#lw').innerHTML=L.w.map((w,i)=>`<div class="way ${i==L.a?'on':''}" data-w=${i}><h4>Weg ${i+1}${i==L.a?' (wird gelegt)':''}</h4><div class=pcs>${w.map((v,k)=>`<button class=pb data-w=${i} data-k=${k} aria-label="${nice(v)} wegnehmen">${piece(v,.62)}</button>`).join('')||'<em style="opacity:.6">noch leer</em>'}</div><p class=st>${st(w)}</p></div>`).join('')
-  +(L.best?(g=>`<div class="way best"><h4>Mit den wenigsten Münzen und Scheinen</h4><div class=pcs>${g.map(v=>piece(v,.62)).join('')}</div><p class=st>${g.length} Stück</p></div>`)(greedy(L.t,PAL)):'');
-}
-$('#lp').innerHTML=PAL.map(v=>`<button data-v=${v} aria-label="${nice(v)} legen">${piece(v,.62)}</button>`).join('');
-$('#lp').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;L.w[L.a].push(+b.dataset.v);t3()});
-$('#lw').addEventListener('click',e=>{const p=e.target.closest('.pb');if(p){L.w[+p.dataset.w].splice(+p.dataset.k,1);return t3()}const w=e.target.closest('[data-w]');if(w){L.a=+w.dataset.w;t3()}});
-$('#ln').addEventListener('click',()=>{L.t=rint(2,L.max/5)*5;L.w=[[],[],[]];L.a=0;L.best=false;t3()});
-$('#lmax').addEventListener('change',e=>{L.max=+e.target.value;$('#ln').click()});
-$('#lb').addEventListener('click',()=>{L.best=!L.best;t3()});
-$('#lc').addEventListener('click',()=>{L.w=[[],[],[]];L.a=0;L.best=false;t3()});
-L.w[0]=[200,100,50,20,10,5];L.w[1]=[100,100,100,50,20,10];
-
-/* 4 Rückgeld */
-const ZV=[100,200,500,1000,2000,5000,10000];
-$('#rz').innerHTML=ZV.map(v=>`<option value=${v}>${v/100} €</option>`).join('');
-let R={p:643,z:1000,k:1};
-function jumps(){const J=[];let c=R.p;for(const b of [10,50,100,500,1000,2000,5000,10000]){const n=Math.ceil(c/b)*b;if(n>c&&n<=R.z){J.push([c,n]);c=n}}if(c<R.z)J.push([c,R.z]);return J}
-function t4(){
- $('#rp').value=kz(R.p).replace(' €','');$('#rz').value=R.z;
- const J=jumps(),svg=$('#nl'),W=Math.max(300,svg.clientWidth||700),y=128,m=50;
- svg.setAttribute('viewBox',`0 0 ${W} 200`);
- const ws=J.map(([a,b])=>Math.sqrt(b-a)),tot=ws.reduce((s,x)=>s+x,0);let x=m;const X=[m];ws.forEach(w=>{x+=w/tot*(W-2*m);X.push(x)});
- const P=[R.p,...J.map(j=>j[1])],last=P.length-1;
- let s=`<line class=ax x1=${m-24} y1=${y} x2=${W-m+24} y2=${y} />`;
- P.forEach((c,i)=>{if(i>R.k&&i!=last)return;s+=`<line class=tk x1=${X[i]} y1=${y-12} x2=${X[i]} y2=${y+12} /><text x=${X[i]} y=${y+34+(i%2&&i!=last?22:0)} text-anchor=middle class="${i==0||i==last?'end':''}">${kz(c)}</text>`});
- J.forEach(([a,b],i)=>{if(i>=R.k)return;const x1=X[i]+3,x2=X[i+1]-3,h=Math.min(70,22+(x2-x1)*.35);s+=`<path class=arc style="color:var(--c)" marker-end="url(#ah)" d="M${x1} ${y-6}Q${(x1+x2)/2} ${y-6-2*h} ${x2} ${y-6}" /><text class=jl x=${(x1+x2)/2} y=${y-14-h-(i%2?16:0)} text-anchor=middle>+${nice(b-a)}</text>`});
- $('#nlg').innerHTML=s;
- const done=R.k>=J.length,sum=R.z-R.p;
- $('#rc').innerHTML=J.slice(0,R.k).map(([a,b])=>`<span class=chip>${nice(b-a)}</span>`).join('<span>+</span>')+(done?`<span>=</span><span class=chip style="border-color:var(--e);color:var(--e)">${nice(sum)}</span>`:'');
- $('#rres').innerHTML=done?`Rückgeld: ${kzH(sum)}`:`Preis ${kz(R.p)}, bezahlt ${R.z/100} €. Wie viel bekommst du zurück?`;
- $('#rpc').innerHTML=done?greedy(sum,ALL).map(v=>piece(v,.7)).join(''):'';
-}
-function setR(){const p=parse($('#rp').value),z=+$('#rz').value;if(p==null||p<1){$('#rm').textContent='Bitte einen Preis eingeben, z. B. 6,43.';return}if(p>=z){$('#rm').textContent='Der Preis muss kleiner sein als das bezahlte Geld.';return}$('#rm').textContent='';R={p,z,k:0};t4()}
-$('#rp').addEventListener('change',setR);$('#rz').addEventListener('change',setR);
-$('#rn').addEventListener('click',()=>{R.k=Math.min(R.k+1,jumps().length);t4()});
-$('#ra').addEventListener('click',()=>{R.k=jumps().length;t4()});
-$('#r0').addEventListener('click',()=>{R.k=0;t4()});
-$('#rr').addEventListener('click',()=>{const z=[500,1000,2000,5000][rint(0,3)];R={z,p:rint(Math.ceil(z*.3/5),z/5-1)*5,k:0};$('#rm').textContent='';t4()});
-const ro=new ResizeObserver(()=>{if(!$('#rueckgeld').hidden)t4()});ro.observe($('#nlw'));
-
-/* 5 Laden */
-const IT=[['Brötchen',50],['Radiergummi',80],['Schulheft',90],['Bleistift',100],['Liter Milch',120],['Apfel',40],['Buntstifte (12 Stück)',800],['Kinokarte',900],['Fußball',2500],['Schulranzen',20000,1],['Kinderfahrrad',35000,1],['Fernseher',50000,1],['Waschmaschine',70000,1]];
-let B={0:2,4:1},big=false,showS=false,showU=false,pay=null;
-const PAY=[500,1000,2000,5000,10000,20000,50000,100000];
-function t5(){
- $('#sg').setAttribute('aria-pressed',big);$('#sg').textContent=big?'Nur kleine Einkäufe':'Große Einkäufe zeigen';
- $('#st').innerHTML=IT.map((t,i)=>t[2]&&!big?'':`<button class=tag data-i=${i}><span class=tn>${t[0]}</span><span class=tp>${kz(t[1])}</span></button>`).join('');
- const ks=Object.keys(B).filter(k=>B[k]>0),sum=ks.reduce((s,k)=>s+IT[k][1]*B[k],0),ue=ks.reduce((s,k)=>s+Math.round(IT[k][1]/100)*B[k],0);
- $('#sb').innerHTML=ks.length?ks.map(k=>`<li><span>${B[k]} × ${IT[k][0]}</span><span class=row style="gap:8px"><span>je ${kz(IT[k][1])}</span><button data-m=${k} aria-label="Eins weniger">−</button></span></li>`).join(''):'<li style="opacity:.6">Tippe auf ein Preisschild.</li>';
- $('#sue').innerHTML=showU&&ks.length?`Überschlag: ungefähr <b>${ue} €</b> (jeden Preis auf ganze Euro gerundet)`:'';
- $('#sv').innerHTML=showS?kzH(sum):'? €';
- $('#sp').innerHTML=PAY.map(v=>`<button data-p=${v} aria-pressed=${pay==v}>${v/100} €</button>`).join('');
- $('#sr').innerHTML=pay==null||!ks.length?'':pay>=sum?`<span class=ok>Das reicht.</span> Rückgeld: ${kzH(pay-sum)}`:`<span style="color:var(--c)">Das reicht nicht.</span> Es fehlen ${kzH(sum-pay)}`;
-}
-const reset5=()=>{showS=false;showU=false;pay=null};
-$('#st').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;B[b.dataset.i]=(B[b.dataset.i]||0)+1;reset5();t5()});
-$('#sb').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;B[b.dataset.m]--;reset5();t5()});
-$('#sp').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;pay=+b.dataset.p;t5()});
-$('#sg').addEventListener('click',()=>{big=!big;if(!big)IT.forEach((t,i)=>{if(t[2])delete B[i]});reset5();t5()});
-$('#su').addEventListener('click',()=>{showU=true;t5()});
-$('#ss').addEventListener('click',()=>{showS=true;t5()});
-$('#sc').addEventListener('click',()=>{B={};reset5();t5()});
-
-/* Reiter */
-const T=['schreibweisen','ueberblick','legen','rueckgeld','laden'];
-function go(){const h=location.hash.slice(1),t=T.includes(h)?h:T[0];T.forEach(n=>{$('#'+n).hidden=n!=t;$(`.tabs a[href="#${n}"]`).setAttribute('aria-current',n==t?'page':'false')});if(t=='rueckgeld')t4()}
-addEventListener('hashchange',go);
-t1();o.amt=null;newAmt();t3();t4();t5();go();
-}
+const S = d => `<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const TAFELN = [
+  ["Einführen", "ueberblick", "Münzen und Scheine", "Unser Geld im Überblick: 8 Münzen und 7 Scheine, mit einstellbarem Zahlenraum. Zum gemeinsamen Erarbeiten.", "<circle cx=\"14\" cy=\"22\" r=\"9\"/><rect x=\"25\" y=\"12\" width=\"16\" height=\"20\" rx=\"2\"/>"],
+  ["Üben", "ordnen", "Nach Wert ordnen", "Münzen und Scheine der Reihe nach legen – vom kleinsten zum größten Wert.", "<circle cx=\"9\" cy=\"28\" r=\"5\"/><circle cx=\"21\" cy=\"25\" r=\"7\"/><circle cx=\"35\" cy=\"22\" r=\"9\"/>"],
+  ["Üben", "schreibweisen", "Drei Schreibweisen", "Euro und Cent, Kommazahl, nur Cent: die passende Schreibweise finden. Mit Stellenwerttafel.", "<path d=\"M6 14 H38 M6 22 H30 M6 30 H34\"/>"],
+  ["Üben", "legen", "Beträge legen", "Einen Betrag mit Münzen und Scheinen legen, auf Wunsch mit möglichst wenigen Stücken.", "<circle cx=\"15\" cy=\"20\" r=\"8\"/><circle cx=\"29\" cy=\"20\" r=\"8\"/><path d=\"M6 36 H38\"/>"],
+  ["Anwenden", "rueckgeld", "Rückgeld durch Ergänzen", "Vom Preis bis zum bezahlten Geld ergänzen – am Rechenstrich mit Sprüngen.", "<path d=\"M4 32 H40\"/><path d=\"M8 28 V36 M36 28 V36\"/><path d=\"M10 28 Q16 14 22 28 Q29 12 36 28\"/>"],
+  ["Anwenden", "laden", "Klassen-Laden", "Preise zusammenrechnen: als Aufgabe oder als freier Laden mit Einkaufskorb.", "<path d=\"M6 14 H34 L30 30 H10 Z\"/><circle cx=\"13\" cy=\"36\" r=\"2.5\"/><circle cx=\"27\" cy=\"36\" r=\"2.5\"/><path d=\"M2 8 H7 L9 14\"/>"],
+];
+const GRUPPEN = ["Einführen", "Üben", "Anwenden"];
+document.getElementById("grid").innerHTML = GRUPPEN.map(g => `<section class="gruppe"><h2>${g}</h2><div class="grid">` +
+  TAFELN.filter(t => t[0] === g).map(([, pfad, titel, text, sym]) => `
+  <a class="kachel" href="${pfad}/">
+    <span class="sym">${S(sym)}</span>
+    <strong>${titel}</strong>
+    <span class="desc">${text}</span>
+  </a>`).join("") + "</div></section>").join("");
 </script>
 </body>
 </html>

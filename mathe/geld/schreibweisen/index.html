@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Drei Schreibweisen – Rechnen mit Geld</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120401">
+<link rel="stylesheet" href="../gemeinsam/geld.css?v=2026121501">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120901">
+<style>
+.frage{position:absolute;left:0;width:1600px;top:130px}
+.stw-box{position:absolute;left:0;width:1600px;top:300px;display:flex;justify-content:center}
+.wahl{position:absolute;left:0;width:1600px;top:500px}
+.ruhig .rueck{top:660px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ titel: "Drei Schreibweisen",
+ teile: [
+  { h: "Worum geht es?", text: "Ein Geldbetrag lässt sich auf drei Arten schreiben: **Euro und Cent** (3 € 45 ct), als **Kommazahl** (3,45 €) und **nur in Cent** (345 ct). Die Kinder finden zu einem Betrag die passende andere Schreibweise." },
+  { h: "So geht es", punkte: [
+    "Oben steht ein Betrag. Darunter stehen drei Karten in einer anderen Schreibweise. Die Kinder tippen die passende Karte an.",
+    "**Hilfe** zeigt den Betrag in der Stellenwerttafel (Euro links vom Komma, Cent rechts).",
+    "**Weiter** zeigt den nächsten Betrag." ] },
+  { h: "Im Lehrkraftmenü", punkte: [
+    "**Stufe** 1: bis 10 €, Cent in Zehnern (3,40 €). 2: bis 20 €, beliebige Cent. 3: Stolperfallen wie 2,05 € und 0,45 €, bis 100 €.",
+    "**Von – nach**: gemischt oder eine feste Richtung.",
+    "**Farben (Euro/Cent)** färbt Euro blau und Cent rot.",
+    "Merkregel: 1 € = 100 ct. Hinter dem Komma stehen immer zwei Ziffern." ] } ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026121001"></script>
+<script src="../gemeinsam/geld.js?v=2026121501"></script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120401"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script>
+const T = Tafel, G = Geld, S = T.buehne();
+let stufe = 1, c = 0, von = "sep", nach = "kz", rf = 0, letzte = -1, karten = null;
+const FORM = { sep: G.sepH, kz: G.kzH, ct: G.ctH };
+const NAME = { sep: "Euro und Cent", kz: "Kommazahl", ct: "nur Cent" };
+
+// ---------- Kinderansicht ----------
+const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
+const frage = T.blk(0, 130, 1600, 0, "frage betrag");
+const stwBox = T.blk(0, 300, 1600, 0, "stw-box"); stwBox.hidden = true;
+const wahl = T.blk(0, 500, 1600, 0, "wahl antworten");
+const rueck = T.blk(100, 660, 1400, 0, "rueck");
+const hilfeKn = T.knopf("Hilfe", () => { stwBox.hidden = false; hilfeKn.hidden = true; rf++; });
+const weiterKn = T.knopf("Weiter", () => neu(), "haupt"); weiterKn.dataset.runde = "aus";
+T.kinderknoepfe(hilfeKn, weiterKn);
+
+// ---------- Lehrkraftmenü ----------
+const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 bis 10 €, 10-ct-Schritte" }, { wert: 2, text: "2 bis 20 €" }, { wert: 3, text: "3 Stolperfallen" }], 1, v => { stufe = v; neu(); }, "sw-stufe");
+const richtung = T.gruppe("Von – nach", [{ wert: "mix", text: "gemischt" }, { wert: "sep-kz", text: "€ und ct → Komma" }, { wert: "kz-ct", text: "Komma → nur ct" }, { wert: "ct-kz", text: "nur ct → Komma" }], "mix", () => neu(), "sw-richtung");
+stufe = stufenWahl.wert;
+G.menue(T, { titel: "Drei Schreibweisen", beschreibung: "Euro und Cent, Kommazahl, nur Cent.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl, richtung] });
+
+// ---------- Aufgaben ----------
+function betrag() {
+  const z = T.zufall;
+  if (stufe === 1) return z(1, 9) * 100 + z(0, 9) * 10;
+  if (stufe === 2) return z(1, 19) * 100 + z(1, 99);
+  return T.wahl([z(1, 99) * 100 + z(1, 9), z(1, 99), z(10, 99) * 100 + z(1, 9), z(1, 9) * 100 + z(10, 99)]);   // 2,05 € · 0,45 € …
+}
+function neu() {
+  T.stop(); rf = 0; stwBox.hidden = true; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
+  do { c = betrag(); } while (c === letzte); letzte = c;
+  const r = richtung.wert === "mix" ? T.wahl(["sep-kz", "kz-ct", "ct-kz", "kz-sep", "sep-ct"]) : richtung.wert;
+  [von, nach] = r.split("-");
+  auftrag.textContent = `Wie heißt der Betrag als ${NAME[nach]}?`;
+  frage.innerHTML = FORM[von](c);
+  stwBox.innerHTML = stw(c);
+  const opts = T.mischen([{ html: FORM[nach](c), ok: true }, ...G.ablenker(c, 2).map(x => ({ html: FORM[nach](x), ok: false }))]);
+  karten = G.antworten(wahl, opts, {
+    onOk: () => { T.melde(rueck, "ok", `${T.lob()} ${G.ohne(FORM[von](c))} = ${G.ohne(FORM[nach](c))}`); fertig(); },
+    onNein: () => { rf++; T.melde(rueck, "noch", c % 100 < 10 && c % 100 ? "Noch nicht. Hinter dem Komma stehen immer zwei Ziffern." : "Noch nicht. Denk an: 1 € = 100 ct."); } });
+  return `sw-${c}-${von}-${nach}`;
+}
+function stw(c) {
+  const e = String(G.euro(c)).padStart(3, " ").split(""), ct = String(c % 100).padStart(2, "0").split("");
+  return `<div class="stw-geld">${["100 €", "10 €", "1 €", "", "10 ct", "1 ct"].map((l, i) => `<div class="h${i === 3 ? " k" : ""}">${l}</div>`).join("")}` +
+    e.map(d => `<div class="d"><span class="eu">${d.trim()}</span></div>`).join("") + `<div class="k">,</div>` + ct.map(d => `<div class="d"><span class="ct">${d}</span></div>`).join("") + "</div>";
+}
+function fertig(gezeigt) { hilfeKn.hidden = true; weiterKn.hidden = false; if (!gezeigt) T.fertig(rf === 0); }
+function loesung() { if (!karten) return; karten.zeigeLoesung(); stwBox.hidden = false; T.melde(rueck, "grau", `${G.ohne(FORM[von](c))} = ${G.ohne(FORM[nach](c))}`); fertig(true); }
+
+if (!T.runde({ id: "schreibweisen", neu: s => { stufe = s; return neu(); } })) neu();
+</script>
+</body>
+</html>

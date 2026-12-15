@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Rückgeld durch Ergänzen – Rechnen mit Geld</title>
+<link rel="stylesheet" href="../../zahlenraum-1000/gemeinsam/tafel.css?v=2026120401">
+<link rel="stylesheet" href="../gemeinsam/geld.css?v=2026121501">
+<link rel="stylesheet" href="../../../gemeinsam/lehrkraftmenue.css?v=2026120901">
+<style>
+.kopfzeile{position:absolute;left:0;width:1600px;top:110px;display:flex;justify-content:center;gap:120px;font-size:56px;white-space:nowrap}
+.kopfzeile small{font-size:34px;color:var(--soft);margin-right:14px}
+.kopfzeile b{font-weight:700}
+.strich{position:absolute;left:100px;width:1400px;top:210px;height:250px}
+.strich svg{width:1400px;height:250px;overflow:visible}
+.strich .ax{stroke:var(--ink);stroke-width:4}
+.strich .tk{stroke:var(--ink);stroke-width:4}
+.strich text{font-family:var(--font);font-size:30px;fill:var(--ink)}
+.strich text.ende{font-weight:700}
+.strich .bogen{fill:none;stroke:var(--ink);stroke-width:3.5}
+.strich .spr{font-weight:700;font-size:30px}
+.wahl{position:absolute;left:0;width:1600px;top:500px}
+.ruhig .rueck{top:660px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ titel: "Rückgeld durch Ergänzen",
+ teile: [
+  { h: "Worum geht es?", text: "Rückgeld wie an der Kasse bestimmen: vom Preis aus bis zum bezahlten Betrag ergänzen. Erst bis zum nächsten Zehner-Cent, dann bis zum vollen Euro, dann weiter." },
+  { h: "So geht es", punkte: [
+    "Oben stehen der Preis und das bezahlte Geld. Darunter ist der Rechenstrich vom Preis bis zum bezahlten Betrag.",
+    "Die Kinder wählen das Rückgeld aus drei Karten.",
+    "**Hilfe** zeigt auf dem Rechenstrich den nächsten Sprung (bei jedem Antippen einen mehr). Eine Aufgabe mit Hilfe zählt „mit Hilfe“.",
+    "**Weiter** zeigt die nächste Aufgabe." ] },
+  { h: "Im Lehrkraftmenü", punkte: [
+    "**Stufe** 1: bezahlt mit 1 € oder 2 €, Preise in 10-ct-Schritten. 2: bezahlt mit 5 € oder 10 €, Preise in 5-ct-Schritten. 3: bezahlt mit 10 €, 20 € oder 50 €, beliebige Preise.",
+    "**Sprünge zeigen** zeigt alle Sprünge sofort (Hilfe, beim Öffnen aus).",
+    "**Lösung zeigen** zeigt alle Sprünge und das Rückgeld." ] } ]
+};
+</script>
+<script src="../../../gemeinsam/uebungsrunde/runde-client.js?v=2026121001"></script>
+<script src="../gemeinsam/geld.js?v=2026121501"></script>
+<script src="../../zahlenraum-1000/gemeinsam/tafel.js?v=2026120401"></script>
+<script src="../../../gemeinsam/lehrkraftmenue.js?v=2026120201"></script>
+<script>
+const T = Tafel, G = Geld, S = T.buehne();
+let stufe = 1, preis = 0, bezahlt = 0, sichtbar = 0, rf = 0, alleSpruenge = false, karten = null, letzte = -1;
+
+// ---------- Kinderansicht ----------
+const auftrag = T.blk(60, 34, 1300, 0, "auftrag-zeile");
+const kopf = T.blk(0, 110, 1600, 0, "kopfzeile");
+const strich = T.blk(100, 210, 1400, 250, "strich");
+const wahl = T.blk(0, 500, 1600, 0, "wahl antworten");
+const rueck = T.blk(100, 660, 1400, 0, "rueck");
+const hilfeKn = T.knopf("Hilfe", () => { rf++; sichtbar = Math.min(sichtbar + 1, spruenge().length); zeichne(); if (sichtbar >= spruenge().length) hilfeKn.hidden = true; });
+const weiterKn = T.knopf("Weiter", () => neu(), "haupt"); weiterKn.dataset.runde = "aus";
+T.kinderknoepfe(hilfeKn, weiterKn);
+auftrag.textContent = "Wie viel Rückgeld bekommst du?";
+
+// ---------- Lehrkraftmenü ----------
+const stufenWahl = T.gruppe("Stufe", [{ wert: 1, text: "1 mit 1 € oder 2 €" }, { wert: 2, text: "2 mit 5 € oder 10 €" }, { wert: 3, text: "3 bis 50 €" }], 1, v => { stufe = v; neu(); }, "rg-stufe");
+const sprSch = T.schalter("Sprünge zeigen", false, v => { alleSpruenge = v; zeichne(); });
+stufe = stufenWahl.wert;
+G.menue(T, { titel: "Rückgeld durch Ergänzen", beschreibung: "Vom Preis bis zum bezahlten Betrag ergänzen.", onNeu: () => neu(), onLoesung: () => loesung(), extra: [stufenWahl], hilfen: [sprSch] });
+
+// ---------- Rechnen ----------
+// Sprünge wie an der Kasse: zum nächsten 10-ct-Schritt, zum vollen Euro, zu 5 €, 10 € …
+function spruenge() {
+  const J = []; let c = preis;
+  for (const b of [10, 50, 100, 500, 1000, 2000, 5000]) { const n = Math.ceil(c / b) * b; if (n > c && n <= bezahlt) { J.push([c, n]); c = n; } }
+  if (c < bezahlt) J.push([c, bezahlt]);
+  return J;
+}
+function neu() {
+  T.stop(); rf = 0; sichtbar = 0; hilfeKn.hidden = false; weiterKn.hidden = true; T.melde(rueck, "", "");
+  do {
+    if (stufe === 1) { bezahlt = T.wahl([100, 200]); preis = T.zufall(1, bezahlt / 10 - 1) * 10; }
+    else if (stufe === 2) { bezahlt = T.wahl([500, 1000]); preis = T.zufall(Math.ceil(bezahlt * .3 / 5), bezahlt / 5 - 1) * 5; }
+    else { bezahlt = T.wahl([1000, 2000, 5000]); preis = T.zufall(Math.ceil(bezahlt * .3), bezahlt - 1); }
+  } while (preis === letzte);
+  letzte = preis;
+  kopf.innerHTML = `<span><small>Preis</small><b>${G.kzH(preis)}</b></span><span><small>Du bezahlst mit</small><b>${G.nettH(bezahlt)}</b></span>`;
+  const r = bezahlt - preis;
+  const opts = T.mischen([{ html: G.nettH(r), ok: true }, ...G.ablenker(r, 2, [r + 100, r - 100]).map(x => ({ html: G.nettH(x), ok: false }))]);
+  karten = G.antworten(wahl, opts, {
+    onOk: () => { sichtbar = spruenge().length; zeichne(); T.melde(rueck, "ok", `${T.lob()} Du bekommst ${G.nett(r)} zurück.`); hilfeKn.hidden = true; weiterKn.hidden = false; T.fertig(rf === 0); },
+    onNein: () => { rf++; T.melde(rueck, "noch", "Noch nicht. Ergänze vom Preis bis zum bezahlten Geld."); } });
+  zeichne();
+  return `rg-${preis}-${bezahlt}`;
+}
+function zeichne() {
+  const J = spruenge(), n = alleSpruenge ? J.length : sichtbar, W = 1400, y = 170, m = 70;
+  const ws = J.map(([a, b]) => Math.sqrt(b - a)), tot = G.summe(ws); let x = m; const X = [m];
+  ws.forEach(w => { x += w / tot * (W - 2 * m); X.push(x); });
+  const P = [preis, ...J.map(j => j[1])], last = P.length - 1;
+  let s = `<line class="ax" x1="${m - 40}" y1="${y}" x2="${W - m + 40}" y2="${y}"/>`;
+  P.forEach((c, i) => {
+    if (i !== 0 && i !== last && i > n) return;
+    s += `<line class="tk" x1="${X[i]}" y1="${y - 16}" x2="${X[i]}" y2="${y + 16}"/><text x="${X[i]}" y="${y + 52}" text-anchor="middle" class="${i === 0 || i === last ? "ende" : ""}">${G.kz(c)}</text>`;
+  });
+  J.forEach(([a, b], i) => {
+    if (i >= n) return;
+    const x1 = X[i] + 4, x2 = X[i + 1] - 4, h = Math.min(110, 30 + (x2 - x1) * .35);
+    s += `<path class="bogen" d="M${x1} ${y - 8}Q${(x1 + x2) / 2} ${y - 8 - 2 * h} ${x2} ${y - 8}"/><path d="M${x2 - 12} ${y - 22} L${x2} ${y - 8} L${x2 - 16} ${y - 4}" class="bogen"/>` +
+      `<text class="spr" x="${(x1 + x2) / 2}" y="${y - 20 - h}" text-anchor="middle">+${G.nett(b - a)}</text>`;
+  });
+  strich.innerHTML = `<svg viewBox="0 0 ${W} 250" role="img" aria-label="Rechenstrich von ${G.kz(preis)} bis ${G.kz(bezahlt)}">${s}</svg>`;
+}
+function loesung() { if (!karten) return; karten.zeigeLoesung(); sichtbar = spruenge().length; zeichne(); hilfeKn.hidden = true; weiterKn.hidden = false; T.melde(rueck, "grau", `Rückgeld: ${G.nett(bezahlt - preis)}`); }
+
+if (!T.runde({ id: "rueckgeld", neu: s => { stufe = s; return neu(); } })) neu();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+/* =====================================================================
+   Rechnen mit Geld – Ergänzungen zu zahlenraum-1000/gemeinsam/tafel.css
+   ===================================================================== */
+.geldbild{display:block}
+.geldbild text{font-family:var(--font)}
+/* Euro blau, Cent rot – nur mit der Hilfe „Farben (Euro/Cent)“ (R4, R6) */
+.farben-geld .eu{color:var(--E)}
+.farben-geld .ct{color:var(--Z)}
+/* große Beträge (R3) */
+.betrag{font-size:110px;font-weight:700;line-height:1;white-space:nowrap;text-align:center}
+.betrag.mittel{font-size:80px}
+/* Antwortkarten */
+.antworten{display:flex;justify-content:center;gap:30px;flex-wrap:wrap}
+.antworten .knopf{min-width:260px;min-height:110px;font-size:52px;border-width:3px;background:#fff;white-space:nowrap}
+.antworten .knopf.richtig{border-color:var(--ok);border-width:7px}
+.antworten .knopf.weg{opacity:.3}
+/* Geldstücke als Knöpfe */
+.gs-knopf{border:0;background:none;padding:6px;border-radius:14px;cursor:pointer;display:inline-grid;place-items:center;touch-action:manipulation}
+.gs-knopf:focus-visible{outline:4px solid var(--ok);outline-offset:2px}
+.gs-knopf:disabled{cursor:default}
+.ablage{border:3px dashed var(--line);border-radius:22px;background:#fff;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:10px 14px;padding:14px}
+.ablage.leer::before{content:attr(data-leer);color:#9aa39e;font-size:28px}
+.ablage.ok{border-style:solid;border-color:var(--ok)}
+.ablage.noch{border-style:solid;border-color:var(--nochrand)}
+/* Stellenwerttafel Euro/Cent */
+.stw-geld{display:grid;grid-template-columns:repeat(3,110px) 40px repeat(2,110px);border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff;text-align:center}
+.stw-geld div{border-left:2px solid var(--line);padding:6px 0}
+.stw-geld div:first-child,.stw-geld .k,.stw-geld .k+div{border-left:0}
+.stw-geld .h{font-size:22px;font-weight:700;border-bottom:3px solid var(--ink)}
+.stw-geld .d{font-size:64px;font-weight:700;line-height:1.1}
+.stw-geld .k{font-size:64px;font-weight:700;display:grid;place-items:end center;line-height:1.1}
