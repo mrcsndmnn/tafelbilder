@@ -195,3 +195,17 @@ footer a{color:inherit}
 .tafel.breit{width:min(1200px,100%)}
 .karte-k.klasse .nm{white-space:normal;text-align:center;line-height:1.1}
 .kachel{padding-right:34px}
+
+/* Spielmodus „Klasse gegen Lehrkraft“: zwei Raketenbahnen statt Fortschrittsbalken */
+.fortschritt.spiel .balken{display:none}
+.rennen{flex:1;display:flex;flex-direction:column;gap:3px;min-width:120px}
+.rennen .bahn{display:flex;align-items:center;gap:6px;height:27px;border-radius:14px;padding:0 4px 0 2px;transition:background .3s}
+.rennen .bahn.vorne{background:var(--hellgelb)}
+.rennen .wer-s{display:inline-flex;align-items:center;gap:3px;min-width:58px;font-size:18px;font-weight:700}
+.rennen .wer-s b{min-width:24px;text-align:right}
+.rennen .spur{flex:1;position:relative;height:100%;background:linear-gradient(90deg,var(--grau) 0 0) center/100% 4px no-repeat;border-right:4px solid var(--ink)}
+.rennen .rak{position:absolute;top:-4px;width:34px;height:34px;transition:left .7s cubic-bezier(.3,1.4,.5,1)}
+.rennen .rak svg{width:34px;height:34px;display:block}
+.ende .spiel-ende{display:flex;align-items:center;gap:22px;font-size:34px;font-weight:700;margin:14px 0 0;padding:10px 26px;border-radius:18px;background:var(--hellgelb)}
+.ende .spiel-ende .txt{font-size:38px}
+@media (prefers-reduced-motion: reduce){.rennen .rak{transition:none}}

@@ -22,7 +22,6 @@ const dauer = {
   setz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
 };
 const NAMEN_KEY = "vs-namen";          // gemeinsam mit dem Vertretungsbaukasten (nur dieser Tab)
-const PUNKTE_KEY = "vs-punkte";        // Klasse gegen Lehrkraft, ebenfalls gemeinsam
 
 // ---------- Thema ----------
 const themaPfad = (new URLSearchParams(location.search).get("thema") || "").replace(/^\/+|\/+$/g, "");
@@ -36,7 +35,7 @@ const symHTML = t => t && t.svg ? `<svg viewBox="0 0 44 44" fill="none" stroke="
 
 // ---------- Einstellungen ----------
 const STD = { auswahl: null, reihenfolge: "abwechselnd", anzahl: 8, kontingent: 2, namenAn: false, tiere: false, modus: "fenster",
-  niveaus: {}, punkte: false, joker: true, klang: false, animation: true, klassenrunde: true, klassenAbstand: 5 };
+  niveaus: {}, spiel: false, joker: true, klang: false, animation: true, klassenrunde: true, klassenAbstand: 5 };
 let cfg = null;
 const namenListe = () => A.namenAusText(namenFeld ? namenFeld.value : "");
 let namenFeld = null;
@@ -173,12 +172,17 @@ function zeigeEinrichtung() {
   b6.append(kr, el("p", "hinweis", "Bei der Klassenrunde antworten alle zusammen (Chor). Sie zählt für kein Kind und verlängert die Runde um eine Aufgabe."));
   f.appendChild(b6);
 
+  // ⑦ Spielmodus: Klasse gegen Lehrkraft
+  const b7 = bereich(7, "Spielmodus");
+  b7.append(schalter("Klasse gegen Lehrkraft", cfg.spiel, v => { cfg.spiel = v; speichereEinst(); }),
+    el("p", "hinweis", "Geschafft: Punkt für die Klasse. Noch nicht: Punkt für die Lehrkraft. Mit Hilfe: kein Punkt. Die Klassenrunde zählt mit. Zwei Raketen zeigen, wer vorne liegt – die Bahn reicht genau bis zum Ende der Runde."));
+  f.appendChild(b7);
+
   // Mehr Einstellungen
   const mehr = el("details", "mehr", "<summary>Mehr Einstellungen</summary>");
   const mi = el("div", "mehr-inhalt");
   niveauBox = el("div", "niveau-liste");
   mi.append(el("strong", "", "Niveau je Tafelbild"), niveauBox,
-    schalter("Punktestand „Klasse gegen Lehrkraft“ anzeigen", cfg.punkte, v => { cfg.punkte = v; speichereEinst(); }),
     schalter("Joker „Freund fragen“ erlaubt", cfg.joker, v => { cfg.joker = v; speichereEinst(); }),
     schalter("Klang (sanfter Ton beim Lob)", cfg.klang, v => { cfg.klang = v; speichereEinst(); }),
     schalter("Namensrad mit Animation", cfg.animation, v => { cfg.animation = v; speichereEinst(); }));
@@ -264,7 +268,9 @@ addEventListener("message", e => {
   else if (d.typ === "aufgabe-gestartet") { stand.aktAufgabe = String(d.aufgabeId || ""); speichere(); }
   else if (d.typ === "aufgabe-fertig") {
     if (stand.phase !== "laeuft" || stand.gezaehlt || stand.runde.aktuell === null) return;
-    const erg = ["richtig", "mit-hilfe", "uebersprungen"].includes(d.ergebnis) ? d.ergebnis : "richtig";
+    let erg = ["richtig", "mit-hilfe", "uebersprungen"].includes(d.ergebnis) ? d.ergebnis : "richtig";
+    // Spielmodus: „mit Hilfe“ ohne eingeschaltete Hilfe heißt, es gab einen Fehlversuch → Punkt für die Lehrkraft
+    if (cfg.spiel && erg === "mit-hilfe" && !stand.hilfe) erg = "falsch";
     zaehle(erg, false);
   }
 });
@@ -281,23 +287,38 @@ function zeigeRunde(fortsetzen) {
     ladeTafelbild(stand.tbAkt, true).then(() => { neueAufgabeSenden(); if (stand.runde.aktuell === null && !stand.gezaehlt) waehleKind(); else zeigeBand(); });
   } else naechsterZug();
 }
+// Spielstand „Klasse gegen Lehrkraft“: wird aus dem Verlauf gezählt (Rückgängig nimmt den Punkt also mit zurück)
+const spielStand = r => ({ k: r.verlauf.filter(v => v.ergebnis === "richtig").length, l: r.verlauf.filter(v => v.ergebnis === "falsch").length });
+const RAKETE = `<svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#1d2320" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" transform="rotate(90 100 100)"><path d="M100 14 Q140 50 136 130 H64 Q60 50 100 14 Z" fill="#e9eef2"/><path d="M64 104 L36 150 L66 138 Z M136 104 L164 150 L134 138 Z" fill="#d8382b"/><circle cx="100" cy="80" r="16" fill="#7fc6e8"/><path d="M76 130 H124 L116 148 H84 Z" fill="#a5aeb4"/><path d="M86 148 Q100 196 114 148 Z" fill="#f2a72b"/></g></svg>`;
 function baueKopf() {
-  const p = $("rPunkte"); p.hidden = !cfg.punkte; p.innerHTML = "";
-  if (cfg.punkte) {
-    const pk = sitzung.hol(PUNKTE_KEY, { k: 0, l: 0 });
-    const k = knopf(`<span aria-hidden="true">⭐</span> Klasse ${pk.k}`), l = knopf(`<span aria-hidden="true">🦉</span> Lehrkraft ${pk.l}`);
-    const neu = () => { const q = sitzung.hol(PUNKTE_KEY, { k: 0, l: 0 }); k.innerHTML = `<span aria-hidden="true">⭐</span> Klasse ${q.k}`; l.innerHTML = `<span aria-hidden="true">🦉</span> Lehrkraft ${q.l}`; };
-    k.addEventListener("click", () => { const q = sitzung.hol(PUNKTE_KEY, { k: 0, l: 0 }); q.k++; sitzung.setz(PUNKTE_KEY, q); neu(); });
-    l.addEventListener("click", () => { const q = sitzung.hol(PUNKTE_KEY, { k: 0, l: 0 }); q.l++; sitzung.setz(PUNKTE_KEY, q); neu(); });
-    k.title = "Punkt für die Klasse"; l.title = "Punkt für die Lehrkraft"; p.append(k, l);
+  $("rPunkte").hidden = true;
+  const fs = document.querySelector(".fortschritt"); fs.classList.toggle("spiel", !!cfg.spiel);
+  let rn = fs.querySelector(".rennen"); if (rn) rn.remove();
+  if (cfg.spiel) {
+    rn = el("div", "rennen"); rn.setAttribute("role", "img");
+    rn.innerHTML = [["k", "⭐", "Klasse"], ["l", "🦉", "Lehrkraft"]].map(([w, s, n]) =>
+      `<div class="bahn ${w}"><span class="wer-s" title="${n}"><span aria-hidden="true">${s}</span><b></b></span><div class="spur"><span class="rak">${RAKETE}</span></div></div>`).join("");
+    fs.appendChild(rn);
   }
   zeigeFortschritt();
+}
+function zeigeRennen(ges) {
+  const rn = document.querySelector(".fortschritt .rennen"); if (!rn) return;
+  const p = spielStand(stand.runde);
+  [["k", p.k], ["l", p.l]].forEach(([w, n]) => {
+    const b = rn.querySelector(".bahn." + w);
+    b.querySelector("b").textContent = n;
+    b.querySelector(".rak").style.left = `calc(${ges ? Math.min(1, n / ges) : 0} * (100% - 34px))`;
+    b.classList.toggle("vorne", w === "k" ? p.k > p.l : p.l > p.k);
+  });
+  rn.setAttribute("aria-label", `Klasse ${p.k} Punkte, Lehrkraft ${p.l} Punkte – ${p.k === p.l ? "Gleichstand" : p.k > p.l ? "die Klasse liegt vorne" : "die Lehrkraft liegt vorne"}`);
 }
 function zeigeFortschritt() {
   const r = stand.runde, ges = A.gesamtZuege(r) + (r.aktuell === "klasse" ? 1 : 0), erl = A.erledigteZuege(r);
   const jetzt = Math.min(ges, erl + (stand.gezaehlt ? 0 : 1));
   $("rText").textContent = `Aufgabe ${Math.max(1, jetzt)} von ${ges}`;
   $("rBalken").style.width = (ges ? erl / ges * 100 : 0) + "%";
+  if (cfg.spiel) zeigeRennen(ges);
 }
 function zeigeBand(text) {
   const r = stand.runde, wer = $("rWer"), dots = $("rDots"), info = $("rInfo");
@@ -459,8 +480,8 @@ function zaehle(ergebnis, weiterGleich) {
 const LOB = ["Su-per!", "Toll ge-macht!", "Prima!", "Klas-se!", "Gut ge-macht!", "Stark!"];
 function lob(ergebnis) {
   document.querySelectorAll(".lob").forEach(x => x.remove());
-  const l = el("div", "lob silben", sw(ergebnis === "mit-hilfe" ? "Gut ge-macht – mit Hil-fe!" : LOB[Math.floor(Math.random() * LOB.length)]));
-  l.setAttribute("role", "status"); ebene().appendChild(l); setTimeout(() => l.remove(), 1600); ton();
+  const l = el("div", "lob silben", sw(ergebnis === "falsch" ? "Gut ver-sucht! Punkt für die Lehr-kraft." : ergebnis === "mit-hilfe" ? "Gut ge-macht – mit Hil-fe!" : LOB[Math.floor(Math.random() * LOB.length)]));
+  l.setAttribute("role", "status"); ebene().appendChild(l); setTimeout(() => l.remove(), 1600); if (ergebnis !== "falsch") ton();
 }
 let audio = null;
 function ton() {
@@ -479,8 +500,10 @@ $("rWeiter").addEventListener("click", () => {
   const sch = el("div", "schicht"); sch.setAttribute("role", "dialog"); sch.setAttribute("aria-label", "Wie hat es geklappt?");
   const t = el("div", "tafel bewerten silben", `<h2>${sw("Wie hat es ge-klappt?")}</h2><div class="zeile"></div>`);
   t.querySelector(".zeile").append(knopf(`<span class="ico" aria-hidden="true">👍</span> Geschafft`, () => { sch.remove(); zaehle("richtig", true); }, "haupt"),
-    knopf(`<span class="ico" aria-hidden="true">✋</span> Mit Hilfe`, () => { sch.remove(); zaehle("mit-hilfe", true); }),
-    knopf("Abbrechen", () => sch.remove()));
+    knopf(`<span class="ico" aria-hidden="true">✋</span> Mit Hilfe`, () => { sch.remove(); zaehle("mit-hilfe", true); }));
+  // Spielmodus: „Noch nicht“ gibt der Lehrkraft einen Punkt
+  if (cfg.spiel) t.querySelector(".zeile").appendChild(knopf(`<span class="ico" aria-hidden="true">🦉</span> Noch nicht`, () => { sch.remove(); zaehle("falsch", true); }));
+  t.querySelector(".zeile").appendChild(knopf("Abbrechen", () => sch.remove()));
   sch.appendChild(t); ebene().appendChild(sch);
 });
 $("rNeu").addEventListener("click", () => { if (stand.gezaehlt) return; stand.aktAufgabe = null; sende("zuruecksetzen"); if (stand.hilfe) sende("hilfe", { an: true }); });
@@ -539,13 +562,13 @@ function abschluss() {
   const zahl = A.erledigteZuege(r), anteil = A.anteilRichtig(r), sterne = Math.max(1, Math.round(anteil * 5));
   const tbs = cfg.auswahl.map(tb);
   const zelle = (kid, t) => { const z = r.verlauf.filter(v => v.kindId === kid && v.tafelbild === t.id);
-    return z.length ? z.map(v => v.ergebnis === "richtig" ? "✓" : v.ergebnis === "mit-hilfe" ? "✓ (H)" : "–").join(" ") : "–"; };
+    return z.length ? z.map(v => v.ergebnis === "richtig" ? "✓" : v.ergebnis === "mit-hilfe" ? "✓ (H)" : v.ergebnis === "falsch" ? "○" : "–").join(" ") : "–"; };
   e.innerHTML = `<div class="sterne" aria-label="${sterne} von 5 Sternen für die Klasse">${"★".repeat(sterne)}${"☆".repeat(5 - sterne)}</div>
-    <h1>${sw("Ge-schafft!")}</h1><p style="font-size:28px;font-weight:700;margin:0">${sw(`Ihr habt ${zahl} Auf-ga-ben ge-löst.`)}</p>
+    <h1>${sw("Ge-schafft!")}</h1><p style="font-size:28px;font-weight:700;margin:0">${sw(`Ihr habt ${zahl} Auf-ga-ben ge-löst.`)}</p>${spielErgebnis(r)}
     <div class="karten">${r.kinder.map(k => `<div class="karte-k${k.abwesend ? " ab" : ""}">${k.symbol ? `<span class="sym" aria-hidden="true">${k.symbol}</span>` : ""}<span class="nm">${esc(k.name)}</span><span class="dots">${punkteHTML(k)}</span></div>`).join("")}</div>
     <div class="zeile"></div>
     <details class="diagnose"><summary>Für die Lehrkraft: Übersicht Kind × Tafelbild</summary>
-      <p class="hinweis">✓ = selbst gelöst · ✓ (H) = mit Hilfe · – = nicht dran. Wird nicht gespeichert.</p>
+      <p class="hinweis">✓ = selbst gelöst · ✓ (H) = mit Hilfe${cfg.spiel ? " · ○ = noch nicht geschafft" : ""} · – = nicht dran. Wird nicht gespeichert.</p>
       <table><tr><th>Kind</th>${tbs.map(t => `<th>${esc(t.titel)}</th>`).join("")}</tr>
       ${r.kinder.map(k => `<tr><td>${esc(k.name)}${k.abwesend ? " (abwesend)" : ""}</td>${tbs.map(t => `<td>${zelle(k.id, t)}</td>`).join("")}</tr>`).join("")}
       ${r.extra ? `<tr><td>Ganze Klasse</td>${tbs.map(t => `<td>${zelle("klasse", t)}</td>`).join("")}</tr>` : ""}</table>
@@ -558,6 +581,11 @@ function abschluss() {
   if (bewegt) { const k = el("div", "konfetti"); const F = ["#f0a500", "#2f7d4f", "#2667c9", "#d03a32", "#5e2f91"];
     for (let i = 0; i < 70; i++) { const c = el("i"); c.style.left = Math.random() * 100 + "%"; c.style.background = F[i % F.length]; c.style.animationDelay = Math.random() * .8 + "s"; k.appendChild(c); }
     ebene().appendChild(k); setTimeout(() => k.remove(), 3800); }
+}
+function spielErgebnis(r) {
+  if (!cfg.spiel) return "";
+  const p = spielStand(r), text = p.k > p.l ? "Die Klas-se ge-winnt!" : p.l > p.k ? "Die Lehr-kraft ge-winnt die-ses Mal." : "Un-ent-schie-den!";
+  return `<div class="spiel-ende"><span class="sk">⭐ ${p.k}</span><span class="txt">${sw(text)}</span><span class="sl">${p.l} 🦉</span></div>`;
 }
 function starteRundeGleich() {
   const alt = stand.runde;
