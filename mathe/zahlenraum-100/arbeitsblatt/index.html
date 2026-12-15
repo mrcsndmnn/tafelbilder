@@ -95,6 +95,25 @@ table.ht100{border-collapse:collapse;margin:4mm auto 0}
 .ht100 tr:nth-child(5) td{border-bottom-width:1.2mm}
 .ht100 td:nth-child(5){border-right-width:1.2mm}
 .farben .ht100 td:nth-child(10){background:#fff4c2}
+/* Nachbarzahl und Nachbarzehner */
+.nb-ws{display:inline-flex;margin:1.5mm 0 0;font-size:12pt;gap:5mm;padding:1.2mm 4mm}
+.nb-reihe{display:inline-flex;gap:1.5mm}
+.nb-feld{display:inline-block;width:15mm;height:11mm;line-height:11mm;border:.35mm solid #000;text-align:center;font-weight:700;font-size:15pt}
+.nb-feld.mitte{border-width:.7mm}
+table.nb-tab{border-collapse:collapse}
+.nb-tab th{font-size:10pt;font-weight:700;border:.35mm solid #000;padding:.6mm 1.5mm;background:#f1f3f1;width:28mm}
+.nb-tab td{border:.35mm solid #000;height:10mm;text-align:center;font-size:15pt;font-weight:700}
+.nb-tab .mitte{border-left-width:.7mm;border-right-width:.7mm}
+.farben .nb-tab th:first-child,.farben .nb-tab th:last-child{color:#a52a23}
+.nb-strahl{display:block;overflow:visible}
+.nb-achse,.nb-st{stroke:#000;stroke-width:.45;stroke-linecap:round}
+.nb-spitze,.nb-pfeil-sp{fill:#000}
+.nb-pfeil,.nb-zu{stroke:#000;stroke-width:.35}
+.nb-kasten{fill:#fff;stroke:#000;stroke-width:.35}
+.nb-kasten.geg{stroke-width:.6}
+.nb-t{font-size:5.3px;font-weight:700;text-anchor:middle;fill:#000}
+.nb-t.loes-t{fill:#2667c9}
+.farben .nb-z{stroke:#d03a32}.farben .nb-e{stroke:#2667c9}
 .leer-blatt{font-size:16pt;margin-top:20mm;text-align:center;color:#5d6862}
 </style>
 </head>
@@ -384,7 +403,77 @@ const THEMEN = [
         } },
     ],
   },
+  {
+    id: "nachbarn", titel: "Nachbarzahl und Nachbarzehner", tafeln: "Die Nachbarn der Zahl (Zahlenstrahl bis 100)",
+    optionen: [{ key: "zehner", text: "Zehnerzahlen (z. B. 40)", std: false }, { key: "uebergang", text: "Zehnerübergang (39, 41)", std: false }],
+    extra: () => `<div class="wortspeicher nb-ws"><span class="ws-titel">Wortspeicher</span><span>Vorgänger = 1 weniger</span><span>Nachfolger = 1 mehr</span><span>Nachbarzehner</span></div>`,
+    typen: [
+      { id: "zahlen", text: "Nachbarzahlen", spalten: 3,
+        auftrag: c => c.niveau === 3 ? "Schreibe die fehlenden Zahlen in die Kästchen. Achtung: Nicht immer fehlt die gleiche Zahl." : "Schreibe den Vorgänger und den Nachfolger in die Kästchen.",
+        neu(cfg, r, o) {
+          const n = nbZahl(cfg, r, o), geg = cfg.niveau === 3 ? wahl([0, 1, 1, 2], r) : 1, w = [n - 1, n, n + 1];
+          return { key: n + "/" + geg, html: l => `<span class="nb-reihe">${w.map((x, i) => nbFeld(x, i === geg, l, i === 1)).join("")}</span>` };
+        } },
+      { id: "zwischen", text: "Zwischen welchen Zehnern?", spalten: 2, auftrag: () => "Zwischen welchen Zehnern liegt die Zahl? Schreibe die Nachbarzehner auf.",
+        neu(cfg, r, o) {
+          const n = nbZahl(cfg, r, o), [a, b] = nbZehner(n);
+          return { key: n, html: l => `<span class="spalte"><span class="nw"><span class="zahl">${n}</span> liegt zwischen</span><span class="nw">${lz(a, l)} und ${lz(b, l)}.</span></span>` };
+        } },
+      { id: "tabelle", text: "Nachbar-Tabelle", spalten: 1,
+        auftrag: c => c.niveau === 3 ? "Fülle die Tabelle aus. Achtung: Nicht immer ist die Zahl in der Mitte gegeben." : "Fülle die Tabelle aus. Die Reihenfolge ist wie am Zahlenstrahl.",
+        neu(cfg, r, o) {
+          const n = nbZahl(cfg, r, o), [a, b] = nbZehner(n), geg = cfg.niveau === 3 ? wahl([1, 2, 2, 3], r) : 2;
+          const w = [a, n - 1, n, n + 1, b], kopf = ["Nachbarzehner", "Vorgänger", "Zahl", "Nachfolger", "Nachbarzehner"];
+          return { key: n + "/" + geg, html: l => `<table class="nb-tab"><tr>${kopf.map((k, i) => `<th${i === 2 ? ' class="mitte"' : ""}>${k}</th>`).join("")}</tr>
+            <tr>${w.map((x, i) => `<td${i === 2 ? ' class="mitte"' : ""}>${i === geg ? x : zelleLoes(x, l)}</td>`).join("")}</tr></table>` };
+        } },
+      { id: "strahl", text: "Am Zahlenstrahl", spalten: 1,
+        auftrag: c => c.niveau === 1 ? "Der Pfeil zeigt auf die Zahl. Schreibe die Nachbarzehner in die Kästchen." : "Der Pfeil zeigt auf die Zahl. Schreibe die Nachbarzehner und die Nachbarzahlen in die Kästchen.",
+        neu(cfg, r, o) {
+          const n = nbZahl(cfg, r, o);
+          return { key: n, html: l => nbStrahl(n, cfg.niveau >= 2, l) };
+        } },
+    ],
+  },
 ];
+
+// ---------- Nachbarzahl und Nachbarzehner ----------
+// Zahl 1–99 (Niveau 1: bis 50). Zehnerzahlen und Zehnerübergang (…9, …1) nur, wenn gewählt.
+function nbZahl(cfg, r, o) {
+  const max = cfg.niveau === 1 ? 50 : 99;
+  if (o.zehner && r() < .35) return z(1, Math.floor(max / 10), r) * 10;
+  for (let v = 0; v < 500; v++) {
+    const n = z(1, max, r), e = n % 10, ueber = e === 9 || e === 1;
+    if (e === 0 || (ueber && !o.uebergang) || (o.uebergang && !ueber && r() < .5)) continue;
+    return n;
+  }
+  return 47;
+}
+const nbZehner = n => n % 10 === 0 ? [n - 10, n + 10] : [Math.floor(n / 10) * 10, Math.ceil(n / 10) * 10];
+const nbFeld = (x, gegeben, l, mitte) => `<span class="nb-feld${mitte ? " mitte" : ""}">${gegeben ? x : zelleLoes(x, l)}</span>`;
+// Zahlenstrahl-Ausschnitt in mm: ein Zehner (bei Zehnerzahlen zwei), Pfeil mit der Zahl, Kästchen zum Ausfüllen
+function nbStrahl(n, mitNachbarn, l) {
+  const [za, zb] = nbZehner(n), von = Math.max(0, za - 2), bis = Math.min(100, zb + 2);
+  const B = 160, li = 9, re = 11, H = mitNachbarn ? 43 : 33, y = 15, ux = (B - li - re) / (bis - von), X = w => +(li + (w - von) * ux).toFixed(2);
+  const lang = { z: 9, f5: 6.5, e: 4.2 };
+  let g = `<line class="nb-achse" x1="${von === 0 ? X(0) : X(von) - 3}" y1="${y}" x2="${X(bis) + 4}" y2="${y}"/><path class="nb-spitze" d="M${X(bis) + 7} ${y}l-3.6 -2.1v4.2z"/>`;
+  for (let v = von; v <= bis; v++) {
+    const art = v % 10 === 0 ? "z" : v % 5 === 0 ? "f5" : "e", h = lang[art] / 2;
+    g += `<line class="nb-st nb-${art}" x1="${X(v)}" y1="${y - h}" x2="${X(v)}" y2="${y + h}"/>`;
+  }
+  // Pfeil mit der Zahl oben
+  g += `<rect class="nb-kasten geg" x="${X(n) - 6.5}" y=".4" width="13" height="7" rx="1.3"/><text class="nb-t" x="${X(n)}" y="5.6">${n}</text>
+    <line class="nb-pfeil" x1="${X(n)}" y1="7.4" x2="${X(n)}" y2="${y - 6}"/><path class="nb-pfeil-sp" d="M${X(n)} ${y - 4.8}l-1.6 -2.8h3.2z"/>`;
+  // Kästchen unten: Nachbarzehner (und Nachbarzahlen)
+  // Nachbarzehner in der ersten Reihe, Nachbarzahlen eine Reihe tiefer (sonst stoßen die Kästchen aneinander)
+  const felder = [[za, 0], [zb, 0]]; if (mitNachbarn) [n - 1, n + 1].forEach(x => { if (x !== za && x !== zb) felder.push([x, 1]); });
+  felder.forEach(([x, reihe]) => {
+    const ky = y + 8 + reihe * 10;
+    g += `<line class="nb-zu" x1="${X(x)}" y1="${y + 5.2}" x2="${X(x)}" y2="${ky}"/><rect class="nb-kasten" x="${X(x) - 5.4}" y="${ky}" width="10.8" height="8" rx="1.2"/>`;
+    if (l) g += `<text class="nb-t loes-t" x="${X(x)}" y="${ky + 5.7}">${x}</text>`;
+  });
+  return `<svg class="nb-strahl" viewBox="0 0 ${B} ${H}" style="width:${B}mm;height:${H}mm" role="img" aria-label="Zahlenstrahl von ${von} bis ${bis}, Pfeil bei ${n}">${g}</svg>`;
+}
 
 // ---------- Erzeuger, die mehrere Typen nutzen ----------
 function fenster(cfg, r, o, art) {
@@ -717,6 +806,16 @@ window.addEventListener("error", e => {
     box.style.cssText = "margin:12px 16px;padding:10px 14px;border:2px solid #a52a23;border-radius:10px;background:#fdecea;color:#7a1d17;font-weight:700"; document.body.prepend(box); }
   box.textContent = "Fehler im Generator: " + (e.message || "unbekannt") + (e.lineno ? " (Zeile " + e.lineno + ")" : "") + ". Bitte diese Meldung weitergeben.";
 });
+// Aufruf mit ?thema=…: genau dieses Thema einschalten (z. B. aus der Sammlung „Zahlenstrahl bis 100“)
+(() => {
+  let id = null; try { id = new URLSearchParams(location.search).get("thema"); } catch (e) {}
+  if (!id || !THEMEN.some(t => t.id === id)) return;
+  let alt = {}; try { alt = JSON.parse(localStorage.getItem("zs-druck-" + DEF.id)) || {}; } catch (e) {}
+  const th = thCfg(alt); THEMEN.forEach(t => { th[t.id].an = t.id === id; });
+  const i = alt.reihe.indexOf(id); if (i > 0) { alt.reihe.splice(i, 1); alt.reihe.unshift(id); }
+  speichern(alt);
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+})();
 steuerung = D.start(DEF);
 // Nach dem Laden der Schrift neu messen und verteilen
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => steuerung.zeichne());

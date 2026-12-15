@@ -33,6 +33,11 @@
   },
   {
    "fach": "Mathematik",
+   "pfad": "mathe/zahlenstrahl-100",
+   "titel": "Zahlenstrahl bis 100"
+  },
+  {
+   "fach": "Mathematik",
    "pfad": "mathe/zahlenstrahl",
    "titel": "Zahlenstrahl bis 1000"
   },
