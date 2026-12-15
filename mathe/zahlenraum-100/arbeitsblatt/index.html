@@ -100,7 +100,7 @@ table.ht100{border-collapse:collapse;margin:4mm auto 0}
 </head>
 <body>
 <script src="../../zahlenstrahl/gemeinsam/strahl.js?v=2026112902"></script>
-<script src="../../zahlenstrahl/gemeinsam/druck.js?v=2026121601"></script>
+<script src="../../zahlenstrahl/gemeinsam/druck.js?v=2026121602"></script>
 <script>
 "use strict";
 const D = Druck;
@@ -525,51 +525,63 @@ function messer() {
   return messBox;
 }
 let cache = new Map();
-function hoehe(html) {
-  if (cache.has(html)) return cache.get(html);
+function hoehe(html, key) {
+  const k = key || html;
+  if (cache.has(k)) return cache.get(k);
   const m = messer(); m.innerHTML = html;
-  const h = m.firstElementChild.getBoundingClientRect().height / PX; cache.set(html, h); return h;
+  const el = m.firstElementChild, h = el ? el.getBoundingClientRect().height / PX : 0;
+  cache.set(k, h > 0 ? h : 0); return cache.get(k);
 }
 function platz() {
   const m = messer();
   m.innerHTML = `<div class="b-kopf"><span class="feld">Name:</span><span class="feld kurz">Datum:</span></div><div class="b-titel"><h2>X</h2><span class="sterne">★★★</span></div><div style="height:1px"></div>`;
   return 267 - m.getBoundingClientRect().height / PX - 8;
 }
-const kopfHTML = (s, abstand) => `<div class="ab-kopf${abstand ? " abstand" : ""}"><span class="ab-thema">${s.nr ? `<b class="ab-anr">Aufgabe ${s.nr}</b> – ` : ""}${s.thema}</span><p class="b-auftrag">${s.auftrag}</p>${s.extra || ""}</div>`;
+const kopfHTML = (s, abstand) => `<div class="ab-kopf${abstand ? " abstand" : ""}"><span class="ab-thema"><b class="ab-anr">Aufgabe ${s.nr || 1}</b> – ${s.thema}</span><p class="b-auftrag">${s.auftrag}</p>${s.extra || ""}</div>`;
 const buchstabe = i => (i >= 26 ? "abcdefghijklmnopqrstuvwxyz"[Math.floor(i / 26) - 1] : "") + "abcdefghijklmnopqrstuvwxyz"[i % 26] + ")";
-function reihen(items, sp, l) {
+// Eine Reihe als { key, html(l) }: Der Schlüssel (Nummern der Aufgaben) spart wiederholtes Messen
+function reihen(items, sp) {
   const out = [];
-  for (let i = 0; i < items.length; i += sp)
-    out.push(`<div class="ab-reihe" style="--sp:${sp}">${items.slice(i, i + sp).map((it, j) => `<div class="ab-auf"><span class="ab-nr">${buchstabe(i + j)}</span>${it.html(l)}</div>`).join("")}</div>`);
+  for (let i = 0; i < items.length; i += sp) {
+    const teil = items.slice(i, i + sp);
+    out.push({ key: sp + ":" + i + ":" + teil.map(it => it.id).join(","),
+      html: l => `<div class="ab-reihe" style="--sp:${sp}">${teil.map((it, j) => `<div class="ab-auf"><span class="ab-nr">${buchstabe(i + j)}</span>${it.html(l)}</div>`).join("")}</div>` });
+  }
   return out;
 }
+// Nur messen, nicht zusammensetzen: Anzahl der Seiten
+function seitenZahl(abschnitte, frei) { return verteile(abschnitte, frei, false, true); }
 // Abschnitte auf Seiten verteilen. Gemessen wird die höhere von Aufgabe und Lösung, damit beide gleich umbrechen.
-function verteile(abschnitte, frei, l) {
-  const seiten = []; let cur = [], used = 0;
-  const flush = () => { if (cur.length) { seiten.push(cur.join("")); cur = []; used = 0; } };
+function verteile(abschnitte, frei, l, nurZaehlen) {
+  const seiten = []; let cur = [], used = 0, anzahl = 0;
+  const flush = () => { if (cur.length) { if (!nurZaehlen) seiten.push(cur.join("")); anzahl++; cur = []; used = 0; } };
   abschnitte.forEach(s => {
     if (s.neueSeite) flush();
-    const ra = reihen(s.items, s.sp, false), rl = reihen(s.items, s.sp, true);
     let kopfOffen = true;
-    ra.forEach((rh, i) => {
-      const hR = Math.max(hoehe(rh), hoehe(rl[i]));
+    reihen(s.items, s.sp).forEach(r => {
+      let hR = cache.get("r" + r.key);
+      if (hR === undefined) { hR = Math.max(hoehe(r.html(false), "a" + r.key), hoehe(r.html(true), "l" + r.key)); cache.set("r" + r.key, hR); }
       let hK = kopfOffen ? hoehe(kopfHTML(s, cur.length > 0)) : 0;
       if (used + hK + hR > frei && cur.length) { flush(); kopfOffen = true; hK = hoehe(kopfHTML(s, false)); }
-      if (kopfOffen) { cur.push(kopfHTML(s, cur.length > 0)); used += hK; kopfOffen = false; }
-      cur.push(l ? rl[i] : rh); used += hR;
+      if (kopfOffen) { cur.push(nurZaehlen ? "" : kopfHTML(s, cur.length > 0)); used += hK; kopfOffen = false; }
+      cur.push(nurZaehlen ? "" : r.html(l)); used += hR;
     });
   });
   flush();
-  return seiten;
+  return nurZaehlen ? anzahl : seiten;
 }
 
 // Aufgaben eines Typs erzeugen (ohne doppelte)
+let aufgabeNr = 0;
 function vorrat(typ, cfg, rnd, o, anzahl) {
   const liste = [], keys = new Set();
   for (let v = 0; liste.length < anzahl && v < anzahl * 30; v++) {
     const a = typ.neu(cfg, rnd, o); if (!a) break;
     if (keys.has(String(a.key)) && v < anzahl * 25) continue;
-    keys.add(String(a.key)); liste.push(a);
+    keys.add(String(a.key));
+    const roh = a.html, fertig = {};
+    a.html = l => (l in fertig ? fertig[l] : (fertig[l] = roh(l)));
+    a.id = ++aufgabeNr; liste.push(a);
   }
   return liste;
 }
@@ -598,10 +610,15 @@ const DEF = {
         sp: typeof typ.spalten === "function" ? typ.spalten(cfg) : typ.spalten, items, neueSeite: erster && (neueSeite || (cfg.neueSeite && ti > 0)) });
       if (s.einheit === "seiten") {
         // Seiten füllen: je Typ so viele Aufgaben, wie auf die gewählte Seitenzahl passen
-        const pools = typen.map(x => vorrat(x, cfg, rnd, s.opt, MAX_AUFGABEN));
+        const pools = typen.map(x => vorrat(x, cfg, rnd, s.opt, Math.min(160, 16 * s.n + 16)));   // genug Aufgaben für die gewählte Seitenzahl
         const k = typen.map(() => 1), voll = typen.map(() => false);
         const baueAb = kk => typen.map((x, i) => abschnitt(x, pools[i].slice(0, kk[i]), i === 0)).filter(a => a.items.length).map((a, i) => (i === 0 ? Object.assign(a, { neueSeite: true }) : a));
-        const passt = kk => verteile(baueAb(kk), frei, false).length <= s.n;
+        const passt = kk => seitenZahl(baueAb(kk), frei) <= s.n;
+        // Schnell: größte gemeinsame Anzahl je Typ durch Halbieren finden
+        const maxPool = Math.max(...pools.map(p => p.length));
+        let lo = 1, hi = maxPool;
+        while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (passt(k.map((_, i) => Math.min(mid, pools[i].length)))) lo = mid; else hi = mid - 1; }
+        k.forEach((_, i) => { k[i] = Math.min(lo, pools[i].length); });
         let weiter = true;
         while (weiter) {
           weiter = false;
@@ -678,6 +695,13 @@ function baueAuswahl(st, cfg) {
   zeigeKarten();
 }
 
+// Falls doch etwas schiefgeht: Fehler lesbar anzeigen statt still abzubrechen
+window.addEventListener("error", e => {
+  let box = document.getElementById("fehler-box");
+  if (!box) { box = document.createElement("p"); box.id = "fehler-box"; box.className = "nicht-drucken";
+    box.style.cssText = "margin:12px 16px;padding:10px 14px;border:2px solid #a52a23;border-radius:10px;background:#fdecea;color:#7a1d17;font-weight:700"; document.body.prepend(box); }
+  box.textContent = "Fehler im Generator: " + (e.message || "unbekannt") + (e.lineno ? " (Zeile " + e.lineno + ")" : "") + ". Bitte diese Meldung weitergeben.";
+});
 steuerung = D.start(DEF);
 // Nach dem Laden der Schrift neu messen und verteilen
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => steuerung.zeichne());

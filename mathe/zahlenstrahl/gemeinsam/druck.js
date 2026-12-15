@@ -77,12 +77,17 @@
     const vorschau = document.createElement("main"); vorschau.className = "vorschau"; vorschau.setAttribute("aria-label", "Vorschau der Blätter");
     document.body.appendChild(vorschau);
 
+    let lauf = 0;   // Klassensatz: Blätter nach und nach aufbauen, damit der Browser bedienbar bleibt
+    const fortschritt = document.createElement("p"); fortschritt.className = "klein nicht-drucken"; fortschritt.hidden = true;
+    fortschritt.style.cssText = "flex-basis:100%;margin:0;font-weight:700"; st.appendChild(fortschritt);
     function zeichne() {
       vorschau.innerHTML = "";
+      const meinLauf = ++lauf, auftraege = [];
       const sorten = [false].concat(def.mitLoesung !== false && cfg.loesung ? [true] : []);
       const saetze = def.klassensatz ? cfg.saetze : 1;
       // Klassensatz: erst alle Aufgabenblätter, dann alle Lösungen
-      sorten.forEach(loes => { for (let k = 0; k < saetze; k++) {
+      sorten.forEach(loes => { for (let k = 0; k < saetze; k++) auftraege.push([loes, k]); });
+      const eins = ([loes, k]) => {
         const bnr = nr + k;
         const rnd = Strahl.zufallMit(bnr * 7919 + 17);      // gleiche Nummer → gleiche Zahlen (Aufgabe und Lösung)
         const seiten = def.baue(cfg, rnd, loes, bnr);
@@ -100,8 +105,18 @@
           vorschau.appendChild(b);
           if (def.nachher) def.nachher(b, cfg, loes);
         });
-      } });
-      if (def.nachZeichnen) def.nachZeichnen(cfg);
+      };
+      const fertig = () => { fortschritt.hidden = true; if (def.nachZeichnen) def.nachZeichnen(cfg); };
+      if (auftraege.length <= 2) { auftraege.forEach(eins); fertig(); return; }
+      let i = 0;
+      const schritt = () => {
+        if (meinLauf !== lauf) return;                 // inzwischen neu gestartet
+        const ende = Date.now() + 120;
+        while (i < auftraege.length && Date.now() < ende) eins(auftraege[i++]);
+        if (i < auftraege.length) { fortschritt.hidden = false; fortschritt.textContent = `Klassensatz wird erstellt … ${i} von ${auftraege.length} Blättern. Bitte erst danach drucken.`; setTimeout(schritt, 0); }
+        else fertig();
+      };
+      schritt();
     }
     zeichne();
     return { zeichne, cfg };
