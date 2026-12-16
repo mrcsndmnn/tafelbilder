@@ -24,6 +24,10 @@ body{margin:0;background:var(--room);color:var(--ink);font-family:var(--font)}
 .steuer input{width:6.5em;min-height:44px;padding:0 10px;border:2px solid var(--ink);border-radius:10px}
 .steuer .klein{font-size:14px;color:var(--soft)}
 .steuer .druckbox{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.steuer .druck-knoepfe{display:flex;gap:8px;flex-wrap:wrap}
+.steuer button:disabled{opacity:.5;cursor:progress}
+/* PDF: Blätter in Originalgröße und ohne Schatten abfotografieren */
+.pdf-modus .blatt{zoom:1!important;box-shadow:none!important}
 
 /* ---------- Vorschau ---------- */
 .vorschau{display:flex;flex-direction:column;align-items:center;gap:10mm;padding:10mm 8px 20mm}
@@ -35,7 +39,8 @@ body{margin:0;background:var(--room);color:var(--ink);font-family:var(--font)}
   body{background:#fff}
   .steuer,.nicht-drucken{display:none!important}
   .vorschau{display:block;padding:0}
-  .blatt{width:auto;height:267mm;padding:0;box-shadow:none;break-after:page;page-break-after:always}
+  .blatt{display:block;width:auto;height:264mm;padding:0;box-shadow:none;zoom:1;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  .blatt .innen{height:264mm}
   .blatt:last-child{break-after:auto;page-break-after:auto}
 }
 

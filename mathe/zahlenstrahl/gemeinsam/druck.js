@@ -11,6 +11,9 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const laden = (k, std) => { try { const v = localStorage.getItem("zs-druck-" + k); return v === null ? std : JSON.parse(v); } catch (e) { return std; } };
   const merken = (k, v) => { try { localStorage.setItem("zs-druck-" + k, JSON.stringify(v)); } catch (e) {} };
+  // Ordner mit jsPDF und html2canvas (liegen im Projekt, nichts wird aus dem Internet geladen)
+  const LIB = (() => { try { return new URL("../../../gemeinsam/lib/", document.currentScript.src).href; } catch (e) { return "../../../gemeinsam/lib/"; } })();
+  const ladeSkript = src => new Promise((ok, fehl) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => fehl(new Error("Datei nicht gefunden: " + src)); document.head.appendChild(s); });
   const neueNummer = () => 1000 + Math.floor(Math.random() * 9000);
   D.esc = esc;
   D.sterne = n => "★".repeat(n) + "☆".repeat(3 - n);
@@ -73,7 +76,9 @@
     if (def.mitLoesung !== false) st.appendChild(schalter("Lösungsblatt zeigen", cfg.loesung, v => aendern("loesung", v)));
     const db = document.createElement("div"); db.className = "druckbox";
     const dk = document.createElement("button"); dk.type = "button"; dk.className = "haupt"; dk.textContent = "Drucken"; dk.addEventListener("click", () => drucken());
-    db.appendChild(dk); db.insertAdjacentHTML("beforeend", '<span class="klein">Oder Strg + P drücken</span>'); st.appendChild(db);
+    const pk = document.createElement("button"); pk.type = "button"; pk.textContent = "Als PDF speichern"; pk.addEventListener("click", () => alsPdf(pk));
+    const knz = document.createElement("div"); knz.className = "druck-knoepfe"; knz.append(dk, pk);
+    db.appendChild(knz); db.insertAdjacentHTML("beforeend", '<span class="klein">Drucken: oder Strg + P (Mac: ⌘ + P)</span>'); st.appendChild(db);
     if (def.extraSteuer) def.extraSteuer(st, cfg);
     document.body.appendChild(st);
 
@@ -95,6 +100,40 @@
         jetzt.addEventListener("click", () => window.print()); fortschritt.appendChild(jetzt);
         try { window.print(); } catch (e) {}
       });
+    }
+    // PDF-Datei: jede Seite wird als Bild (ca. 190 dpi) auf eine A4-Seite gelegt – gleiches Aussehen wie in der Vorschau
+    let pdfLaeuft = false;
+    async function alsPdf(knopf) {
+      if (pdfLaeuft) return; pdfLaeuft = true; knopf.disabled = true;
+      const meldung = t => { fortschritt.hidden = false; fortschritt.textContent = t; };
+      try {
+        meldung("PDF wird vorbereitet …");
+        if (!window.jspdf) await ladeSkript(LIB + "jspdf.umd.min.js?v=4.2.1");
+        if (!window.html2canvas) await ladeSkript(LIB + "html2canvas.min.js?v=1.4.1");
+        const saetze = def.klassensatz ? cfg.saetze : 1;
+        if (saetze > 1 && !vollstaendig) await new Promise(fertig => zeichne(true, fertig));
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        document.body.classList.add("pdf-modus");
+        const blaetter = [...vorschau.querySelectorAll(".blatt")];
+        const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+        for (let i = 0; i < blaetter.length; i++) {
+          meldung(`PDF wird erstellt … Seite ${i + 1} von ${blaetter.length}`);
+          await new Promise(r => setTimeout(r, 0));          // Seite bleibt bedienbar, Anzeige wird aktualisiert
+          const c = await window.html2canvas(blaetter[i], { scale: 2, backgroundColor: "#ffffff", logging: false, useCORS: true });
+          if (i) doc.addPage("a4", "portrait");
+          doc.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 210, 297, undefined, "FAST");
+          c.width = c.height = 0;                              // Speicher sofort freigeben (wichtig auf dem iPad)
+        }
+        const name = String(def.titel || "Arbeitsblatt").replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, "-").replace(/^-|-$/g, "");
+        doc.save(`${name}-Blatt-${nr}${saetze > 1 ? "-bis-" + (nr + saetze - 1) : ""}.pdf`);
+        meldung(`PDF ist fertig (${blaetter.length} ${blaetter.length === 1 ? "Seite" : "Seiten"}). Es liegt im Download-Ordner.`);
+        setTimeout(() => { if (!pdfLaeuft) fortschritt.hidden = true; }, 6000);
+      } catch (e) {
+        meldung("Das PDF konnte nicht erstellt werden: " + (e && e.message ? e.message : e));
+      } finally {
+        document.body.classList.remove("pdf-modus"); pdfLaeuft = false; knopf.disabled = false;
+        if (vollstaendig && def.klassensatz && cfg.saetze > 1) zeichne();   // zurück zur Vorschau mit dem ersten Blatt
+      }
     }
     window.addEventListener("beforeprint", () => { if (def.klassensatz && cfg.saetze > 1 && !vollstaendig) zeichne(true, null, true); });
     window.addEventListener("afterprint", () => { if (vollstaendig) setTimeout(() => zeichne(), 300); });
